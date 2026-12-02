@@ -431,7 +431,7 @@
      }
     }, h("spd-member-toggle").onchange = function() {
      F(this.checked)
-    }, document.addEventListener("keydown", function(e) {
+    }, JB(), document.addEventListener("keydown", function(e) {
      "Escape" === e.key && (G(), Y())
     }),
     function e() {
@@ -810,6 +810,16 @@
 
   function F(e) {
    l.member = e, h("spd-member-toggle").checked = e, j()
+  }
+
+  function JB() {
+   var e = h("spd-joinbox");
+   e && (e.innerHTML = '<div class="spd-join"><div><span class="spd-join-tag">Academy members save 10%</span><h3>Join the Academy and save on every pitch.</h3><p>Members pay ' + y(PM) + " per pitch instead of " + y(PP) + ", and save 10% on the pitching course, practice sessions and the Pitch Package. Your membership also includes:</p><ul><li>3 to 5 live craft workshops a month, plus the recordings</li><li>The full StoryCraft course library</li><li>The members-only Career Center: agents seeking submissions, paid writing opportunities and competitions</li><li>Story Coach Office Hours, where you bring your questions to a StoryCraft story coach</li></ul></div><div class=\"spd-join-buy\"><div class=\"spd-join-price\">$33<small>/month</small></div><p>or $330 a year. 7-day money-back guarantee.</p><a class=\"spd-btn spd-btn-gold\" href=\"" + r + '" target="_blank" rel="noopener">Join the Academy</a><button type="button" class="spd-linkbtn" id="spd-join-see">See member prices</button></div></div>', h("spd-join-see").onclick = function() {
+    F(!0), h("spd-addongrid").scrollIntoView({
+     behavior: "smooth",
+     block: "start"
+    })
+   })
   }
 
   function Y() {
