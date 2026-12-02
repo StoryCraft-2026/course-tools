@@ -3,11 +3,11 @@
   var e = document.getElementById("apd-root");
   if (e) {
    var t = {
-     pitch: "XYZ",
-     feedback: "XYZ",
-     qletter: "XYZ",
-     pages: "XYZ",
-     panel: "XYZ"
+     pitch: 20,
+     feedback: 15,
+     qletter: 75,
+     pages: 75,
+     panel: 50
     },
     a = "2149787572",
     n = [{
@@ -54,7 +54,7 @@
      ["Can I sign up for more than one day?", "Yes. Each Pitch Day runs on a Friday and a Saturday, and each day has its own tab with its own hours and pitch cap. Sign up for one day or all of them, and you're paid for every pitch you take. You can also add days or hours later: sign in to your Agent Portal with your StoryCraft account on any device, and your details are already there."],
      ["What hours can I take pitches?", "Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) on both days. Choose any of those hours, shown in your own time zone on the form. On Saturdays, no one pitches from 8:45 to 10:15 AM Pacific while the First Pages Slam runs, so the hours on either side fit 3 pitches instead of 4."],
      ["How long is each meeting?", "Ten minutes. Writers keep their pitch to 5 minutes or less, and the rest is your questions and feedback. You get 5 minutes between writers for the scorecard. Some writers book two times in a row with you, to pitch a second book or ask questions beyond the book they're pitching."],
-     ["How am I paid?", "By direct deposit (ACH) within XYZ days of Pitch Day. After you sign up, we send a short contract. Once it's signed, you get our ACH payment sign-up with a W-9."],
+     ["How am I paid?", "By direct deposit (ACH) on the 15th of the month after Pitch Day. After you sign up, we send a short contract. Once it's signed, you get our ACH payment sign-up with a W-9."],
      ["Do I tell writers about requests on the call?", "Yes. Give each writer a yes or no on requesting pages before the call ends. Your 60-second scorecard, filled out right after each session, adds your notes to their Pitch Report."],
      ["What do I get before Pitch Day?", "Five days before the event, your schedule and a one-page packet for each writer appear in your Agent Portal: logline, comps, genre and word count. For Live Pre-Read sessions, you also get the query letter and first 5 pages ahead of time."],
      ["How does the scorecard work?", "Your packet opens on your phone or computer from your Agent Portal. Under each writer's one-page is a Score this pitch button. Tap it when the call ends: the writer's name and time are already filled in, and it takes about a minute."],
@@ -120,8 +120,6 @@
     m = q("d1");
    e.querySelectorAll("[data-apd-rate]").forEach(function(e) {
     e.textContent = k(t[e.getAttribute("data-apd-rate")])
-   }), e.querySelectorAll("[data-apd-days]").forEach(function(e) {
-    e.textContent = "XYZ"
    }), e.querySelectorAll("[data-apd-call]").forEach(function(e) {
     e.href = "https://calendly.com/d/cs9n-2zd-tjf/half-hour-discovery-call"
    }), e.querySelectorAll("[data-apd-pin]").forEach(function(e) {
