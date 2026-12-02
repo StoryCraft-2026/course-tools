@@ -488,7 +488,7 @@
   }
 
   function b(e) {
-   return '<div class="spd-memnote"><p><b>Member prices apply when you sign in with your Academy account.</b>' + (e ? "" : " Not a member yet? The Academy is $33 a month and saves you " + y(PP - PM) + " on every pitch, " + y(s[0].price - s[0].member) + " on the course and " + y(s[1].price - s[1].member) + " on a practice session.") + '</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join the Academy · $33/month</a></div>'
+   return '<div class="spd-memnote"><p><b>Already a member?</b> Sign in to get these prices at checkout.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join the Academy</a></div>'
   }
 
   function y(e) {
