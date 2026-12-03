@@ -252,7 +252,16 @@
      next: ["No request this time", "no"],
      how: ""
     }],
-    g = null;
+    g = null,
+    LV = {
+     on: !1,
+     api: "https://npvnnwusawhymxxznvrw.supabase.co/functions/v1/pitch-day",
+     offers: {},
+     events: {},
+     mine: {},
+     busy: !1,
+     restored: !1
+    };
    a.forEach(function(e) {
      e.date = e.date || "2027-05-15"
     }), [
@@ -336,7 +345,7 @@
        }).join("") + "</ul>"
       });
       var n = I(t);
-      s += '<div class="spd-note">' + (n ? n + " of " + t.cap + " times open · Live Pre-Read sessions available" + (t.beginner ? " · Open to true beginners" : "") : "Sold out · waitlist open") + "</div>", s += '<p class="spd-src">Summarized from: ' + T(t.src) + ". Check the agent's current submission page before querying.</p>", s += '<div style="margin-top:16px"><a class="spd-btn spd-btn-gold" href="#spd-ag-' + t.id + '" data-spd-close>' + (n ? "Choose a time" : "Join the waitlist") + "</a></div>", h("spd-m-agent-body").innerHTML = s, B("spd-m-agent")
+      s += '<div class="spd-note">' + (n ? n + " of " + t.cap + " times open · Live Pre-Read sessions available" + (t.beginner ? " · Open to true beginners" : "") : "Sold out · waitlist open") + "</div>", s += t.src ? '<p class="spd-src">Summarized from: ' + T(t.src) + ". Check the agent's current submission page before querying.</p>" : "", s += '<div style="margin-top:16px"><a class="spd-btn spd-btn-gold" href="#spd-ag-' + t.id + '" data-spd-close>' + (n ? "Choose a time" : "Join the waitlist") + "</a></div>", h("spd-m-agent-body").innerHTML = s, B("spd-m-agent")
      }(n.getAttribute("data-spd-agent"));
      else if (n.hasAttribute("data-spd-wait")) h("spd-m-wait-title").textContent = "Join the waitlist", t = n.getAttribute("data-spd-wait"), s = a.filter(function(e) {
       return e.id === t
@@ -385,12 +394,12 @@
      if (CN()) {
       Y(), c = Date.now() + 12e5;
       var e = "";
-      l.pitches.length && (e += "<p>We're holding " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + ' for you while you pay.</p><div class="spd-timer" id="spd-timer">20:00</div><p style="text-align:center;font-size:13px;color:var(--muted)">Held under your email until the timer runs out</p>'), l.member && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices in your total apply once you sign in with your Academy account. Not a member? Join first and your member prices carry over.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join · $33/month</a></div>'), e += '<label for="spd-co-email" style="font-weight:700;font-size:14px">Email for your StoryCraft account</label><input id="spd-co-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><p class="spd-co-note">Your bookings live in your StoryCraft account. Checkout creates one if you don\'t have one yet.</p>', z().forEach(function(t) {
+      l.pitches.length && LV.on && (e += "<p>When you continue, we hold " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + " for you for 20 minutes while you pay.</p>"), l.pitches.length && !LV.on && (e += "<p>We're holding " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + ' for you while you pay.</p><div class="spd-timer" id="spd-timer">20:00</div><p style="text-align:center;font-size:13px;color:var(--muted)">Held under your email until the timer runs out</p>'), l.member && LV.on && LSI() && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices apply to the email on your Academy membership.</p></div>'), l.member && !(LV.on && LSI()) && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices in your total apply once you sign in with your Academy account. Not a member? Join first and your member prices carry over.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join · $33/month</a></div>'), e += '<label for="spd-co-email" style="font-weight:700;font-size:14px">Email for your StoryCraft account</label><input id="spd-co-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><p class="spd-co-note">Your bookings live in your StoryCraft account. Checkout creates one if you don\'t have one yet.</p>', z().forEach(function(t) {
        var a = "p" === t.k ? t.a.name + " · " + R(new Date(t.p.time)) : "fb" === t.k ? "Live Pre-Read upgrade · " + t.a.name : "slam" === t.k ? "First Pages Slam page · " + R(SD(t.ev)) : "pif" === t.k ? "Pay it forward: scholarship pitches" : "panel" === t.ad.id ? t.ad.name + " · " + E(S(l.addons.panel)) : t.ad.name;
        e += '<div class="spd-mini-row"><span>' + T(a) + "</span><span>" + (t.amt ? y(t.amt) : "Included") + "</span></div>"
       }), e += '<div class="spd-total" style="margin-top:12px"><span>Total</span><span>' + y(U()) + "</span></div>", l.pitches.length && !l.addons.bundle && !l.addons.workshop && !l.addons.practice && (e += '<div class="spd-prep"><b>Walk in ready: add the Pitch Package</b><span>The self-paced pitching course plus a 30-minute practice session with a story coach before Pitch Day. ' + y(O(s.filter(function(e) {
        return "bundle" === e.id
-      })[0])) + ", " + y(SV()) + ' less than buying them separately.</span><button class="spd-btn spd-btn-line spd-btn-sm" type="button" id="spd-prepadd">Add to my order</button></div>'), e += '<label class="spd-chk spd-chk-top" style="margin-top:16px"><input type="checkbox" id="spd-co-ai"><span><b>My pitch and pages are my own writing.</b> I won\'t share AI-generated work with Pitch Day agents.</span></label><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-co-coc"><span>I agree to the Pitch Day Code of Conduct.</span></label><details class="spd-cocin"><summary>Read the Code of Conduct</summary>' + COC() + "</details>", e += '<button class="spd-btn spd-btn-gold" type="button" id="spd-pay" style="width:100%;justify-content:center">Continue to secure checkout</button>', e += '<div class="spd-note">Demo: on the live page this button opens the Kajabi checkout. Here it shows the confirmation a writer receives after paying.</div>', h("spd-m-checkout-title").textContent = l.pitches.length ? "Your times are on hold" : "Review your order", h("spd-m-checkout-body").innerHTML = e, h("spd-prepadd") && (h("spd-prepadd").onclick = function() {
+      })[0])) + ", " + y(SV()) + ' less than buying them separately.</span><button class="spd-btn spd-btn-line spd-btn-sm" type="button" id="spd-prepadd">Add to my order</button></div>'), e += '<label class="spd-chk spd-chk-top" style="margin-top:16px"><input type="checkbox" id="spd-co-ai"><span><b>My pitch and pages are my own writing.</b> I won\'t share AI-generated work with Pitch Day agents.</span></label><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-co-coc"><span>I agree to the Pitch Day Code of Conduct.</span></label><details class="spd-cocin"><summary>Read the Code of Conduct</summary>' + COC() + "</details>", e += '<button class="spd-btn spd-btn-gold" type="button" id="spd-pay" style="width:100%;justify-content:center">Continue to secure checkout</button>', LV.on || (e += '<div class="spd-note">Demo: on the live page this button opens the Kajabi checkout. Here it shows the confirmation a writer receives after paying.</div>'), h("spd-m-checkout-title").textContent = l.pitches.length ? "Your times are on hold" : "Review your order", h("spd-m-checkout-body").innerHTML = e, LV.on && LVE(), h("spd-prepadd") && (h("spd-prepadd").onclick = function() {
        l.addons.bundle = !0, j(), A("Pitch Package added"), h("spd-checkout").onclick()
       }), B("spd-m-checkout"), clearInterval(p), p = setInterval(function() {
        var e = h("spd-timer");
@@ -402,7 +411,7 @@
        } else clearInterval(p)
       }, 1e3), h("spd-pay").onclick = function() {
        var e = h("spd-co-email").value.trim();
-       /^\S+@\S+\.\S+$/.test(e) ? h("spd-co-ai").checked && h("spd-co-coc").checked ? function(e) {
+       /^\S+@\S+\.\S+$/.test(e) ? h("spd-co-ai").checked && h("spd-co-coc").checked ? (LV.on ? LC : function(e) {
         clearInterval(p);
         var t = '<p class="spd-serif" style="font-size:28px;margin-bottom:6px">You\'re booked.</p><p>A confirmation goes to <b>' + T(e) + "</b> with everything below.</p>";
         BL().forEach(function(b) {
@@ -426,7 +435,7 @@
          })[0];
          t.booked.indexOf(e.idx) < 0 && t.booked.push(e.idx)
         }), l.pitches = [], l.addons = {}, l.slam = [], l.pif = !1, j()
-       }(e) : A("Check both boxes to continue") : A("Enter a valid email")
+       })(e) : A("Check both boxes to continue") : A("Enter a valid email")
       }
      }
     }, h("spd-member-toggle").onchange = function() {
@@ -484,7 +493,7 @@
       weekday: "short",
       timeZone: "UTC"
      }) + "</small></button>"
-    }).join(""), h("spd-m-coc-body").innerHTML = COC(), j()
+    }).join(""), h("spd-m-coc-body").innerHTML = COC(), j(), LVB()
   }
 
   function b(e) {
@@ -496,6 +505,7 @@
   }
 
   function v(e) {
+   if (e.live) return e.times;
    var t = [],
     a = GE(EVO(e.date)),
     s = new Date(a.slam).getTime(),
@@ -800,7 +810,7 @@
       F(d.checked)
      }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN()
     }(), h("spd-memnote").innerHTML = l.member ? b(!1) : "";
-   SLR();
+   SLR(), LVP();
    var t = CN();
    if (h("spd-cartcount").textContent = t, h("spd-carttotal").textContent = y(U()), e) {
     var i = h("spd-cartbtn");
@@ -870,6 +880,366 @@
      return e.querySelector('[aria-pressed="true"]')
     });
     h("spd-af-msg").innerHTML = e ? '<div class="spd-note" style="background:#e1efe9">Sent. The writer sees this in their Pitch Report within 48 hours, combined with their other agents. (Demo: nothing was sent.)</div>' : '<div class="spd-note">Tap one answer in each row to finish.</div>'
+   })
+  }
+
+
+  // ---- Live booking (Supabase pitch-day function + Kajabi Cart) ----
+  // Until a Pitch Day is open in the backend, the page stays in preview mode with the
+  // sample agents above. Once one is open, every Pitch Day shows only real agents.
+
+  function SG(k) {
+   try {
+    return JSON.parse(sessionStorage.getItem("spd-" + k))
+   } catch (x) {
+    return null
+   }
+  }
+
+  function SS(k, v) {
+   try {
+    sessionStorage.setItem("spd-" + k, JSON.stringify(v))
+   } catch (x) {}
+  }
+
+  function LSI() {
+   var u = window.Kajabi && window.Kajabi.currentSiteUser;
+   return !!(u && u.type && "Guest" !== u.type && "-1" !== String(u.id))
+  }
+
+  function LJ(url, opt) {
+   return fetch(url, opt || {
+    cache: "no-store"
+   }).then(function(r) {
+    return r.json()
+   })
+  }
+
+  function LVB() {
+   if (!window.fetch || !window.Promise) return;
+   var m = SG("held");
+   m && m.until > Date.now() && (LV.mine = m.slots || {});
+   LJ(LV.api).then(function(s) {
+    if (!s || !s.ok) return;
+    var on = s.events.filter(function(e) {
+     return ("open" === e.status || "locked" === e.status) && GE(e.id)
+    });
+    if (!on.length) return;
+    LV.on = !0, LV.offers = s.offers || {}, s.events.forEach(function(e) {
+     LV.events[e.id] = e
+    });
+    LVL();
+    setInterval(function() {
+     "visible" === document.visibilityState && LVL()
+    }, 6e4);
+    document.addEventListener("visibilitychange", function() {
+     "visible" === document.visibilityState && LVL()
+    });
+    window.addEventListener("pageshow", function(e) {
+     if (e.persisted) {
+      LV.busy = !1;
+      var b = h("spd-pay");
+      b && (b.disabled = !1, b.textContent = "Continue to secure checkout");
+      LVL()
+     }
+    })
+   }).catch(function() {})
+  }
+
+  function LVL() {
+   if (LV.busy) return Promise.resolve();
+   var ids = Object.keys(LV.events).filter(function(id) {
+    var e = LV.events[id];
+    return ("open" === e.status || "locked" === e.status) && GE(id)
+   });
+   return Promise.all(ids.map(function(id) {
+    return LJ(LV.api + "?event=" + encodeURIComponent(id))
+   })).then(function(rs) {
+    if (LV.busy) return;
+    var keep = LV.restored ? LVS() : ((SG("state") || {}).pitches || []),
+     cards = [];
+    rs.forEach(function(r, k) {
+     r && r.ok && r.agents && r.agents.forEach(function(g) {
+      cards = cards.concat(LVC(g, ids[k]))
+     })
+    });
+    a.length = 0, cards.forEach(function(c) {
+     a.push(c)
+    });
+    if (!LV.restored) {
+     LV.restored = !0;
+     var st = SG("state");
+     st && (l.member = !!st.member, h("spd-member-toggle").checked = l.member, l.addons = st.addons || {}, delete l.addons.panel, l.slam = (st.slam || []).filter(function(e) {
+      return LV.events[e]
+     }), l.pif = !!st.pif, st.date && GE(st.date) && (l.date = st.date))
+    }
+    LVR(keep), j()
+   }).catch(function() {})
+  }
+
+  function LVC(g, evId) {
+   var ev = GE(evId),
+    wl = g.wishlist || {},
+    by = {};
+   (g.slots || []).forEach(function(x) {
+    var day = new Date(x.t).toLocaleDateString("en-CA", {
+     timeZone: "America/Los_Angeles"
+    });
+    ev.days.indexOf(day) > -1 && (by[day] = by[day] || []).push(x)
+   });
+   var base = String(g.id).replace(/[^\w-]/g, "");
+   return ev.days.filter(function(day) {
+    return by[day]
+   }).map(function(day) {
+    var sl = by[day];
+    return {
+     live: !0,
+     slug: g.id,
+     id: base + "-" + day.slice(5).replace("-", ""),
+     name: g.name,
+     agency: g.agency || "",
+     initials: String(g.name).split(/\s+/).map(function(w) {
+      return w.charAt(0)
+     }).join("").slice(0, 2).toUpperCase(),
+     photo: g.photo || "",
+     photoPos: wl.photoPos,
+     photoSize: wl.photoSize,
+     tags: wl.tags || [],
+     short: wl.short || "",
+     sections: wl.sections || [],
+     src: wl.src || "",
+     beginner: !!g.beginner,
+     date: day,
+     times: sl.map(function(x) {
+      return new Date(x.t)
+     }),
+     slotIds: sl.map(function(x) {
+      return x.id
+     }),
+     booked: sl.map(function(x, i) {
+      return "open" === x.s || LV.mine[x.id] ? -1 : i
+     }).filter(function(i) {
+      return i > -1
+     }),
+     cap: sl.length
+    }
+   })
+  }
+
+  function LVS() {
+   return l.pitches.map(function(p) {
+    var c = N(p.agent);
+    return c && c.live ? {
+     slot: c.slotIds[p.idx],
+     fb: p.fb,
+     beg: p.beg,
+     use: p.use
+    } : null
+   }).filter(Boolean)
+  }
+
+  function LVR(keep) {
+   var lost = 0;
+   l.pitches = [], keep.forEach(function(p) {
+    for (var k = 0; k < a.length; k++) {
+     var c = a[k],
+      i = c.slotIds ? c.slotIds.indexOf(p.slot) : -1;
+     if (i > -1) {
+      if (c.booked.indexOf(i) > -1) return void lost++;
+      return void l.pitches.push({
+       agent: c.id,
+       idx: i,
+       time: c.times[i].getTime(),
+       fb: !!p.fb,
+       beg: !!p.beg && c.beginner,
+       use: p.use || ""
+      })
+     }
+    }
+    lost++
+   }), l.pitches.sort(function(e, t) {
+    return e.time - t.time
+   }), lost && LV.restored && A(1 === lost ? "One of your times was just booked by someone else." : lost + " of your times were just booked by someone else.")
+  }
+
+  function LVP() {
+   LV.on && LV.restored && SS("state", {
+    date: l.date,
+    member: l.member,
+    pitches: LVS(),
+    addons: l.addons,
+    slam: l.slam,
+    pif: l.pif
+   })
+  }
+
+  function LVE() {
+   var e = h("spd-co-email"),
+    v = SG("email");
+   e && v && !e.value && (e.value = v)
+  }
+
+  function CM(html) {
+   var b = h("spd-pay"),
+    m = h("spd-co-msg");
+   m || !b || ((m = document.createElement("div")).id = "spd-co-msg", m.setAttribute("role", "alert"), b.parentNode.insertBefore(m, b.nextSibling)), m && (m.innerHTML = html, m.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+   }))
+  }
+
+  function CR() {
+   var b = h("spd-co-reg");
+   b && (b.onclick = function() {
+    F(!1), h("spd-checkout").onclick()
+   })
+  }
+
+  function KF(method, path, body) {
+   return fetch(path, {
+    method: method,
+    credentials: "include",
+    headers: {
+     Accept: "application/json",
+     "Content-Type": "application/json"
+    },
+    body: body ? JSON.stringify(body) : void 0
+   }).then(function(r) {
+    return r.json().catch(function() {
+     return {}
+    }).then(function(j) {
+     if (!r.ok) throw {
+      cart: !0,
+      code: j.code || "http" + r.status
+     };
+     return j
+    })
+   })
+  }
+
+  function KC(lines) {
+   return KF("GET", "/api/cart").then(function(c) {
+    var old = (c.data && c.data.items || []).filter(function(i) {
+     return /^Pitch Day:/.test(i.title || "")
+    });
+    return old.reduce(function(p, i) {
+     return p.then(function() {
+      return KF("PATCH", "/api/cart/update_item", {
+       cart_item_id: i.id,
+       quantity: 0
+      })
+     })
+    }, Promise.resolve())
+   }).then(function() {
+    return lines.reduce(function(p, x) {
+     return p.then(function() {
+      return KF("POST", "/api/cart/add_item", {
+       quantity: x.quantity,
+       item: {
+        type: "offer",
+        token: x.token
+       }
+      })
+     })
+    }, Promise.resolve())
+   })
+  }
+
+  function LL(kind, q) {
+   var o = LV.offers[kind];
+   if (!o || !o.token) throw {
+    cart: !0,
+    code: "not_purchasable"
+   };
+   return {
+    kind: kind,
+    token: o.token,
+    quantity: q || 1
+   }
+  }
+
+  function LC(em) {
+   if (LV.busy) return;
+   var mem = l.member,
+    sfx = mem ? "_member" : "";
+   if (mem && !LSI()) return CM('<div class="spd-memnote" style="margin-top:14px"><p><b>Sign in to check out with member prices.</b> Member prices are for Academy members signed in to their StoryCraft account. Your cart is saved on this device while you sign in.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><button type="button" class="spd-btn spd-btn-line spd-btn-sm" id="spd-co-reg">Use regular prices</button></div>'), void CR();
+   var btn = h("spd-pay"),
+    items = [],
+    held = null;
+   BL().forEach(function(b) {
+    for (var f = l.pitches[b.i0], k = 0; k < b.n; k++) {
+     var p = l.pitches[b.i0 + k],
+      c = N(p.agent),
+      it = {
+       slot: c.slotIds[p.idx],
+       preread: 0 === k && !!f.fb,
+       beginner: !!f.beg
+      };
+     b.n > 1 && f.use && (it.purpose = f.use), items.push(it)
+    }
+   });
+   LV.busy = !0, btn.disabled = !0, btn.textContent = items.length ? "Holding your times…" : "Opening checkout…", CM("");
+   SS("email", em);
+   var cart = SG("cart");
+   (items.length ? LJ(LV.api, {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+     action: "hold",
+     email: em,
+     cart_token: cart || void 0,
+     items: items,
+     member: mem,
+     consent: !0
+    })
+   }) : Promise.resolve(null)).then(function(res) {
+    if (res && !res.ok) throw res;
+    var lines = [];
+    if (res) {
+     held = res, SS("cart", res.cart_token);
+     var mine = {};
+     res.held.forEach(function(x) {
+      mine[x.slot] = 1
+     }), LV.mine = mine, SS("held", {
+      slots: mine,
+      until: new Date(res.expires_at).getTime()
+     }), lines = res.cart.slice()
+    }
+    l.addons.workshop && lines.push(LL("course" + sfx)), l.addons.practice && lines.push(LL("practice" + sfx)), l.addons.bundle && lines.push(LL("package" + sfx)), l.addons.wquery && lines.push(LL("written_query")), l.addons.wpages && lines.push(LL("written_pages")), l.slam.length && lines.push(LL("slam_page", l.slam.length)), l.pif && lines.push(LL("pay_it_forward"));
+    btn.textContent = "Opening checkout…";
+    return KC(lines)
+   }).then(function() {
+    location.href = "/pitch-day-checkout"
+   }).catch(function(err) {
+    LV.busy = !1, btn.disabled = !1, btn.textContent = "Continue to secure checkout";
+    held && !err.ok && err.cart && LJ(LV.api, {
+     method: "POST",
+     headers: {
+      "Content-Type": "application/json"
+     },
+     body: JSON.stringify({
+      action: "release",
+      cart_token: held.cart_token
+     })
+    }).catch(function() {});
+    var code = err && (err.code || err.error) || "",
+     msg = {
+      taken: "Someone just booked one of your times. We've marked it taken in your cart. Pick another time and try again.",
+      not_member: 'That email isn\'t on an active Academy membership. Use the email on your membership, or check out at regular prices. <button type="button" class="spd-linkbtn" id="spd-co-reg">Use regular prices</button>',
+      member_check_unavailable: 'We couldn\'t confirm your membership just now. Try again in a minute, or check out at regular prices. <button type="button" class="spd-linkbtn" id="spd-co-reg">Use regular prices</button>',
+      overlap: "Two of your times are at the same moment with different agents. Remove one and try again.",
+      not_back_to_back: "More time with the same agent has to be back-to-back. Adjust your times and try again.",
+      not_bookable: "Booking for that Pitch Day has closed. Schedules lock 7 days before Pitch Day.",
+      beginner_not_offered: "One of your agents isn't taking true beginners. Untick \"I'm a true beginner\" for that time.",
+      hold_limit: "You're holding as many times as we allow at once. Finish this order or remove some times.",
+      bad_email: "Enter a valid email.",
+      not_purchasable: "Checkout for Pitch Day isn't open yet. Please try again soon.",
+      multiple_quantities_not_supported: "Checkout for Pitch Day isn't open yet. Please try again soon."
+     } [code] || (err && err.cart ? "We couldn't add your order to the cart. Please try again." : "Something went wrong on our end. Please try again in a minute.");
+    CM('<div class="spd-note" style="background:#fbeaea">' + msg + "</div>"), CR();
+    "taken" === code && (LV.restored = !0, LVL())
    })
   }
 
