@@ -345,7 +345,7 @@
        }).join("") + "</ul>"
       });
       var n = I(t);
-      s += '<div class="spd-note">' + (n ? n + " of " + t.cap + " times open · Live Pre-Read sessions available" + (t.beginner ? " · Open to true beginners" : "") : "Sold out · waitlist open") + "</div>", s += t.src ? '<p class="spd-src">Summarized from: ' + T(t.src) + ". Check the agent's current submission page before querying.</p>" : "", s += '<div style="margin-top:16px"><a class="spd-btn spd-btn-gold" href="#spd-ag-' + t.id + '" data-spd-close>' + (n ? "Choose a time" : "Join the waitlist") + "</a></div>", h("spd-m-agent-body").innerHTML = s, B("spd-m-agent")
+      s += '<div class="spd-note">' + (n ? n + " of " + t.cap + " times open" + (!1 !== t.preread ? " · Live Pre-Read sessions available" : "") + (t.beginner ? " · Open to true beginners" : "") : "Sold out · waitlist open") + "</div>", s += t.src ? '<p class="spd-src">Summarized from: ' + T(t.src) + ". Check the agent's current submission page before querying.</p>" : "", s += '<div style="margin-top:16px"><a class="spd-btn spd-btn-gold" href="#spd-ag-' + t.id + '" data-spd-close>' + (n ? "Choose a time" : "Join the waitlist") + "</a></div>", h("spd-m-agent-body").innerHTML = s, B("spd-m-agent")
      }(n.getAttribute("data-spd-agent"));
      else if (n.hasAttribute("data-spd-wait")) h("spd-m-wait-title").textContent = "Join the waitlist", t = n.getAttribute("data-spd-wait"), s = a.filter(function(e) {
       return e.id === t
@@ -358,6 +358,7 @@
      }(n.getAttribute("data-spd-addon"));
      else if (n.hasAttribute("data-spd-pre")) {
       var o = +n.getAttribute("data-spd-pre");
+      if (!1 === N(l.pitches[o].agent).preread && !l.pitches[o].fb) return void A(N(l.pitches[o].agent).name + " isn't taking Live Pre-Reads this time");
       l.pitches[o].fb = !l.pitches[o].fb, A(l.pitches[o].fb ? "Made it a Live Pre-Read session" : "Back to a live pitch"), j(!0)
      } else if (n.hasAttribute("data-spd-panel")) ! function(e) {
       if (l.addons.panel === e) return delete l.addons.panel, A("Green Light Panel removed"), j();
@@ -611,7 +612,7 @@
    var t = 0;
    return v(e).forEach(function(a, s) {
     e.booked.indexOf(s) < 0 && t++
-   }), t
+   }), e.live && null != e.left ? Math.min(t, e.left) : t
   }
 
   function D(e) {
@@ -706,7 +707,7 @@
       var e = l.pitches[b.i0],
        t = b.i0,
        s = N(e.agent);
-      c += '<button type="button" class="spd-sessbtn' + (e.fb ? " spd-added" : "") + '" data-spd-pre="' + t + '" aria-pressed="' + e.fb + '">' + T(s.name) + " · " + R(new Date(e.time)) + (e.fb ? " ✓ Pre-Read" : " · Make it a Pre-Read") + "</button>"
+      c += !1 !== s.preread || e.fb ? '<button type="button" class="spd-sessbtn' + (e.fb ? " spd-added" : "") + '" data-spd-pre="' + t + '" aria-pressed="' + e.fb + '">' + T(s.name) + " · " + R(new Date(e.time)) + (e.fb ? " ✓ Pre-Read" : " · Make it a Pre-Read") + "</button>" : '<button type="button" class="spd-sessbtn" disabled>' + T(s.name) + " · " + R(new Date(e.time)) + " · No Live Pre-Reads</button>"
      }), c + '<p class="spd-tznote">Tap a pitch to switch it. Your cart updates too.</p></div>') : '<a class="spd-btn spd-btn-line spd-addbtn" href="#spd-agents">Pick a time first</a>' : "panel" === t.id ? (d = '<div class="spd-sess" role="group" aria-label="Choose a Green Light Panel session">', i.filter(function(e) {
       return q(e.date).length
      }).forEach(function(e) {
@@ -1009,6 +1010,8 @@
      sections: wl.sections || [],
      src: wl.src || "",
      beginner: !!g.beginner,
+     preread: g.preread !== !1,
+     left: g.days && g.days[day] ? g.days[day].left : null,
      date: day,
      times: sl.map(function(x) {
       return new Date(x.t)
@@ -1021,7 +1024,7 @@
      }).filter(function(i) {
       return i > -1
      }),
-     cap: sl.length
+     cap: g.days && g.days[day] && g.days[day].cap ? Math.min(sl.length, g.days[day].cap) : sl.length
     }
    })
   }
@@ -1233,13 +1236,15 @@
       not_back_to_back: "More time with the same agent has to be back-to-back. Adjust your times and try again.",
       not_bookable: "Booking for that Pitch Day has closed. Schedules lock 7 days before Pitch Day.",
       beginner_not_offered: "One of your agents isn't taking true beginners. Untick \"I'm a true beginner\" for that time.",
+      preread_not_offered: "One of your agents isn't taking Live Pre-Reads this time. Switch that time back to a live pitch and try again.",
+      agent_full: "One of your agents just filled their last pitch for that day. We've refreshed their times. Pick another agent or day and try again.",
       hold_limit: "You're holding as many times as we allow at once. Finish this order or remove some times.",
       bad_email: "Enter a valid email.",
       not_purchasable: "Checkout for Pitch Day isn't open yet. Please try again soon.",
       multiple_quantities_not_supported: "Checkout for Pitch Day isn't open yet. Please try again soon."
      } [code] || (err && err.cart ? "We couldn't add your order to the cart. Please try again." : "Something went wrong on our end. Please try again in a minute.");
     CM('<div class="spd-note" style="background:#fbeaea">' + msg + "</div>"), CR();
-    "taken" === code && (LV.restored = !0, LVL())
+    ("taken" === code || "agent_full" === code) && (LV.restored = !0, LVL())
    })
   }
 

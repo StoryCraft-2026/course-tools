@@ -51,7 +51,7 @@
     },
     d = [
      ["How many pitches will I take?", "You set a cap on the form, anywhere from 1 to 30. Writers can only book inside the hours you open, and we never go over your cap."],
-     ["Can I sign up for more than one day?", "Yes. Each Pitch Day runs on a Friday and a Saturday, and each day has its own tab with its own hours and pitch cap. Sign up for one day or all of them, and you're paid for every pitch you take. You can also add days or hours later: sign in to your Agent Portal with your StoryCraft account on any device, and your details are already there."],
+     ["Can I sign up for more than one day?", "Yes. Each Pitch Day runs on a Friday and a Saturday, and each day has its own tab with its own hours and pitch cap. Sign up for one day or all of them, and you're paid for every pitch you take. You can also add days or hours later: sign in to your Agent Portal on any device with the email you signed up with. We email you a sign-in code, and your details are already there."],
      ["What hours can I take pitches?", "Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) on both days. Choose any of those hours, shown in your own time zone on the form. On Saturdays, no one pitches from 8:45 to 10:15 AM Pacific while the First Pages Slam runs, so the hours on either side fit 3 pitches instead of 4."],
      ["How long is each meeting?", "Ten minutes. Writers keep their pitch to 5 minutes or less, and the rest is your questions and feedback. You get 5 minutes between writers for the scorecard. Some writers book two times in a row with you, to pitch a second book or ask questions beyond the book they're pitching."],
      ["How am I paid?", "By direct deposit (ACH) on the 15th of the month after Pitch Day. After you sign up, we send a short contract. Once it's signed, you get our ACH payment sign-up with a W-9."],
@@ -301,6 +301,7 @@
     if (h) fe(l);
     else {
      f.disabled = !0, f.textContent = "Sending...";
+     var SU = SG();
      var m = le();
      m || ((m = document.createElement("form")).method = "post", m.action = "/forms/" + a + "/form_submissions", m.style.display = "none", document.body.appendChild(m)), pe(m, "name", l.name), pe(m, "email", l.email), pe(m, "phone_number", l.phone), pe(m, "custom_45", l.c45), pe(m, "custom_46", l.c46), pe(m, "custom_47", l.c47), pe(m, "custom_48", l.c48), fetch(m.action, {
       method: "POST",
@@ -309,7 +310,7 @@
       redirect: "follow"
      }).then(function(e) {
       if (!e.ok || !e.redirected && !/thank/i.test(e.url || "")) throw new Error("status " + e.status);
-      fe(l)
+      fe(l), SU.then(SPN)
      }).catch(function() {
       f.disabled = !1, f.textContent = "Sign me up";
       try {
@@ -320,7 +321,7 @@
      })
     }
    }), e.querySelectorAll("[data-apd-portal]").forEach(function(e) {
-    e.href = "/login"
+    e.href = "/pitch-day-agent-portal"
    }), o("apd-dates").innerHTML = n.filter(function(e, t) {
     return t % 2 == 0
    }).map(function(e, t) {
@@ -435,6 +436,95 @@
 
   function w(e) {
    return "number" == typeof e && isFinite(e)
+  }
+
+  // Saves the sign-up to the Pitch Day backend (agent-portal function), next to the Kajabi form.
+  function SG() {
+   try {
+    var g = K(),
+     ds = [];
+    n.forEach(function(d) {
+     var a = z(d.id);
+     a.hours.length && ds.push({
+      event: P(d.id).iso.slice(0, 7),
+      day: P(d.id).iso,
+      hours: a.hours.map(function(t) {
+       return +new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Los_Angeles",
+        hour: "numeric",
+        hourCycle: "h23"
+       }).format(new Date(t))
+      }),
+      cap: a.cap
+     })
+    });
+    var b = {
+     action: "signup",
+     name: te("name"),
+     email: te("email"),
+     agency: te("agency"),
+     profile: {
+      title: te("title"),
+      pronouns: te("pronouns"),
+      phone: te("phone"),
+      cc: te("cc"),
+      bio: te("bio"),
+      links: te("links"),
+      open: te("open"),
+      requests: te("requests"),
+      mswl: te("mswl"),
+      mswl_url: te("mswlurl"),
+      likes: te("likes"),
+      genres: g,
+      genre_note: te("genrenote"),
+      tz: p.tz,
+      teach: !!te("optTeach"),
+      topics: te("topics"),
+      headshot: te("hs"),
+      headshot_link: te("hslink"),
+      notes: te("notes")
+     },
+     opts: {
+      beginners: !!te("optBeginner"),
+      preread: !!te("optFeedback"),
+      donate: !!te("optDonate"),
+      break_every: +te("brk") || 6,
+      extras: {
+       slam: !!te("optSlam"),
+       written_query: !!te("optQletter"),
+       written_pages: !!te("optPages")
+      }
+     },
+     agreements: {
+      ai: !!te("agAI"),
+      changes: !!te("agChanges"),
+      score: !!te("agScore"),
+      private: !!te("agPrivate"),
+      promo: !!te("agPromo"),
+      conduct: !!te("agConduct")
+     },
+     days: ds
+    };
+    return fetch("https://npvnnwusawhymxxznvrw.supabase.co/functions/v1/agent-portal", {
+     method: "POST",
+     headers: {
+      "Content-Type": "application/json"
+     },
+     body: JSON.stringify(b)
+    }).then(function(r) {
+     return r.json()
+    }).catch(function() {
+     return null
+    })
+   } catch (x) {
+    return Promise.resolve(null)
+   }
+  }
+
+  // After sign-up: an agent already on file manages new hours in the portal.
+  function SPN(r) {
+   var el = o("apd-s-portal");
+   if (el && r && r.ok) el.innerHTML = r.existing ? '<b>You already have a Pitch Day profile with this email,</b> so we didn\'t change it here. To add these hours yourself, sign in to your Agent Portal. Your details are already there. (We got this form too, so we can add them for you if you prefer.)<br><a class="apd-btn apd-btn-gold" style="margin-top:10px" href="/pitch-day-agent-portal">Open my Agent Portal</a>' : '<b>Your Agent Portal is ready.</b> Sign in any time with ' + A(te("email")) + ' to change your hours or wishlist. We email you a sign-in code.', el.style.display = ""
   }
 
   function SC() {

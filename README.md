@@ -58,7 +58,12 @@ The two Pitch Day landing pages load their page text and booking code from this 
 |---|---|---|
 | Writer sales page `/pitch-day` | 2152414898 (theme 2168329814) | `https://storycraft-2026.github.io/course-tools/pitch-day/writers.js` |
 | Agent sign-up `/pitch-day-agents` | 2152415226 (theme 2168331226) | `https://storycraft-2026.github.io/course-tools/pitch-day/agents.js` |
+| Agent Portal `/pitch-day-agent-portal` | see below | `https://storycraft-2026.github.io/course-tools/pitch-day/portal.js` |
 
-In Kajabi, each page keeps its stylesheet code block, plus an empty mount (`<div id="spd-mount"></div>` or `<div id="apd-mount"></div>`) and a `<script src>` tag pointing at the script above. The agent page also keeps its native Kajabi form block, which the script fills in and submits.
+In Kajabi, each page keeps its stylesheet code block, plus an empty mount (`<div id="spd-mount"></div>`, `<div id="apd-mount"></div>` or `<div id="apo-mount"></div>`) and a `<script src>` tag pointing at the script above. The agent page also keeps its native Kajabi form block, which the script fills in and submits.
 
 To change a page: edit `pitch-day/src/` (`*.html` is the page markup, `*.js` the behaviour), run `node pitch-day/build.js` (needs `npm i -g terser`), test, and push. Live pages pick up the change within about 10 minutes.
+
+### Agent Portal
+
+`/pitch-day-agent-portal` is where agents sign in (6-digit code emailed to the address they signed up with, 30 days per device) to edit their profile, photo and wishlist, set hours, pitch cap and options for each Pitch Day, and see their schedule and writer packets. It carries its own styles, so the Kajabi page only needs `<div id="apo-mount"></div>` and the script tag. It talks to the `agent-portal` Supabase function. The agent sign-up page also sends each new sign-up to that function, alongside the Kajabi form.
