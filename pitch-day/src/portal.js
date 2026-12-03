@@ -90,12 +90,12 @@
     server: 'Something went wrong on our side. Try again in a minute.',
     bad_email: 'Enter a valid email address.',
     too_many_codes: "You've asked for several codes in the last hour. Wait a little, then try again.",
-    email_failed: "We couldn't send the email just now. Try again in a minute, or email hello@storycraftacademy.org.",
+    email_failed: "We couldn't send the email just now. Try again in a minute, or email pitch@storycraftacademy.org.",
     code_expired: 'That code has expired. Send yourself a new one.',
     too_many_tries: 'Too many tries with that code. Send yourself a new one.',
-    locked: "This Pitch Day's schedule is locked. Email hello@storycraftacademy.org if something has to change.",
+    locked: "This Pitch Day's schedule is locked. Email pitch@storycraftacademy.org if something has to change.",
     not_open: "This Pitch Day isn't taking agent changes.",
-    cancelled: 'StoryCraft has cancelled your spot for this Pitch Day. Email hello@storycraftacademy.org with questions.',
+    cancelled: 'StoryCraft has cancelled your spot for this Pitch Day. Email pitch@storycraftacademy.org with questions.',
     has_beginner_bookings: 'A true beginner has already booked you for this Pitch Day, so this option has to stay on. Email us if you need to change it.',
     has_preread_bookings: 'A writer has already booked a Live Pre-Read with you for this Pitch Day, so Live Pre-Reads have to stay on. Email us if you need to change it.',
     name_required: 'Add your name.',
@@ -108,7 +108,7 @@
     if (d.error === 'wrong_code') return "That code doesn't match." + (d.tries_left > 0 ? ' ' + plural(d.tries_left, 'try', 'tries') + ' left.' : ' Send yourself a new one.');
     if (d.error === 'booked_time' && d.detail) {
       var tz = S.tz || PT;
-      return 'A writer has booked or is checking out ' + d.detail.times.map(function (t) { return tm(new Date(t), tz); }).join(', ') + ' on ' + dayLabel(d.detail.day) + ', so that hour has to stay. Email hello@storycraftacademy.org if you need to move them.';
+      return 'A writer has booked or is checking out ' + d.detail.times.map(function (t) { return tm(new Date(t), tz); }).join(', ') + ' on ' + dayLabel(d.detail.day) + ', so that hour has to stay. Email pitch@storycraftacademy.org if you need to move them.';
     }
     if (d.error === 'cap_below_booked' && d.detail) return 'You already have ' + plural(d.detail.booked, 'pitch', 'pitches') + ' booked on ' + dayLabel(d.detail.day) + ', so your cap for that day can’t go below ' + d.detail.booked + '.';
     return ERR[d.error] || ERR.server;
@@ -148,7 +148,7 @@
         '<div class="apo-msg" id="apo-m1" role="alert"></div>' +
         '<button class="apo-btn apo-gold" type="submit" id="apo-verify">Sign in</button></form>' +
         '<p class="apo-small" style="margin-top:16px"><button type="button" class="apo-link" data-apo="resend">Send a new code</button> &nbsp;·&nbsp; <button type="button" class="apo-link" data-apo="other-email">Use a different email</button></p>' +
-        '<p class="apo-small apo-muted">No code after a few minutes? The email may not match your sign-up. Write to <a href="mailto:hello@storycraftacademy.org">hello@storycraftacademy.org</a> and we’ll sort it out.</p>';
+        '<p class="apo-small apo-muted">No code after a few minutes? The email may not match your sign-up. Write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> and we’ll sort it out.</p>';
     }
     h += '</div>';
     $('apo-main').innerHTML = h;
@@ -456,7 +456,7 @@
       f('bio', 'Bio', p.bio, { area: 1, rows: 5, ph: 'Third person, 75 to 150 words: your agency, a few clients or sales, and what you’re known for.' }) +
       f('requests', 'How writers send pages you request', p.requests, { area: 1, rows: 2, help: 'Shown to writers you request pages from.' }) +
       '<div class="apo-row">' + f('links', 'Website and socials', p.links, { opt: 1 }) + f('mswl_url', 'MSWL or submissions page link', p.mswl_url, { opt: 1, ph: 'https://' }) + '</div>' +
-      '<p class="apo-help" style="margin-top:-4px">To change your sign-in email, write to <a href="mailto:hello@storycraftacademy.org">hello@storycraftacademy.org</a>.</p></div>';
+      '<p class="apo-help" style="margin-top:-4px">To change your sign-in email, write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>.</p></div>';
 
     h += '<div class="apo-card"><h2 style="font-size:28px;margin-bottom:4px">Your wishlist</h2><p class="apo-muted apo-small">What writers see on your card when they choose who to book. Tap once for “yes please,” twice for “no.”</p>' +
       ['age', 'fic', 'nf'].map(function (k) {
@@ -573,7 +573,7 @@
     if (t.hasAttribute('data-apo-hr')) {
       var d = S.edit.days[S.edit.cur], hr = +t.getAttribute('data-apo-hr'), i = d.hours.indexOf(hr);
       if (i >= 0) {
-        if (t.getAttribute('data-locked')) { msg('apo-m-edit', 'A writer has booked this hour, so it has to stay. Email hello@storycraftacademy.org if you need to move them.'); return; }
+        if (t.getAttribute('data-locked')) { msg('apo-m-edit', 'A writer has booked this hour, so it has to stay. Email pitch@storycraftacademy.org if you need to move them.'); return; }
         d.hours.splice(i, 1);
       } else { d.hours.push(hr); d.hours.sort(function (x, y) { return x - y; }); }
       if (d.auto) { var evA = S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0]; d.cap = Math.max(1, Math.min(12, fits(evA, S.edit.cur, d.hours, S.edit.opts.break_every))); }
