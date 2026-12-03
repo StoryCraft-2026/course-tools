@@ -387,7 +387,7 @@
       if (!d.ok) { if (btn) { btn.disabled = false; btn.textContent = E.signedUp ? 'Save changes' : 'Sign up for this Pitch Day'; } return msg('apo-m-edit', errText(d)); }
       var wasNew = !E.signedUp;
       S.edit = null; setData(d); S.tz = tz; render();
-      toast(withdraw ? 'You’ve withdrawn from this Pitch Day' : wasNew ? 'You’re signed up. We’ll confirm your spot.' : 'Saved');
+      toast(withdraw ? 'You’ve withdrawn from this Pitch Day' : wasNew ? (d.result && d.result.status === 'confirmed' ? 'You’re signed up and confirmed. Writers see your times once this Pitch Day opens.' : 'You’re signed up. We’ll confirm your spot.') : 'Saved');
     });
   }
 
