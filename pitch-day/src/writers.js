@@ -1213,7 +1213,7 @@
    }).then(function() {
     location.href = "/pitch-day-checkout"
    }).catch(function(err) {
-    LV.busy = !1, btn.disabled = !1, btn.textContent = "Continue to secure checkout";
+    LV.busy = !1, btn.disabled = !1, btn.textContent = "Continue to secure checkout", LV.mine = {}, SS("held", null);
     held && !err.ok && err.cart && LJ(LV.api, {
      method: "POST",
      headers: {
