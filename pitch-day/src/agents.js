@@ -62,11 +62,11 @@
      ["What are scholarship pitches?", "Free pitches for writers from underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers. Up to 2 of your pitches each Pitch Day may be scholarship pitches. It's capped at 2 per agent. StoryCraft pays your usual rate for them from our income and a scholarship fund. If you'd like to give that fee back to the fund, tick \"Donate my fee\" on the form. Scholarship writers look the same as every other writer in your packet."],
      ["What is the First Pages Slam?", "A paid panel on Saturdays at 9:00 AM Pacific. A moderator reads writers' first pages aloud to three agents, and each agent says where they'd stop reading and why. Opt in on the form if you'd like to sit on the panel. No one pitches from 8:45 to 10:15 AM Pacific on Saturdays, so the whole event can watch."],
      ["What do I get after Pitch Day?", "Your Pitch Day Report, the evening of the event. It's built from your scorecards and lists every writer you asked for a full, a partial or a query with pages, with their title, logline, genre, word count, contact email and your own note, plus the writers you passed on. Requested pages come in marked Pitch Day, so you can match them to the report."],
-     ["What is the AI commitment?", "Every Pitch Day agent agrees not to put writers' query letters, pages, pitches or packets into any AI tool. We tell writers this on the booking page, and it's in your contract. Writers also confirm that the work they share is their own, not AI-generated."],
+     ["What is the AI commitment?", "Every StoryCraft Pitch Days agent agrees not to put writers' query letters, pages, pitches or packets into any AI tool. We tell writers this on the booking page, and it's in your contract. Writers also confirm that the work they share is their own, not AI-generated."],
      ["What time zone are the times in?", "The form shows Pitch Day hours in your own time zone. Pick a different one from the menu if you'll be traveling. We store everything in Eastern and send your schedule in your time zone."],
      ["What if something changes?", "Tell us as soon as you can. We'll move or rebook your writers with care, and they get first pick of open times with another agent or credit toward the next Pitch Day."],
      ["Can a colleague join too?", "Yes. Mention them in the notes at the end of the form, or forward this page. Each agent signs up on their own form."],
-     ["Do I need special software?", "Just Zoom. Pitch Day runs in StoryCraft's Zoom rooms, so you don't set up a meeting or share a link. Join from the link in your schedule 15 minutes before your first time, and a producer brings each writer to you. We handle bookings, reminders and calendar invites for writers."],
+     ["Do I need special software?", "Just Zoom. Pitch Days run in StoryCraft's Zoom rooms, so you don't set up a meeting or share a link. Join from the link in your schedule 15 minutes before your first time, and a producer brings each writer to you. We handle bookings, reminders and calendar invites for writers."],
      ["Is there a code of conduct?", "Yes. It covers writers, agents and our team, and you agree to it on the form. It also tells writers that your decisions are final and asks them not to email you to reconsider. You can read it in full under the agreements on the sign-up form."]
     ],
     u = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York",
@@ -286,7 +286,7 @@
         p.panels.indexOf(t.id) >= 0 && z(e.id).hours.length && c.push(M(e.id, !0) + " " + t.label + " (" + C(new Date(t.start), "America/New_York") + " ET)")
        })
       });
-      var d = ["Open to true beginners: " + (te("optBeginner") ? "YES" : "no"), "Donates scholarship pitch fees: " + (te("optDonate") ? "YES" : "no"), "First Pages Slam panel: " + (te("optSlam") ? "YES" : "no"), "Live Pre-Read sessions: " + (te("optFeedback") ? "YES" : "no"), "Written Query Letter feedback: " + (te("optQletter") ? "YES" : "no"), "Written First Pages feedback: " + (te("optPages") ? "YES" : "no"), "Teach a StoryCraft workshop ($150 + commission): " + (te("optTeach") ? "YES" + (te("topics") ? " - " + te("topics") : "") : "no"), "", "Agreed (" + (new Date).toISOString() + "):", "- No AI on writers' material", "- Will report changes ASAP", "- Scorecard right after each pitch session", "- No recording; keep writers' work private", "- StoryCraft may feature name, photo, bio and wishlist", "- Pitch Day Code of Conduct", "", "Notes: " + (te("notes") || "-")].join("\n");
+      var d = ["Open to true beginners: " + (te("optBeginner") ? "YES" : "no"), "Donates scholarship pitch fees: " + (te("optDonate") ? "YES" : "no"), "First Pages Slam panel: " + (te("optSlam") ? "YES" : "no"), "Live Pre-Read sessions: " + (te("optFeedback") ? "YES" : "no"), "Written Query Letter feedback: " + (te("optQletter") ? "YES" : "no"), "Written First Pages feedback: " + (te("optPages") ? "YES" : "no"), "Teach a StoryCraft workshop ($150 + commission): " + (te("optTeach") ? "YES" + (te("topics") ? " - " + te("topics") : "") : "no"), "", "Agreed (" + (new Date).toISOString() + "):", "- No AI on writers' material", "- Will report changes ASAP", "- Scorecard right after each pitch session", "- No recording; keep writers' work private", "- StoryCraft may feature name, photo, bio and wishlist", "- Pitch Days Code of Conduct", "", "Notes: " + (te("notes") || "-")].join("\n");
       return {
        name: te("name"),
        email: te("email"),
@@ -321,7 +321,7 @@
      })
     }
    }), e.querySelectorAll("[data-apd-portal]").forEach(function(e) {
-    e.href = "/pitch-day-agent-portal"
+    e.href = "/pitch-days-agent-portal"
    }), o("apd-dates").innerHTML = n.filter(function(e, t) {
     return t % 2 == 0
    }).map(function(e, t) {
@@ -524,7 +524,7 @@
   // After sign-up: an agent already on file manages new hours in the portal.
   function SPN(r) {
    var el = o("apd-s-portal");
-   if (el && r && r.ok) el.innerHTML = r.existing ? '<b>You already have a Pitch Day profile with this email,</b> so we didn\'t change it here. To add these hours yourself, sign in to your Agent Portal. Your details are already there. (We got this form too, so we can add them for you if you prefer.)<br><a class="apd-btn apd-btn-gold" style="margin-top:10px" href="/pitch-day-agent-portal">Open my Agent Portal</a>' : '<b>Your Agent Portal is ready.</b> Sign in any time with ' + A(te("email")) + ' to change your hours or wishlist. We email you a sign-in code.', el.style.display = ""
+   if (el && r && r.ok) el.innerHTML = r.existing ? '<b>You already have a StoryCraft Pitch Days profile with this email,</b> so we didn\'t change it here. To add these hours yourself, sign in to your Agent Portal. Your details are already there. (We got this form too, so we can add them for you if you prefer.)<br><a class="apd-btn apd-btn-gold" style="margin-top:10px" href="/pitch-days-agent-portal">Open my Agent Portal</a>' : '<b>Your Agent Portal is ready.</b> Sign in any time with ' + A(te("email")) + ' to change your hours or wishlist. We email you a sign-in code.', el.style.display = ""
   }
 
   function SC() {
@@ -982,7 +982,7 @@
     return a && a[e.id] && a[e.id].hours && a[e.id].hours.length
    }).map(function(e) {
     return M(e.id, !0)
-   })).length ? "You're signed up for " + r.join(", ").replace(/, ([^,]*)$/, " and $1") + "." : "link" === t ? "We found your details from your last sign-up." : "You signed up for Pitch Day on this device.") + ' Fill in your details from last time, then pick any new dates or hours. You\'ll confirm the agreements again before you send.</p><div class="apd-hero-ctas"><button type="button" class="apd-btn apd-btn-gold" data-apd-prof="use">Fill in my details</button><button type="button" class="apd-btn apd-btn-line" data-apd-prof="no">Start fresh</button></div>'), i.classList.add("apd-show"), i._pr = e
+   })).length ? "You're signed up for " + r.join(", ").replace(/, ([^,]*)$/, " and $1") + "." : "link" === t ? "We found your details from your last sign-up." : "You signed up for StoryCraft Pitch Days on this device.") + ' Fill in your details from last time, then pick any new dates or hours. You\'ll confirm the agreements again before you send.</p><div class="apd-hero-ctas"><button type="button" class="apd-btn apd-btn-gold" data-apd-prof="use">Fill in my details</button><button type="button" class="apd-btn apd-btn-line" data-apd-prof="no">Start fresh</button></div>'), i.classList.add("apd-show"), i._pr = e
   }
 
   function oe() {
@@ -1102,7 +1102,7 @@
      }),
      n = new Date(a[0]),
      r = new Date(a[a.length - 1] + f);
-    return '<a class="apd-btn apd-btn-gold" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent("StoryCraft Pitch Day (taking pitches)") + "&dates=" + t(n) + "/" + t(r) + "&details=" + encodeURIComponent("Your Pitch Day hours: " + B(p.tz, !0, e.id) + ". Your schedule and writer packets appear in your Agent Portal 5 days before.") + '">Add ' + M(e.id, !0) + " to Google Calendar</a>"
+    return '<a class="apd-btn apd-btn-gold" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent("StoryCraft Pitch Days (taking pitches)") + "&dates=" + t(n) + "/" + t(r) + "&details=" + encodeURIComponent("Your Pitch Day hours: " + B(p.tz, !0, e.id) + ". Your schedule and writer packets appear in your Agent Portal 5 days before.") + '">Add ' + M(e.id, !0) + " to Google Calendar</a>"
    }).join("");
    var r = o("apd-success");
    r.classList.add("apd-show"), r.scrollIntoView({

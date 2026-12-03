@@ -1,4 +1,4 @@
-// StoryCraft Pitch Day Agent Portal (/pitch-day-agent-portal).
+// StoryCraft Pitch Days Agent Portal (/pitch-days-agent-portal).
 // Agents sign in with an emailed code, then manage their profile and wishlist, their hours,
 // pitch cap and options for each Pitch Day, and see their schedule and writer packets.
 (function () {
@@ -139,10 +139,10 @@
         (kEmail && S.email === kEmail ? '<p class="apo-help" style="margin-top:-8px">From your StoryCraft account.</p>' : '') +
         '<div class="apo-msg" id="apo-m1" role="alert"></div>' +
         '<button class="apo-btn apo-gold" type="submit" id="apo-send">Email me a code</button></form>' +
-        '<p class="apo-small apo-muted" style="margin-top:18px">Not signed up for Pitch Day yet? <a href="/pitch-day-agents">Sign up to take pitches</a>.</p>';
+        '<p class="apo-small apo-muted" style="margin-top:18px">Not signed up for StoryCraft Pitch Days yet? <a href="/pitch-days-agents">Sign up to take pitches</a>.</p>';
     } else {
       h += '<div class="apo-eyebrow">Check your email</div><h2 style="font-size:34px;margin-bottom:8px">Enter your code</h2>' +
-        '<p class="apo-muted">If <b>' + esc(S.email) + '</b> is signed up for Pitch Day, a 6-digit code is on its way. It works for 10 minutes. Check spam if it doesn’t show up.</p>' +
+        '<p class="apo-muted">If <b>' + esc(S.email) + '</b> is signed up for StoryCraft Pitch Days, a 6-digit code is on its way. It works for 10 minutes. Check spam if it doesn’t show up.</p>' +
         '<form id="apo-f-code" novalidate><div class="apo-f"><label for="apo-code">6-digit code</label>' +
         '<input class="apo-in apo-code" id="apo-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></div>' +
         '<div class="apo-msg" id="apo-m1" role="alert"></div>' +
@@ -371,7 +371,7 @@
     var anyBooked = Object.keys(E.days).some(function (k) { return Object.keys(E.days[k].booked).length; });
     if (E.signedUp && !anyBooked) h += '<button type="button" class="apo-link apo-danger" data-apo="withdraw" style="margin-left:auto">Withdraw from this Pitch Day</button>';
     h += '</div>';
-    if (!E.signedUp) h += '<p class="apo-small apo-muted" style="margin-top:12px">You’ve already agreed to the Pitch Day agreements and Code of Conduct when you first signed up. These hours are added to the same agreement.</p>';
+    if (!E.signedUp) h += '<p class="apo-small apo-muted" style="margin-top:12px">You’ve already agreed to the StoryCraft Pitch Days agreements and Code of Conduct when you first signed up. These hours are added to the same agreement.</p>';
     return h + '</div>';
   }
 
