@@ -224,7 +224,7 @@
     }) && o("apd-agree-err").classList.remove("apd-show")), de(), oe()
    }), e.addEventListener("input", function(e) {
     var t = e.target;
-    t.classList.contains("apd-bad") && ue(t, "apd-hslink" === t.id ? se() : ie(t)), de(), oe()
+    t.classList.contains("apd-bad") && ue(t, ie(t)), de(), oe()
    }), e.addEventListener("focusout", function(e) {
     var t = e.target;
     t.hasAttribute && t.hasAttribute("data-req") && "checkbox" !== t.type && (t.value || "").trim() && ue(t, ie(t))
@@ -236,7 +236,7 @@
      ue(e, t), t || r.push(e)
     });
     var i = se();
-    ue(o("apd-hslink"), i), i || r.push(o("apd-hslink"));
+    o("apd-hsup-err").classList.toggle("apd-show", !i), i || r.push(o("apd-hsfile"));
     var s = Y();
     o("apd-hours-err").classList.toggle("apd-show", !s), s || r.push(o("apd-hours"));
     var c = K().y.length > 0;
@@ -260,11 +260,7 @@
     var l = function() {
       var e = K(),
        t = p.tz,
-       a = {
-        link: "Link: " + te("hslink"),
-        agency: "Use the photo on their agency website",
-        email: "Will email it with the contract"
-       } [te("hs")],
+       a = HSP ? "Uploaded with the sign-up (saved with their Pitch Days profile)" : "Not uploaded",
        r = ["Agency: " + te("agency"), "Title: " + te("title"), "Pronouns: " + (te("pronouns") || "-"), "Assistant cc: " + (te("cc") || "-"), "Headshot: " + a, "Website and socials: " + (te("links") || "-"), "Currently: " + te("open"), "How writers send requested pages: " + te("requests"), "", "Bio:", te("bio")].join("\n"),
        o = [];
       n.forEach(function(e) {
@@ -438,6 +434,26 @@
    return "number" == typeof e && isFinite(e)
   }
 
+  // Headshot: resized in the browser to 800px JPEG and sent with the sign-up.
+  var HSP = "";
+  document.addEventListener("change", function(ev) {
+   var f = ev.target;
+   if (!f || "apd-hsfile" !== f.id) return;
+   var file = f.files && f.files[0];
+   if (f.value = "", !file || !/^image\//.test(file.type)) return void(o("apd-hsup-err").textContent = "That file isn't a photo we can use. Try a JPG or PNG.", o("apd-hsup-err").classList.add("apd-show"));
+   var img = new Image(),
+    u = URL.createObjectURL(file);
+   img.onload = function() {
+    var m = Math.min(1, 800 / Math.max(img.width, img.height)),
+     c = document.createElement("canvas");
+    c.width = Math.round(img.width * m), c.height = Math.round(img.height * m), c.getContext("2d").drawImage(img, 0, 0, c.width, c.height), URL.revokeObjectURL(u), HSP = c.toDataURL("image/jpeg", .86);
+    var p = o("apd-hsprev");
+    p.src = HSP, p.hidden = !1, o("apd-hsbtn").textContent = "Choose a different photo", o("apd-hsup-err").textContent = "Please upload a headshot.", o("apd-hsup-err").classList.remove("apd-show"), de()
+   }, img.onerror = function() {
+    URL.revokeObjectURL(u), o("apd-hsup-err").textContent = "That file isn't a photo we can use. Try a JPG or PNG.", o("apd-hsup-err").classList.add("apd-show")
+   }, img.src = u
+  });
+
   // Saves the sign-up to the Pitch Day backend (agent-portal function), next to the Kajabi form.
   function SG() {
    try {
@@ -480,8 +496,8 @@
       tz: p.tz,
       teach: !!te("optTeach"),
       topics: te("topics"),
-      headshot: te("hs"),
-      headshot_link: te("hslink"),
+      headshot: "upload",
+      headshot_link: "",
       notes: te("notes")
      },
      opts: {
@@ -503,7 +519,8 @@
       promo: !!te("agPromo"),
       conduct: !!te("agConduct")
      },
-     days: ds
+     days: ds,
+     photo: HSP
     };
     return fetch("https://npvnnwusawhymxxznvrw.supabase.co/functions/v1/agent-portal", {
      method: "POST",
@@ -997,7 +1014,7 @@
   }
 
   function se() {
-   return "link" !== te("hs") || /^https?:\/\/\S+\.\S+/i.test(te("hslink"))
+   return !!HSP
   }
 
   function ce(t) {
@@ -1015,7 +1032,7 @@
    }
    o("apd-ptext").textContent = t + " of 7 done", o("apd-pbar").style.width = t / 7 * 100 + "%", o("apd-mswl-c").textContent = S(o("apd-mswl").value) + " words";
    var r = S(o("apd-bio").value);
-   o("apd-bio-c").textContent = r + " words" + (r > 180 ? " · a little long" : ""), o("apd-hslink-wrap").style.display = "link" === te("hs") ? "" : "none"
+   o("apd-bio-c").textContent = r + " words" + (r > 180 ? " · a little long" : "")
   }
 
   function ue(e, t) {

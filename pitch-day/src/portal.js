@@ -353,13 +353,13 @@
     var fit = fits(ev, E.cur, d.hours, E.opts.break_every);
     h += '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center"><span class="apo-lbl" style="margin:0">Most pitches on ' + esc(dayLabel(E.cur, { weekday: 'long' })) + '</span>' +
       '<span class="apo-step"><button type="button" data-apo-cap="-1" aria-label="Fewer">−</button><output>' + d.cap + '</output><button type="button" data-apo-cap="1" aria-label="More">+</button></span>' +
-      '<span class="apo-small apo-muted">' + (d.hours.length ? 'Your hours fit ' + plural(fit, 'pitch', 'pitches') + ' with breaks.' + (d.cap > fit ? ' <span style="color:var(--amber);font-weight:700">Add an hour or lower your cap to fill it.</span>' : '') : 'Pick hours first.') + '</span></div>';
+      '<span class="apo-lbl" style="margin:0 0 0 8px">15-minute break after every</span><span class="apo-brk" role="group" aria-label="Break after every">' +
+      [4, 6, 8].map(function (n) { return '<button type="button" class="apo-chip" data-apo-brk="' + n + '" data-s="' + (E.opts.break_every === n ? 1 : 0) + '" aria-pressed="' + (E.opts.break_every === n) + '">' + n + ' pitches</button>'; }).join(' ') + '</span>' +
+      '<span class="apo-small apo-muted" style="flex-basis:100%">' + (d.hours.length ? 'Your hours fit ' + plural(fit, 'pitch', 'pitches') + ' with breaks.' + (d.cap > fit ? ' <span style="color:var(--amber);font-weight:700">Add an hour or lower your cap to fill it.</span>' : '') : 'Pick hours first.') + '</span></div>';
     h += '<div class="apo-opts">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="beginners"' + (E.opts.beginners ? ' checked' : '') + '><span><b>Open to true beginners</b><span>Writers new to pitching, or with a manuscript not yet finished, can book a conversation with you.</span></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="preread"' + (E.opts.preread ? ' checked' : '') + '><span><b>Live Pre-Read sessions (+$' + ((S.data.rates || {}).preread || 15) + ' each)</b><span>Writers send their query and first 5 pages ahead; you give feedback live.</span></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="donate"' + (E.opts.donate ? ' checked' : '') + '><span><b>Donate my scholarship pitch fees</b><span>Up to 2 of your times go to scholarship writers. Your fee for those goes to the scholarship fund.</span></span></label>' +
-      '<div class="apo-opt" style="cursor:default"><span><b>15-minute break after every</b><span><select class="apo-in" data-apo-brk style="width:auto;display:inline-block;padding:6px 10px!important;font-size:14.5px!important;margin-top:6px!important">' +
-      [4, 6, 8].map(function (n) { return '<option value="' + n + '"' + (E.opts.break_every === n ? ' selected' : '') + '>' + n + ' pitches</option>'; }).join('') + '</select></span></span></div>' +
       '</div>' +
       '<div class="apo-sub" style="margin-top:16px">Also interested in (paid extras)</div><div class="apo-opts" style="margin-top:0">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-ex="slam"' + (E.opts.extras.slam ? ' checked' : '') + '><span><b>First Pages Slam panel</b><span>Saturday, 9:00 AM Pacific</span></span></label>' +
@@ -552,7 +552,7 @@
   });
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-apo],[data-apo-tab],[data-apo-edit],[data-apo-sched],[data-apo-day],[data-apo-hr],[data-apo-cap],[data-apo-g],[data-apo-rmsec]');
+    var t = e.target.closest('[data-apo],[data-apo-tab],[data-apo-edit],[data-apo-sched],[data-apo-day],[data-apo-hr],[data-apo-cap],[data-apo-brk],[data-apo-g],[data-apo-rmsec]');
     if (!t) return;
     var a = t.getAttribute('data-apo');
     if (a === 'resend') { S.step = 'email'; renderSignIn(); sendCode(); return; }
@@ -579,6 +579,7 @@
       if (d.auto) { var evA = S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0]; d.cap = Math.max(1, Math.min(12, fits(evA, S.edit.cur, d.hours, S.edit.opts.break_every))); }
       renderDays(); return;
     }
+    if (t.hasAttribute('data-apo-brk')) { S.edit.opts.break_every = +t.getAttribute('data-apo-brk'); renderDays(); return; }
     if (t.hasAttribute('data-apo-cap')) {
       var dc = S.edit.days[S.edit.cur], nb = 0;
       dc.auto = false;
@@ -604,7 +605,6 @@
     if (t.id === 'apo-photo-in') { uploadPhoto(t.files && t.files[0]); t.value = ''; return; }
     if (t.hasAttribute('data-apo-opt')) { S.edit.opts[t.getAttribute('data-apo-opt')] = t.checked; return; }
     if (t.hasAttribute('data-apo-ex')) { S.edit.opts.extras[t.getAttribute('data-apo-ex')] = t.checked; return; }
-    if (t.hasAttribute('data-apo-brk')) { S.edit.opts.break_every = +t.value; renderDays(); return; }
   });
 
   root.addEventListener('input', function (e) {
