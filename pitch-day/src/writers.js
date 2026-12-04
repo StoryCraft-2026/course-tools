@@ -260,6 +260,13 @@
      events: {},
      mine: {},
      busy: !1,
+     test: (function() {
+      var m = /[?&]test=([\w-]{8,64})/.exec(location.search), v = null;
+      try {
+       m ? sessionStorage.setItem("spd-test", m[1]) : v = sessionStorage.getItem("spd-test")
+      } catch (x) {}
+      return m ? m[1] : v || ""
+     })(),
      restored: !1
     };
    a.forEach(function(e) {
@@ -920,7 +927,7 @@
    if (!window.fetch || !window.Promise) return;
    var m = SG("held");
    m && m.until > Date.now() && (LV.mine = m.slots || {});
-   LJ(LV.api).then(function(s) {
+   LJ(LV.api + LTQ("?")).then(function(s) {
     if (!s || !s.ok) return;
     var on = s.events.filter(function(e) {
      return ("open" === e.status || "locked" === e.status) && GE(e.id)
@@ -929,6 +936,9 @@
     LV.on = !0, LV.offers = s.offers || {}, s.events.forEach(function(e) {
      LV.events[e.id] = e
     });
+    s.test && on.some(function(e) {
+     return e.test
+    }) && LTB();
     LVL();
     setInterval(function() {
      "visible" === document.visibilityState && LVL()
@@ -947,6 +957,16 @@
    }).catch(function() {})
   }
 
+  function LTQ(sep) {
+   return LV.test ? sep + "test=" + encodeURIComponent(LV.test) : ""
+  }
+
+  function LTB() {
+   if (h("spd-testbar")) return;
+   var b = document.createElement("div");
+   b.id = "spd-testbar", b.setAttribute("role", "status"), b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;background:#8a5a12;color:#fff;font:700 14px Lato,sans-serif;text-align:center;padding:8px 12px", b.textContent = "Test mode: only people with this test link see these agents and times. Purchases are real Kajabi charges.", document.body.appendChild(b)
+  }
+
   function LVL() {
    if (LV.busy) return Promise.resolve();
    var ids = Object.keys(LV.events).filter(function(id) {
@@ -954,12 +974,15 @@
     return ("open" === e.status || "locked" === e.status) && GE(id)
    });
    return Promise.all(ids.map(function(id) {
-    return LJ(LV.api + "?event=" + encodeURIComponent(id))
+    return LJ(LV.api + "?event=" + encodeURIComponent(id) + LTQ("&"))
    })).then(function(rs) {
     if (LV.busy) return;
     var keep = LV.restored ? LVS() : ((SG("state") || {}).pitches || []),
      cards = [];
     rs.forEach(function(r, k) {
+     r && r.ok && r.events && r.events.forEach(function(e) {
+      LV.events[e.id] = e
+     });
      r && r.ok && r.agents && r.agents.forEach(function(g) {
       cards = cards.concat(LVC(g, ids[k]))
      })
@@ -1181,10 +1204,13 @@
      b.n > 1 && f.use && (it.purpose = f.use), items.push(it)
     }
    });
-   LV.busy = !0, btn.disabled = !0, btn.textContent = items.length ? "Holding your times…" : "Opening checkout…", CM("");
+   LV.busy = !0, btn.disabled = !0, btn.textContent = items.length ? "Holding your times…" : slam.length ? "Holding your Slam spot…" : "Opening checkout…", CM("");
    SS("email", em);
    var cart = SG("cart");
-   (items.length ? LJ(LV.api, {
+   var slam = l.slam.filter(function(e) {
+    return LV.events[e]
+   });
+   (items.length || slam.length ? LJ(LV.api, {
     method: "POST",
     headers: {
      "Content-Type": "application/json"
@@ -1194,8 +1220,10 @@
      email: em,
      cart_token: cart || void 0,
      items: items,
+     slam: slam,
      member: mem,
-     consent: !0
+     consent: !0,
+     test: LV.test || void 0
     })
    }) : Promise.resolve(null)).then(function(res) {
     if (res && !res.ok) throw res;
@@ -1210,7 +1238,7 @@
       until: new Date(res.expires_at).getTime()
      }), lines = res.cart.slice()
     }
-    l.addons.workshop && lines.push(LL("course" + sfx)), l.addons.practice && lines.push(LL("practice" + sfx)), l.addons.bundle && lines.push(LL("package" + sfx)), l.addons.wquery && lines.push(LL("written_query")), l.addons.wpages && lines.push(LL("written_pages")), l.slam.length && lines.push(LL("slam_page", l.slam.length)), l.pif && lines.push(LL("pay_it_forward"));
+    l.addons.workshop && lines.push(LL("course" + sfx)), l.addons.practice && lines.push(LL("practice" + sfx)), l.addons.bundle && lines.push(LL("package" + sfx)), l.addons.wquery && lines.push(LL("written_query")), l.addons.wpages && lines.push(LL("written_pages")), l.pif && lines.push(LL("pay_it_forward"));
     btn.textContent = "Opening checkout…";
     return KC(lines)
    }).then(function() {
@@ -1240,11 +1268,14 @@
       agent_full: "One of your agents just filled their last pitch for that day. We've refreshed their times. Pick another agent or day and try again.",
       hold_limit: "You're holding as many times as we allow at once. Finish this order or remove some times.",
       bad_email: "Enter a valid email.",
+      slam_full: "That First Pages Slam just filled. Remove it from your cart, or pick another Pitch Day's Slam.",
+      slam_already: "You already have a page in that First Pages Slam. Remove it from your cart.",
+      slam_closed: "That First Pages Slam isn't taking pages anymore. Remove it from your cart.",
       not_purchasable: "Checkout for StoryCraft Pitch Days isn't open yet. Please try again soon.",
       multiple_quantities_not_supported: "Checkout for StoryCraft Pitch Days isn't open yet. Please try again soon."
      } [code] || (err && err.cart ? "We couldn't add your order to the cart. Please try again." : "Something went wrong on our end. Please try again in a minute.");
     CM('<div class="spd-note" style="background:#fbeaea">' + msg + "</div>"), CR();
-    ("taken" === code || "agent_full" === code) && (LV.restored = !0, LVL())
+    ("taken" === code || "agent_full" === code || "slam_full" === code) && (LV.restored = !0, LVL())
    })
   }
 
@@ -1347,8 +1378,12 @@
    var e = h("spd-slamgrid");
    e && (e.innerHTML = EV.map(function(t) {
     var a = l.slam.indexOf(t.id) > -1,
-     s = q(t.id).length;
-    return '<button type="button" class="spd-sessbtn' + (a ? " spd-added" : "") + '" data-spd-slam="' + t.id + '" aria-pressed="' + a + '"' + (s ? "" : " disabled") + ">" + T(R(SD(t.id))) + " · " + (s ? t.left + " of 10 spots left" : "Opens when agents are announced") + (a ? " ✓ Added" : "") + "</button>"
+     s = q(t.id).length,
+     ev = LV.on && LV.events[t.id],
+     left = ev ? ev.slam_left : t.left,
+     lim = ev && ev.slam_page_limit || 10,
+     full = s && !a && left < 1;
+    return '<button type="button" class="spd-sessbtn' + (a ? " spd-added" : "") + '" data-spd-slam="' + t.id + '" aria-pressed="' + a + '"' + (s && !full ? "" : " disabled") + ">" + T(R(SD(t.id))) + " · " + (s ? full ? "Full" : left + " of " + lim + " spots left" : "Opens when agents are announced") + (a ? " ✓ Added" : "") + "</button>"
    }).join("") + '<p class="spd-tznote">Shown in your time zone (' + T(u.replace(/_/g, " ")) + "). The Slam starts at 9:00 AM Pacific.</p>");
    var t = h("spd-pbcount");
    if (t) {

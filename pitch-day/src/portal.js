@@ -392,6 +392,16 @@
   }
 
   // -- schedule and packets --
+  function preFiles(f) { // Live Pre-Read files: signed links that work for 2 hours after the page loads
+    f = f || {};
+    var out = [['query', 'Query letter'], ['pages', 'First 5 pages']].map(function (k) {
+      var x = f[k[0]];
+      if (!x) return '<span class="apo-muted">' + k[1] + ': not uploaded yet</span>';
+      return x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + k[1] + '</a>' : '<span class="apo-muted">' + k[1] + ' (reload to open)</span>';
+    });
+    return out.join(' &nbsp;·&nbsp; ');
+  }
+
   function schedHtml(ev) {
     var tz = S.tz, h = '<div class="apo-panel apo-sched">';
     if (!ev.packets_open) h += '<p class="apo-small apo-muted">Writer packets (name, book, logline, comps, bio) open here on ' + esc(longDate(ev.packets_at, tz)) + ', five days before Pitch Day. Until then you can see which times are booked.</p>';
@@ -411,10 +421,11 @@
           if (cont) row += '<div class="apo-small apo-muted">Continues with ' + esc(w.name || 'the same writer') + '</div>';
           else if (w) {
             row += '<div class="apo-pkt"><h4>' + esc(w.name || 'Writer') + (w.title ? ' · <i>' + esc(w.title) + '</i>' : '') + '</h4>' +
-              ((w.genre || w.words) ? '<p><span class="apo-k">Book</span>' + esc([w.genre, w.words ? Number(w.words).toLocaleString('en-US') + ' words' : ''].filter(Boolean).join(' · ')) + '</p>' : '') +
+              ((w.genre || w.words || w.status === 'in_progress') ? '<p><span class="apo-k">Book</span>' + esc([w.genre, w.words ? Number(w.words).toLocaleString('en-US') + ' words' : '', w.status === 'in_progress' ? 'manuscript in progress' : ''].filter(Boolean).join(' · ')) + '</p>' : '') +
               (w.logline ? '<p><span class="apo-k">Logline</span>' + esc(w.logline) + '</p>' : '') +
               (w.comps ? '<p><span class="apo-k">Comps</span>' + esc(w.comps) + '</p>' : '') +
               (w.bio ? '<p><span class="apo-k">Bio</span>' + esc(w.bio) + '</p>' : '') +
+              (b.preread ? '<p><span class="apo-k">Pre-Read</span>' + preFiles(w.files) + '</p>' : '') +
               (!w.title && !w.logline ? '<p class="apo-muted">This writer hasn’t added their book details yet.</p>' : '') + '</div>';
           }
           prevKey = w ? w.key : null;
