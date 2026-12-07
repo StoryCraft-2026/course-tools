@@ -67,3 +67,17 @@ To change a page: edit `pitch-day/src/` (`*.html` is the page markup, `*.js` the
 ### Agent Portal
 
 `/pitch-days-agent-portal` is where agents sign in (6-digit code emailed to the address they signed up with, 30 days per device) to edit their profile, photo and wishlist, set hours, pitch cap and options for each Pitch Day, and see their schedule and writer packets. It carries its own styles, so the Kajabi page only needs `<div id="apo-mount"></div>` and the script tag. It talks to the `agent-portal` Supabase function. The agent sign-up page also sends each new sign-up to that function, alongside the Kajabi form.
+
+## Storymetrics pages (members only)
+
+| Page | Kajabi landing page | Script |
+|---|---|---|
+| Beat Sheet Worksheet `/storymetrics-worksheet` | 2152464332 (theme 2168584677) | `https://storycraft-2026.github.io/course-tools/storymetrics/worksheet.js` |
+| Master Reference `/storymetrics-reference` | 2152464335 (theme 2168584684) | `https://storycraft-2026.github.io/course-tools/storymetrics/reference.js` |
+
+This repo is public, so it holds only the design and behaviour (`storymetrics/src/`: stylesheets and scripts). The Storymetrics text (acts, postures, beats, glossary) is not here. It sits in the members-only section of each Kajabi page as a few Custom Code blocks that define `window.SMX`; the script waits for that, adds its styles and draws the page. Non-members get the "Members only" section instead, so they never receive the text.
+
+- **Design or feature change:** edit `storymetrics/src/`, run `node storymetrics/build.js`, test, push. Live within about 10 minutes. Nothing to change in Kajabi.
+- **Text change:** edit the text files kept in the StoryCraft Admin project (`claude/storymetrics-src/data.js` for the Reference, `data.ws.js` for the Worksheet, a trimmed copy: change both when shared text changes). Then run `node storymetrics/kajabi-blocks.js ref path/to/data.js` (or `ws path/to/data.ws.js`) and paste the files from `storymetrics/.kajabi/` into the page's Custom Code blocks in order. The last block holds the mount and the script tag. Never commit the text files here.
+
+Each page's Kajabi section uses the "Permission Page" template: allowed offers are Novel Lab (2151540721, 2151540722) and the Storymetrics ghost offer (2151565975).
