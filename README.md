@@ -81,3 +81,16 @@ This repo is public, so it holds only the design and behaviour (`storymetrics/sr
 - **Text change:** the text lives only in Kajabi (the Reference uses the full set; the Worksheet uses a trimmed copy, so change both when shared text changes). Pull the page's blocks from the Kajabi theme, join the `data-smx-part` blocks in order to get the text file, edit it, then run `node storymetrics/kajabi-blocks.js ref data.js` (or `ws data.ws.js`) and paste the files from `storymetrics/.kajabi/` back into the page's Custom Code blocks in order. The last block holds the mount and the script tag. Never commit the text files here.
 
 Each page's Kajabi section uses the "Permission Page" template: allowed offers are Novel Lab (2151540721, 2151540722) and the Storymetrics ghost offer (2151565975).
+
+### Public beat sheet (lead magnet)
+
+| Page | Kajabi landing page | Files |
+|---|---|---|
+| The Storymetrics Beat Sheet `/storymetrics-beat-sheet` | 2152464534 (theme 2168585627) | `storymetrics/beat-sheet.css`, `storymetrics/beat-sheet.js`, `storymetrics/storymetrics-beat-sheet.pdf` |
+
+This page is public, so its text lives here in `storymetrics/public/` (`content.json` for the beats, postures and glossary, `page.js` for the page copy and FAQ). The text is written into the Kajabi page as plain HTML so search engines can read it; the stylesheet and script from this repo add the look, the icons, the story spine, hover definitions, search and the glossary filter.
+
+- **Design or behaviour change:** edit `storymetrics/public/bs.css` or `bs.js`, run `node storymetrics/public/build.js`, push. Nothing to change in Kajabi.
+- **Text change:** edit `content.json` or `page.js`, run the build, then paste the changed `storymetrics/.kajabi/bs_*.txt` blocks into the matching Custom Code blocks (sections 1796900000001, 1796900000002, 1796900000003, in file order).
+- **PDF:** `node storymetrics/public/pdf.js && python3 storymetrics/public/pdf.py` rebuilds `storymetrics-beat-sheet.pdf` (needs Playwright and Chrome). Push and the emailed link serves the new version.
+- **Sign-ups:** Kajabi form 2149806579 ("Storymetrics Beat Sheet PDF") sends people back to the page with `?sent=1`, which shows a download button. Automation 2235504 tags them "Lead: Storymetrics Beat Sheet" and emails the PDF link.
