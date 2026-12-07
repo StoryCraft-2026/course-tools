@@ -19,7 +19,9 @@ const postureById = id => C.postures.find(p => p.id === id);
 const SMX = Object.assign({}, C, { slug, esc, md, typeNames, postureById, beatById: id => C.beats.find(b => b.id === id),
   glossary: C.glossary.concat(C.postures.map(p => ({ t: p.name, a: [p.short], d: p.summary, k: p.label + ' · ' + p.range, posture: p.id }))) });
 const UI = new Function('SMX', fs.readFileSync(path.join(__dirname, '..', 'src', 'shared.js'), 'utf8') + ';return SMXUI')(SMX);
-const icon = UI.icon, badge = UI.badge, GLYPH = UI.GLYPH;
+const badge = UI.badge, GLYPH = UI.GLYPH;
+// Icons and the spine are drawn in the browser by beat-sheet.js, keeping the Kajabi blocks small.
+const icon = id => '<span class="smx-ic" data-ico="' + id + '"></span>';
 
 const btn = (href, label, cls) => '<a class="bs-btn ' + (cls || '') + '" href="' + href + '">' + label + '</a>';
 const ARROW = '<svg class="bs-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg>';
@@ -53,7 +55,7 @@ function glance() {
   return '<section class="bs-sec bs-glance" id="at-a-glance"><div class="bs-wrap">' +
     '<div class="bs-head"><p class="smx-eyebrow">At a glance</p><h2>The whole story on one line</h2>' +
     '<p class="bs-sub" data-gloss>Four acts. Thirteen archetypal postures, each in its own color. Twenty key beats, with the six Major Beats marked in gold. Hover a marker to see its name, or click to jump to it.</p></div>' +
-    '<div class="bs-spinecard">' + UI.spine() + '</div>' +
+    '<div class="bs-spinecard" data-spine></div>' +
     '<ul class="bs-legend">' + C.designations.map(d => '<li>' + badge(d.code) + '<span data-gloss data-gloss-skip="' + slug(d.name) + '">' + esc(d.def) + '</span></li>').join('') + '</ul>' +
     '</div></section>';
 }

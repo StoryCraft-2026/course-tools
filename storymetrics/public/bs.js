@@ -7,6 +7,10 @@
   function $(sel) { return document.querySelector('.bs ' + sel) || document.querySelector(sel); }
   function $$(sel) { return [].slice.call(document.querySelectorAll(sel)); }
 
+  /* icons and spine (drawn here to keep the page HTML small) */
+  $$('.bs [data-ico]').forEach(function (el) { el.outerHTML = UI.icon(el.getAttribute('data-ico')); });
+  $$('.bs [data-spine]').forEach(function (el) { el.innerHTML = UI.spine(); });
+
   /* hover definitions */
   roots.forEach(function (r) { UI.linkify(r); });
   UI.initTips(document.body, { refHref: '' });

@@ -185,6 +185,8 @@ if (!roots.length || window.__smxbs) return; window.__smxbs = 1;
 var esc = SM.esc;
 function $(sel) { return document.querySelector('.bs ' + sel) || document.querySelector(sel); }
 function $$(sel) { return [].slice.call(document.querySelectorAll(sel)); }
+$$('.bs [data-ico]').forEach(function (el) { el.outerHTML = UI.icon(el.getAttribute('data-ico')); });
+$$('.bs [data-spine]').forEach(function (el) { el.innerHTML = UI.spine(); });
 roots.forEach(function (r) { UI.linkify(r); });
 UI.initTips(document.body, { refHref: '' });
 var hero = $('.bs-hero');
