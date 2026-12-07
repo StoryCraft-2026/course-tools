@@ -236,6 +236,7 @@
   .bs .bs-pos__card{position:relative;top:0}
   .bs .bs-two,.bs .bs-deep__in,.bs .bs-form{grid-template-columns:1fr;gap:36px}
   .bs .bs-legend{grid-template-columns:1fr 1fr}
+  .bs .bs-form__art{order:2}
 }
 @media (max-width:760px){
   .bs .bs-sec{padding:70px 0}
@@ -267,7 +268,7 @@
   .bs .bs-beats::before{display:none}
   .bs .bs-beat__pos{justify-content:flex-start;padding:0 0 0 14px;margin-bottom:-12px;position:relative;z-index:2}
   .bs .bs-beat__body{padding:22px 18px 16px}
-  .bs .bs-sheet{max-width:280px}
+  .bs .bs-form__art{display:none}
   .bs .bs-form{padding:70px 18px 20px}
   .bs .bs-gloss__filter{min-width:0;width:100%}
   .bs .bs-hero__cta .bs-btn{width:100%;justify-content:center}
