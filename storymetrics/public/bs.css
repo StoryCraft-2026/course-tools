@@ -146,6 +146,9 @@
 .bs .bs-sheet__r.is-mb em{color:#8a6a33}
 .bs .bs-sheet__r.is-mb span{color:var(--gold)}
 
+.bs .bs-form__ok{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.bs .bs-form__ok .bs-btn--ghost{color:var(--creme)!important;box-shadow:inset 0 0 0 1.5px rgba(240,238,230,.45)}
+
 /* go deeper */
 .bs .bs-deep{background:var(--noir);color:var(--creme);position:relative;overflow:hidden}
 .bs .bs-deep::before{content:'';position:absolute;right:-300px;top:-200px;width:800px;height:800px;border-radius:50%;border:1px solid rgba(184,146,86,.14);box-shadow:0 0 0 80px rgba(184,146,86,.02)}

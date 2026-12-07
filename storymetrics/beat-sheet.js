@@ -293,6 +293,17 @@ var typing = /INPUT|TEXTAREA|SELECT/.test(tag) || (document.activeElement && doc
 if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
 else if (e.key === 'Escape') closeSearch();
 });
+if (/[?&]sent=1/.test(location.search)) {
+document.documentElement.classList.add('bs-sent');
+var fc = $('.bs-form__copy');
+if (fc) {
+fc.innerHTML = '<p class="smx-eyebrow">Sent</p><h2>It’s on its way to your inbox</h2>' +
+'<p>Check your email for the beat sheet. Want it right now? Download it here.</p>' +
+'<div class="bs-form__ok"><a class="bs-btn bs-btn--gold" href="https://storycraft-2026.github.io/course-tools/storymetrics/storymetrics-beat-sheet.pdf" target="_blank" rel="noopener">Download the PDF</a>' +
+'<a class="bs-btn bs-btn--ghost" href="/novel-lab">See the Novel Lab</a></div>';
+setTimeout(function () { go('#get-the-beat-sheet'); }, 300);
+}
+}
 if (location.hash && document.getElementById(location.hash.slice(1))) setTimeout(function () { go(location.hash, true); }, 400);
 })(SMX, SMXUI);
 }document.readyState==="loading"?document.addEventListener("DOMContentLoaded",boot):boot()}();
