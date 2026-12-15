@@ -30,8 +30,10 @@ fs.writeFileSync(path.join(root, 'sm-beat-sheet.js'), out);
 
 // Kajabi blocks
 const FONTS = 'https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap';
-const LINK = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="' + FONTS + '"><link rel="stylesheet" href="' + BASE + 'sm-beat-sheet.css">';
-const SCRIPT = '<script src="' + BASE + 'sm-beat-sheet.js" defer></script>';
+// ?v= is a hash of each file, so browsers fetch a new copy as soon as it changes (GitHub Pages caches for 10 minutes).
+const ver = s => require('crypto').createHash('md5').update(s).digest('hex').slice(0, 8);
+const LINK = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="' + FONTS + '"><link rel="stylesheet" href="' + BASE + 'sm-beat-sheet.css?v=' + ver(style) + '">';
+const SCRIPT = '<script src="' + BASE + 'sm-beat-sheet.js?v=' + ver(out) + '" defer></script>';
 const kdir = path.join(root, '.kajabi');
 fs.mkdirSync(kdir, { recursive: true });
 fs.readdirSync(kdir).filter(f => f.startsWith('bs_')).forEach(f => fs.unlinkSync(path.join(kdir, f)));
@@ -50,5 +52,5 @@ console.log(all.map(x => x.sec + '_' + x.i + ':' + x.h.length).join('  '));
 // Local preview (git-ignored): local css/js, a stand-in for the Kajabi form
 const fake = '<div class="smx bs bs--dark" style="padding:0 0 90px"><form style="max-width:520px;margin:0 auto;display:grid;gap:10px;padding:0 18px"><input placeholder="Name" style="padding:14px;border-radius:8px;border:0"><input placeholder="Email" style="padding:14px;border-radius:8px;border:0"><button class="bs-btn bs-btn--gold" style="justify-content:center">Send me the free guides</button></form></div>';
 let html = all.map(x => x.h + (x.sec === 'formIntro' ? fake : '')).join('\n')
-  .replace(BASE + 'sm-beat-sheet.css', 'file://' + path.join(root, 'sm-beat-sheet.css')).replace(BASE + 'sm-beat-sheet.js', 'file://' + path.join(root, 'sm-beat-sheet.js'));
+  .replace(/https:\/\/storycraft-2026\.github\.io\/course-tools\/storymetrics\/(sm-beat-sheet\.(css|js))\?v=\w+/g, (m, f) => 'file://' + path.join(root, f));
 fs.writeFileSync(path.join(kdir, 'bs_preview.html'), '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title></head><body style="margin:0">' + html + '</body></html>');
