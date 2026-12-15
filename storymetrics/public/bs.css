@@ -299,3 +299,11 @@
 .bs .bs-deep--plain .bs-deep__cta{justify-content:center}
 .bs .bs-deep--plain::before{display:none}
 .bs .bs-act__mv{margin-bottom:0}
+
+/* the slowly turning clock face behind the hero */
+.bs .bs-hero__clock{position:absolute;left:50%;top:-250px;width:1100px;height:1100px;margin-left:-550px;fill:none;stroke:rgba(217,181,109,.2);stroke-width:.6;pointer-events:none;animation:bsSpin 240s linear infinite}
+.bs .bs-hero__clock .d{stroke-dasharray:2 5;stroke:rgba(255,255,255,.1)}
+.bs .bs-hero__clock line{stroke:rgba(217,181,109,.45);stroke-width:1.2}
+@keyframes bsSpin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.bs .bs-hero__clock{width:760px;height:760px;margin-left:-380px;top:-180px}}
+@media (prefers-reduced-motion:reduce){.bs .bs-hero__clock{animation:none}}

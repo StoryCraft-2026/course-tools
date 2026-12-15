@@ -46,7 +46,13 @@ function badge(type) {
 
 /* ---------- Hero + fixed nav ---------- */
 function hero() {
-  return '<header class="bs-hero bs-hero--plain" id="top"><div class="bs-hero__sky" aria-hidden="true"></div><div class="bs-wrap">' +
+  const ticks = Array.from({ length: 13 }, (_, i) => i).map(i => {
+    const a = (i / 13) * Math.PI * 2 - Math.PI / 2, x1 = 200 + Math.cos(a) * 178, y1 = 200 + Math.sin(a) * 178, x2 = 200 + Math.cos(a) * 196, y2 = 200 + Math.sin(a) * 196;
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+  }).join('');
+  return '<header class="bs-hero bs-hero--plain" id="top"><div class="bs-hero__sky" aria-hidden="true"></div>' +
+    '<svg class="bs-hero__clock" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" class="d"/><g>' + ticks + '</g>' +
+    '<path d="M200 4v392M4 200h392" class="d"/></svg><div class="bs-wrap">' +
     '<img class="bs-hero__logo" src="' + IMG.logoDark + '" alt="Storymetrics" width="300" height="141" loading="eager">' +
     '<p class="bs-hero__eb">A free primer</p>' +
     '<h1>Storymetrics: Story Structure for Novelists</h1>' +
