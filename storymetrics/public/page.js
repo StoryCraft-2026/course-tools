@@ -174,7 +174,7 @@ function sector(p, i) {
     '<span class="bs-lk__pips" aria-hidden="true">' + beats.map(b => '<i class="is-' + (b.type || 'KB') + '"></i>').join('') + '</span>' +
     '<span class="bs-lk__chev" aria-hidden="true"></span></summary>' +
     '<div class="bs-lk__body"><ol class="bs-lk__list">' + beats.map(lockedBeat).join('') + '</ol>' +
-    '<div class="bs-lk__foot"><p>What each beat does, and the question to ask yourself when you write it' + (extra ? ', along with the Gates, First Tests and Pivots,' : '') + ' is taught in the Storymetrics Novel Lab.</p>' +
+    '<div class="bs-lk__foot"><p>What each beat does, and the question to ask yourself when you write it,' + (extra ? ' along with the Gates, First Tests and Pivots,' : '') + ' is taught in the Storymetrics Novel Lab.</p>' +
     '<a class="bs-lk__cta" href="' + LINKS.unlock + '" data-unlock>To learn more, visit the Novel Lab ' + ARROW + '</a></div></div></details>' +
     '</article>';
 }
