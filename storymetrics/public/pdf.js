@@ -95,7 +95,7 @@ const tag = c => '<span class="tag ' + c + '">' + (c === 'MB' ? STAR : '') + esc
 
 /* Page 1: cover and overview */
 let pages = '<section class="pg">' + band('The Four Acts &amp; Thirteen Postures', 'A Storymetrics guide for novelists') + '<div class="body">' +
-  '<p class="lede">Most beat sheets track what happens. Storymetrics also tracks the stance your protagonist takes toward the conflict as it happens: an <strong>archetypal posture</strong> for every stretch of the story, from the Sleeper in the Status Quo to the Storyteller on the last page. Use this guide to outline a new book, to find your footing mid-draft, or to see why a draft has stalled.</p>' +
+  '<p class="lede">Most beat sheets give you a vague sense of where your story is going, with large chunks of the middle left undefined. Storymetrics breaks down what makes great stories and who your protagonist is becoming in relation to the central conflict. Use it to outline a new book, to get through the messy middle, or to see why a draft has stalled.</p>' +
   '<div class="meta"><div>Working title</div><div>Protagonist</div><div>Primary Objective</div></div>' +
   '<div class="h">The four acts</div><div class="acts">' + C.acts.map(a => '<div><small>Act ' + a.roman + ' · ' + esc(a.range) + '</small><b>' + esc(a.name) + '</b><p>' + esc(a.movement) + '</p></div>').join('') + '</div>' +
   '<div class="track"><div class="tr-acts">' + C.acts.map(a => '<span style="left:' + (a.n - 1) * 25 + '%">Act ' + a.roman + '</span>').join('') + '</div>' +
