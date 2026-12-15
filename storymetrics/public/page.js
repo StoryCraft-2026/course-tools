@@ -54,8 +54,8 @@ function hero() {
     '<svg class="bs-hero__clock" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" class="d"/><g>' + ticks + '</g>' +
     '<path d="M200 4v392M4 200h392" class="d"/></svg><div class="bs-wrap">' +
     '<img class="bs-hero__logo" src="' + IMG.logoDark + '" alt="Storymetrics" width="300" height="141" loading="eager">' +
-    '<p class="bs-hero__eb">A free primer</p>' +
-    '<h1>Storymetrics: Story Structure for Novelists</h1>' +
+    '<p class="bs-hero__eb">A primer</p>' +
+    '<h1>Story Structure for Novelists</h1>' +
     '<p class="bs-hero__lede">' + esc(INTRO) + '</p>' +
     '<div class="bs-hero__cta">' + btn(LINKS.form, 'Get the free PDF ' + DL, 'bs-btn--gold') + '</div>' +
     '</div></header>';
