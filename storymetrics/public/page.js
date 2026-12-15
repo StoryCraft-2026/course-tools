@@ -51,8 +51,8 @@ function hero() {
     return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
   }).join('');
   return '<header class="bs-hero bs-hero--plain" id="top"><div class="bs-hero__sky" aria-hidden="true"></div>' +
-    '<svg class="bs-hero__clock" viewBox="0 0 400 400" aria-hidden="true" fill="none" stroke="rgba(217,181,109,.2)" stroke-width=".6"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" class="d" stroke="rgba(255,255,255,.1)" stroke-dasharray="2 5"/><g stroke="rgba(217,181,109,.45)" stroke-width="1.2">' + ticks + '</g>' +
-    '<path d="M200 4v392M4 200h392" class="d" stroke="rgba(255,255,255,.1)" stroke-dasharray="2 5"/></svg><div class="bs-wrap">' +
+    '<svg class="bs-hero__clock" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" class="d"/><g>' + ticks + '</g>' +
+    '<path d="M200 4v392M4 200h392" class="d"/></svg><div class="bs-wrap">' +
     '<img class="bs-hero__logo" src="' + IMG.logoDark + '" alt="Storymetrics" width="300" height="141" loading="eager">' +
     '<p class="bs-hero__eb">A primer</p>' +
     '<h1>Story Structure for Novelists</h1>' +
