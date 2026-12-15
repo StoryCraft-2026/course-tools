@@ -4,7 +4,7 @@
    "n": 1,
    "roman": "I",
    "name": "Disruption",
-   "range": "1–25%",
+   "range": "0–25%",
    "movement": "Established equilibrium is destabilized and a new opportunity requires an active commitment.",
    "overview": "The protagonist's established reality is disrupted. Attempts to accommodate the disruption expose the limitations of the Armored Identity, creating the conditions for the transformational journey. The protagonist progresses from a reactive response to an event to becoming committed to the central conflict."
   },
@@ -12,7 +12,7 @@
    "n": 2,
    "roman": "II",
    "name": "Exploration",
-   "range": "~26–50%",
+   "range": "26–50%",
    "movement": "From unfamiliarity to finding a new standing culminating in irreversible escalation.",
    "overview": "The protagonist explores the implications of the original disruption, acquiring knowledge, developing competencies, and testing assumptions. As antagonistic forces become increasingly defined, the protagonist discovers that the conflict is more complex and consequential than initially understood."
   },
@@ -20,7 +20,7 @@
    "n": 3,
    "roman": "III",
    "name": "Confrontation",
-   "range": "~51–75%",
+   "range": "51–75%",
    "movement": "Assertive zeal amidst intensified conflict requires crafty tactics garnering major wins, but ultimately debilitating defeat.",
    "overview": "Armed with the understanding acquired at the Point of No Return, the protagonist takes increasingly decisive action. Direct confrontation gives way to more sophisticated strategies, but incomplete understanding and unresolved internal contradictions undermine apparent progress."
   },
@@ -28,7 +28,7 @@
    "n": 4,
    "roman": "IV",
    "name": "Integration",
-   "range": "~76–100%",
+   "range": "76–100%",
    "movement": "Self reckoning paves the way for conscious awakening and the ultimate confrontation and climax; and, finally personal authorship.",
    "overview": "The protagonist confronts the deeper implications of the journey, reassessing their relationship with the Ghost Narrative, protective Identity, and the foundational forces of antagonism."
   }
@@ -44,7 +44,7 @@
    "from": 1,
    "to": 10,
    "range": "1–10%",
-   "color": "#7f918a",
+   "color": "#7d84a0",
    "summary": "The Sleeper operates inside an unexamined Status Quo, relying on familiar habits and protective behaviors (Armored Identity) while often blind to, or in denial about the deep yearning, need, or sense of destiny simmering below the surface."
   },
   {
@@ -57,7 +57,7 @@
    "from": 11,
    "to": 18,
    "range": "~11–18%",
-   "color": "#5f9480",
+   "color": "#5a74b4",
    "summary": "The Skeptic is guarded and resistant to the beckoning disruption, questioning the opportunity and refusing call, clinging to old rules or rationalizations to stay safe in the cocoon of familiarity."
   },
   {
@@ -70,7 +70,7 @@
    "from": 19,
    "to": 25,
    "range": "~19–25%",
-   "color": "#3f8580",
+   "color": "#4361aa",
    "summary": "The Orphan is figuratively or literally stripped of family, support system, easy shelter or old certainties. By the end of Sector II, the Orphan finally truly engages with their Primary Objective, and sets out to achieve their goal."
   },
   {
@@ -83,7 +83,7 @@
    "from": 26,
    "to": 33,
    "range": "~26–33%",
-   "color": "#2a7579",
+   "color": "#314aa1",
    "summary": "The Wanderer navigates unfamiliar terrain, testing new rules, and gathering allies and tools without yet understanding the full cost or face of the conflict."
   },
   {
@@ -96,7 +96,7 @@
    "from": 34,
    "to": 42,
    "range": "~34–42%",
-   "color": "#18656e",
+   "color": "#293f8c",
    "summary": "The Initiate makes tangible advances, actively securing a place in this new world order, learning skills, making alliances. Antagonistic opposition sharpens."
   },
   {
@@ -109,7 +109,7 @@
    "from": 43,
    "to": 50,
    "range": "~43–50%",
-   "color": "#2a566b",
+   "color": "#23326f",
    "summary": "The Seeker is driven by deepening purpose, pressing toward the hidden truth at the center of the conflict. Stakes escalate. A life-changing dilemma leads to an inescapable truth: there’s no turning back."
   },
   {
@@ -122,7 +122,7 @@
    "from": 51,
    "to": 58,
    "range": "~51–58%",
-   "color": "#9a4f36",
+   "color": "#a3302d",
    "summary": "The Warrior engages the conflict head-on with hard-won skill and resolve. But conceit and victory are often ridiculed by profound humbling, betrayal and defeat."
   },
   {
@@ -135,7 +135,7 @@
    "from": 59,
    "to": 66,
    "range": "~59–66%",
-   "color": "#614f66",
+   "color": "#6a3b6c",
    "summary": "The Shadowdancer must turn inward to explore what they are truly willing to do to achieve their goal. Personal reckoning and a dance of wits is required of them, emerging with a newfound willingness to operate covertly, think laterally, or venture into moral grey zones."
   },
   {
@@ -149,7 +149,7 @@
    "from": 67,
    "to": 75,
    "range": "~67–75%",
-   "color": "#aa6641",
+   "color": "#94502f",
    "summary": "The Sophomore (Wise-Fool) ventures forth with smug overconfidence in their new plan and confidence. Blindsided by a central flaw, lingering voices of a Ghost thought to be in the past, haunting echoes qualify the stakes for all there is to lose."
   },
   {
@@ -162,7 +162,7 @@
    "from": 76,
    "to": 83,
    "range": "~76–83%",
-   "color": "#8a7350",
+   "color": "#9a7637",
    "summary": "The Seer is stripped of illusions in the aftermath of collapse, finally seeing the consequence of their flaw, core wound, or the source of their Ghost Narrative. They see the true nature of their opposition, what truly matters, and what they’re actually fighting for."
   },
   {
@@ -175,7 +175,7 @@
    "from": 84,
    "to": 92,
    "range": "~84–92%",
-   "color": "#a77f3f",
+   "color": "#b8883a",
    "summary": "The Ascendant metabolizes internal clarity into purposeful external action. Direct confrontation with Shadow Arc ignites the Ultimate Crisis, culminating in the Essential Catharsis."
   },
   {
@@ -188,7 +188,7 @@
    "from": 93,
    "to": 96,
    "range": "~93–96%",
-   "color": "#b89256",
+   "color": "#c79d45",
    "summary": "The Wayfinder embodies the integration of knowledge, experience, skill, and Essence. The Wayfinder does not merely understand the thematic truth of the Story; they enact it."
   },
   {
@@ -201,238 +201,344 @@
    "from": 97,
    "to": 100,
    "range": "~97–100%",
-   "color": "#3d5a50",
+   "color": "#1f2a5c",
    "summary": "The Storyteller represents the protagonist's evolving capacity to assume authorship of their own narrative."
   }
  ],
  "beats": [
   {
    "id": "opening",
-   "pct": 1,
-   "pos": "1%",
-   "name": "Opening / First Beat",
-   "type": "RB",
+   "name": "Opening",
+   "type": "MB",
    "posture": "sleeper",
-   "fn": "Establishes the protagonist’s familiar world; how they operate, what they yearn for and what holds them back.",
-   "prompt": "How can you reveal character through dilemma & action?"
+   "pct": 1,
+   "pos": "Story start"
   },
   {
    "id": "core",
-   "pct": 5,
-   "pos": "~5%",
    "name": "Fascinating Core",
    "type": "RB",
    "posture": "sleeper",
-   "fn": "Hints at the story’s thematic heart.",
-   "prompt": "What larger question is already present?"
+   "pct": 5,
+   "pos": "~5%"
+  },
+  {
+   "id": "gate1",
+   "name": "Gate 1 · Inciting Threshold",
+   "type": "GT",
+   "posture": "sleeper",
+   "pct": 9,
+   "pos": "Gate"
   },
   {
    "id": "inciting",
-   "pct": 10,
-   "pos": "~10%",
    "name": "Inciting Event",
    "type": "MB",
    "posture": "sleeper",
-   "fnLabel": "Disruption",
-   "fn": "Status Quo is disrupted. Ultimately nothing will ever be the same as it was. The Story is now set in motion.",
-   "prompt": "What changes, and why is this disruption consequential to this Protagonist (and the story)?"
+   "pct": 10,
+   "pos": "~10%",
+   "fnLabel": "Disruption"
   },
   {
    "id": "call",
-   "pct": 12,
-   "pos": "~12%",
    "name": "Call to Adventure",
    "type": "",
    "posture": "skeptic",
-   "fn": "Makes the demands of the disruption apparent.",
-   "prompt": "What is being asked of the protagonist? What internalized beliefs or self-doubts make them resist this initial call?"
+   "pct": 12,
+   "pos": "~12%"
   },
   {
    "id": "mentorship",
-   "pct": 15,
-   "pos": "~15%",
    "name": "Mentorship",
    "type": "",
    "posture": "skeptic",
-   "fn": "Introduces an ally, perspective, tool, or experience that will guide the protagonist forward.",
-   "prompt": "What will help them engage with the central problem posed by the inciting event?"
+   "pct": 15,
+   "pos": "~15%"
   },
   {
    "id": "catalyst",
-   "pct": 18,
-   "pos": "~18%",
    "name": "Essential Catalyst",
    "type": "SB",
    "posture": "skeptic",
-   "fn": "Challenges their Armored Identity.",
-   "prompt": "What experience pierces the protective identity they have established and gives the first glimpse of who they really are, want to be, or will need to become?"
+   "pct": 18,
+   "pos": "~18%"
+  },
+  {
+   "id": "pivot2",
+   "name": "Sector II Pivot",
+   "type": "PV",
+   "posture": "orphan",
+   "pct": 20,
+   "pos": "20%"
+  },
+  {
+   "id": "gate2",
+   "name": "Gate 2 · Wanderer Threshold",
+   "type": "GT",
+   "posture": "orphan",
+   "pct": 24,
+   "pos": "Gate"
   },
   {
    "id": "threshold",
-   "pct": 25,
-   "pos": "~25%",
    "name": "Crossing the Threshold",
    "type": "MB",
    "posture": "orphan",
-   "fnLabel": "Commitment",
-   "fn": "Commits to engaging with the unknown.",
-   "prompt": "What choice or circumstance takes the protagonist fully into unfamiliar territory?"
+   "pct": 25,
+   "pos": "25%",
+   "fnLabel": "Commitment"
+  },
+  {
+   "id": "test-wanderer",
+   "name": "Wanderer’s First Test",
+   "type": "FT",
+   "posture": "wanderer",
+   "pct": 27,
+   "pos": "First Test"
+  },
+  {
+   "id": "pivot3",
+   "name": "Sector III Pivot",
+   "type": "PV",
+   "posture": "wanderer",
+   "pct": 30,
+   "pos": "30%"
   },
   {
    "id": "rite",
-   "pct": 33,
-   "pos": "~33%",
    "name": "Rite of Passage",
    "type": "SB",
    "posture": "wanderer",
-   "fn": "Demonstrates ability to navigate the new reality.",
-   "prompt": "What challenge or opportunity shows that the protagonist can engage more meaningfully?"
+   "pct": 33,
+   "pos": "~33%"
   },
   {
    "id": "pivot4",
-   "pct": 38,
-   "pos": "~38%",
    "name": "Sector IV Pivot",
    "type": "PV",
    "posture": "initiate",
-   "fn": "Introduces a consequential complication or discovery that challenges emerging competence and confidence.",
-   "prompt": "What unexpected turn challenges the protagonist’s initial approach?"
+   "pct": 38,
+   "pos": "38%"
   },
   {
    "id": "shadowrising",
-   "pct": 42,
-   "pos": "~42%",
    "name": "Shadow Rising",
    "type": "SB",
    "posture": "initiate",
-   "fn": "Bring antagonism and central conflict into sharper focus.",
-   "prompt": "What reveals the greater nature or reach of the opposition?"
+   "pct": 42,
+   "pos": "~42%"
+  },
+  {
+   "id": "pivot5",
+   "name": "Sector V Pivot",
+   "type": "PV",
+   "posture": "seeker",
+   "pct": 44,
+   "pos": "44%"
+  },
+  {
+   "id": "gate3",
+   "name": "Gate 3 · Warrior Threshold",
+   "type": "GT",
+   "posture": "seeker",
+   "pct": 49,
+   "pos": "Gate"
   },
   {
    "id": "ponr",
-   "pct": 50,
-   "pos": "~50%",
    "name": "Point of No Return",
    "type": "MB",
    "posture": "seeker",
-   "fnLabel": "Irreversible Escalation",
-   "fn": "A revelation, reversal, consequential decision, or irreversible escalation fundamentally recontextualizes the conflict. The protagonist enters the second half of the journey with heightened stakes and a fundamentally altered relationship with the central dramatic problem.",
-   "prompt": "What raises the stakes and makes retreat untenable?"
+   "pct": 50,
+   "pos": "50%",
+   "fnLabel": "Irreversible Escalation"
+  },
+  {
+   "id": "test-warrior",
+   "name": "Warrior’s First Test",
+   "type": "FT",
+   "posture": "warrior",
+   "pct": 52,
+   "pos": "First Test"
+  },
+  {
+   "id": "pivot6",
+   "name": "Sector VI Pivot",
+   "type": "PV",
+   "posture": "warrior",
+   "pct": 54,
+   "pos": "54%"
   },
   {
    "id": "pyrrhic",
-   "pct": 58,
-   "pos": "~58%",
    "name": "Pyrrhic Victory",
    "type": "SB",
    "posture": "warrior",
-   "fn": "Success reveals a setback. New strategies fail, and expose the cost of apparent progress.",
-   "prompt": "What hard-won victory carries a price that demands a new approach?"
+   "pct": 58,
+   "pos": "~58%"
   },
   {
    "id": "pivot7",
-   "pct": 62,
-   "pos": "~62%",
    "name": "Sector VII Pivot",
    "type": "PV",
    "posture": "shadowdancer",
-   "fn": "Complications require personal inquiry and assessment of commitment. Perhaps it’s time to explore lateral, strategic, covert, risky, morally grey, or psychologically complex approaches to tackle this opponent.",
-   "prompt": "What turn exposes a new risk or hidden dimension of the conflict? Where and how far is the Protagonist willing to take it?"
+   "pct": 62,
+   "pos": "62%"
   },
   {
    "id": "mirage",
-   "pct": 66,
-   "pos": "~66%",
    "name": "The Mirage",
    "type": "SB",
    "posture": "shadowdancer",
-   "fn": "Create an illusion of control.",
-   "prompt": "What apparent breakthrough conceals a consequential blind spot?"
+   "pct": 66,
+   "pos": "~66%"
+  },
+  {
+   "id": "pivot8",
+   "name": "Sector VIII Pivot",
+   "type": "PV",
+   "posture": "sophomore",
+   "pct": 70,
+   "pos": "70%"
+  },
+  {
+   "id": "gate4",
+   "name": "Gate 4 · Seer Threshold",
+   "type": "GT",
+   "posture": "sophomore",
+   "pct": 74,
+   "pos": "Gate"
   },
   {
    "id": "allislost",
-   "pct": 75,
-   "pos": "~75%",
    "name": "All Is Lost",
    "type": "MB",
    "posture": "sophomore",
-   "fnLabel": "Collapse",
-   "fn": "Antagonistic forces reveal the depths of their depravity, extent of their scheming, and sheer might, striking at the core of the protagonist's Essence and the very reason they needed their Armored Identity, and the risk of the very journey they embarked upon. What was once the most unimaginable and dire circumstance now becomes fully realized. The primary Plan fails, forcing collapse.",
-   "prompt": "What is the worst thing that could possibly happen to the Protagonist as we met them in Act I?"
+   "pct": 75,
+   "pos": "~75%",
+   "fnLabel": "Collapse"
+  },
+  {
+   "id": "test-seer",
+   "name": "Seer’s First Test",
+   "type": "FT",
+   "posture": "seer",
+   "pct": 77,
+   "pos": "First Test"
+  },
+  {
+   "id": "pivot9",
+   "name": "Sector IX Pivot",
+   "type": "PV",
+   "posture": "seer",
+   "pct": 80,
+   "pos": "80%"
   },
   {
    "id": "reckoning",
-   "pct": 83,
-   "pos": "~83%",
    "name": "Essential Reckoning",
    "type": "SB",
    "posture": "seer",
-   "fn": "The protagonist finally recognizes the origins, purpose, and limitations of their Armored Identity, bringing about an Essential Reckoning. Here they recognize the deeper truth about themselves.",
-   "prompt": "Stripped of their familiar certainties and defenses, what is the protagonist now capable of perceiving about themselves, the conflict, and the relationship between the two?"
+   "pct": 83,
+   "pos": "~83%"
+  },
+  {
+   "id": "pivot10",
+   "name": "Sector X Pivot",
+   "type": "PV",
+   "posture": "ascendant",
+   "pct": 88,
+   "pos": "88%"
+  },
+  {
+   "id": "gate5",
+   "name": "Gate 5 · Wayfinder Threshold",
+   "type": "GT",
+   "posture": "ascendant",
+   "pct": 89,
+   "pos": "Gate"
   },
   {
    "id": "crisis",
-   "pct": 90,
-   "pos": "~90%",
    "name": "Ultimate Crisis",
    "type": "MB",
    "posture": "ascendant",
-   "fnLabel": "Existential confrontation",
-   "fn": "Antagonistic forces confront the protagonist with a potentially catastrophic crisis, compromising Essence, while Armored Identity makes its final stand.",
-   "prompt": "How could the Antagonistic forces trigger the very same dynamic that fomented the Ghost Narrative, collapsed the Essence and ignited the Armored Identity?"
+   "pct": 90,
+   "pos": "~90%",
+   "fnLabel": "Existential Confrontation"
   },
   {
    "id": "catharsis",
-   "pct": 92,
-   "pos": "~92%",
    "name": "Essential Catharsis",
    "type": "SB",
    "posture": "ascendant",
-   "fn": "Release unconscious dependence on protective Identity.",
-   "prompt": "What must the protagonist relinquish, accept or embrace in order to step fully into themselves?"
+   "pct": 92,
+   "pos": "~92%"
+  },
+  {
+   "id": "test-wayfinder",
+   "name": "Wayfinder’s First Test",
+   "type": "FT",
+   "posture": "wayfinder",
+   "pct": 93,
+   "pos": "First Test"
+  },
+  {
+   "id": "resonance",
+   "name": "Core Resonance",
+   "type": "RB",
+   "posture": "wayfinder",
+   "pct": 95,
+   "pos": "~95%"
   },
   {
    "id": "climax",
-   "pct": 96,
-   "pos": "~96%",
    "name": "Climax",
    "type": "MB",
    "posture": "wayfinder",
-   "fnLabel": "Resolution",
-   "fn": "The Protagonist is now capable of consciously deploying the competencies that once served their protective Identity without being unconsciously governed by it. Here, integration becomes action.",
-   "prompt": "What decisive action that was previously unavailable or inconceivable to the Protagonist brings thematic resonance and delivers a meaningful resolution to the central dramatic problem?"
+   "pct": 96,
+   "pos": "~96%",
+   "fnLabel": "Resolution"
   },
   {
-   "id": "lastbeat",
-   "pct": 98.5,
-   "pos": "~97–100%",
-   "name": "Aftermath / Last Beat",
-   "type": "RB",
+   "id": "end",
+   "name": "The End",
+   "type": "END",
    "posture": "storyteller",
-   "fn": "Reveal the consequences and meaning of the journey.",
-   "prompt": "How might the ending echo or reframe the themes introduced in the opening?"
+   "pct": 100,
+   "pos": "100%"
   }
  ],
  "designations": [
   {
    "code": "MB",
    "name": "Major Beat",
-   "def": "A fundamental structural hinge that alters the trajectory of the narrative."
+   "def": "A fundamental structural hinge that alters the trajectory of the narrative. Marked with a star on the Story Clock."
   },
   {
    "code": "SB",
    "name": "Sector Beat",
-   "def": "A consequential Beat that precipitates a shift in archetypal posture."
+   "def": "The climax of each Sector’s posture: a consequential beat that precipitates a shift to the next posture."
   },
   {
    "code": "RB",
    "name": "Resonance Beat",
-   "def": "A Beat of particular thematic, symbolic, or emotional significance, often reflecting the voice of the author."
+   "def": "Fascinating Core and Core Resonance: the story’s thematic question, and a response to it."
   },
   {
    "code": "PV",
-   "name": "Pivot Beat",
-   "def": "A consequential turn within an Act or Sector that advances the narrative without necessarily precipitating an archetypal transition."
+   "name": "Pivot",
+   "def": "A consequential turn within a Sector that advances the narrative without changing the posture."
+  },
+  {
+   "code": "GT",
+   "name": "Gate",
+   "def": "The threshold that precedes each Major Beat."
+  },
+  {
+   "code": "FT",
+   "name": "First Test",
+   "def": "The test that follows a Major Beat."
   }
  ],
  "howTo": [
@@ -571,135 +677,127 @@
    "k": "Shadow Arc"
   },
   {
-   "t": "Major Beat",
-   "a": [
-    "MB",
-    "Major Beats"
-   ],
-   "d": "A fundamental structural hinge that alters the trajectory of the narrative.",
-   "k": "Beat designation"
-  },
-  {
-   "t": "Sector Beat",
-   "a": [
-    "SB",
-    "Sector Beats"
-   ],
-   "d": "A consequential Beat that precipitates a shift in archetypal posture.",
-   "k": "Beat designation"
-  },
-  {
-   "t": "Resonance Beat",
-   "a": [
-    "RB"
-   ],
-   "d": "A Beat of particular thematic, symbolic, or emotional significance, often reflecting the voice of the author.",
-   "k": "Beat designation"
-  },
-  {
-   "t": "Pivot Beat",
-   "a": [
-    "Pivots",
-    "Pivot"
-   ],
-   "d": "A consequential turn within an Act or Sector that advances the narrative without necessarily precipitating an archetypal transition.",
-   "k": "Beat designation"
-  },
-  {
    "t": "Charge of Change",
    "d": "Whether a scene creates a real shift in tension or outcome. In a tragedy, Key Beats will most likely have opposing Charge of Change for all primary turning points.",
    "k": "Diagnostic"
   },
   {
-   "t": "Inciting Event",
-   "d": "A consequential disruption fundamentally alters the Status Quo and introduces or activates the central dramatic problem.",
-   "k": "Beat · ~10% MB"
+   "t": "Major Beat",
+   "d": "A fundamental structural hinge that alters the trajectory of the narrative. Marked with a star on the Story Clock.",
+   "k": "Beat designation"
   },
   {
-   "t": "Call to Adventure",
-   "d": "Makes the demands of the disruption apparent. Even enthusiastic acceptance of the Call to Adventure may conceal resistance to its deeper implications.",
-   "k": "Beat · ~12%"
+   "t": "Sector Beat",
+   "d": "The climax of each Sector’s posture: a consequential beat that precipitates a shift to the next posture.",
+   "k": "Beat designation"
   },
   {
-   "t": "Essential Catalyst",
-   "d": "A consequential experience that pierces the Armored Identity and gives the first glimpse of the transformation that they will need to undergo.",
-   "k": "Beat · ~18% SB"
+   "t": "Resonance Beat",
+   "d": "Fascinating Core and Core Resonance: the story’s thematic question, and a response to it.",
+   "k": "Beat designation"
   },
   {
-   "t": "Crossing the Threshold",
-   "d": "Through choice, circumstance, or a combination of both, the protagonist commits to pursuing their Primary Objective, enters into unfamiliar territory, and thus engages with the central conflict.",
-   "k": "Beat · ~25% MB"
+   "t": "Pivot",
+   "d": "A consequential turn within a Sector that advances the narrative without changing the posture.",
+   "k": "Beat designation"
   },
   {
-   "t": "Rite of Passage",
-   "d": "The protagonist acquires or demonstrates sufficient understanding, adaptability, or competence to engage more meaningfully in the central conflict.",
-   "k": "Beat · ~33% SB"
+   "t": "Gate",
+   "d": "The threshold that precedes each Major Beat.",
+   "k": "Beat designation"
   },
   {
-   "t": "Sector IV Pivot",
-   "d": "Introduces a consequential complication or discovery, challenging the protagonist's emerging competence and sustaining the dramatic momentum of Act II.",
-   "k": "Beat · ~38% Pivot"
+   "t": "First Test",
+   "d": "The test that follows a Major Beat.",
+   "k": "Beat designation"
+  }
+ ],
+ "sequences": [
+  {
+   "id": "activation",
+   "name": "Activation",
+   "from": 2,
+   "to": 12,
+   "act": 1
   },
   {
-   "t": "Shadow Rising",
-   "d": "The antagonistic threat becomes more clearly defined, immediate, or personal, revealing a greater dimension of the conflict.",
-   "k": "Beat · ~42% SB"
+   "id": "commitment",
+   "name": "Commitment",
+   "from": 20,
+   "to": 30,
+   "act": 1
   },
   {
-   "t": "Point of No Return",
-   "d": "A revelation, reversal, consequential decision, or irreversible escalation fundamentally recontextualizes the conflict.",
-   "k": "Beat · ~50% MB"
+   "id": "escalation",
+   "name": "Escalation",
+   "from": 44,
+   "to": 56,
+   "act": 2
   },
   {
-   "t": "Pyrrhic Victory",
-   "d": "A tactical achievement, costly confrontation, or qualified success exposes the limitations of the protagonist's current approach. Progress comes at a meaningful price.",
-   "k": "Beat · ~58% SB"
+   "id": "collapse",
+   "name": "Collapse",
+   "from": 69,
+   "to": 79,
+   "act": 3
   },
   {
-   "t": "Sector VII Pivot",
-   "d": "Introduces a consequential turn that complicates the protagonist's evolving strategies and exposes previously unrecognized dimensions of the confrontation.",
-   "k": "Beat · ~62% Pivot"
+   "id": "convergence",
+   "name": "Convergence",
+   "from": 88,
+   "to": 99,
+   "act": 4
+  }
+ ],
+ "clockLegend": [
+  {
+   "k": "acts",
+   "t": "Acts",
+   "d": "The four outer movements: Disruption, Exploration, Confrontation and Integration."
   },
   {
-   "t": "The Mirage",
-   "a": [
-    "Mirage"
-   ],
-   "d": "Apparent progress, a breakthrough, or a newly viable strategy creates the perception that the protagonist has acquired the means to prevail. This perception conceals a critical blind spot.",
-   "k": "Beat · ~66% SB"
+   "k": "sectors",
+   "t": "Sectors & Archetypal Postures",
+   "d": "Thirteen segments, each carrying a posture, from the Sleeper to the Storyteller."
   },
   {
-   "t": "All Is Lost",
-   "d": "The protagonist's strategy collapses, their understanding proves insufficient, and the protective logic of the Armored Identity can no longer adequately reconcile them with reality.",
-   "k": "Beat · ~75% MB"
+   "k": "major",
+   "t": "Major Beats",
+   "d": "The structural hinges, marked with stars, from the Opening to the Climax."
   },
   {
-   "t": "Essential Reckoning",
-   "d": "The protagonist comes into a fundamentally altered relationship with their Ghost Narrative, recognizing the protective purpose of their Armored Identity while confronting its limitations.",
-   "k": "Beat · ~83% SB"
+   "k": "sector",
+   "t": "Sector Beats",
+   "d": "The climax of each Sector’s posture."
   },
   {
-   "t": "Ultimate Crisis",
-   "d": "Antagonistic pressure converges across the Braided Trifecta, confronting the protagonist with a potentially catastrophic predicament. Armored Identity makes its final stand.",
-   "k": "Beat · ~90% MB"
+   "k": "resonance",
+   "t": "Resonance Beats",
+   "d": "Fascinating Core and Core Resonance: the thematic question, and a response to it."
   },
   {
-   "t": "Essential Catharsis",
-   "d": "Through a consequential emotional, relational, or existential release, the protagonist relinquishes their unconscious dependence upon armored Identity, creating the conditions for integrated action.",
-   "k": "Beat · ~92% SB"
+   "k": "pivots",
+   "t": "Pivots",
+   "d": "Consequential turns within a Sector.",
+   "locked": true
   },
   {
-   "t": "Climax",
-   "d": "The decisive resolution of the central dramatic conflict demonstrates the relationship between the protagonist's transformation and the story's thematic truth. The three threads of the Braided Trifecta converge in consequential action.",
-   "k": "Beat · ~96% MB"
+   "k": "gates",
+   "t": "Gates",
+   "d": "The thresholds that precede each Major Beat.",
+   "locked": true
   },
   {
-   "t": "Last Beat",
-   "a": [
-    "Aftermath"
-   ],
-   "d": "The narrative echoes, reframes, or responds to its opening thematic proposition. It may offer closure, ambiguity, or an invitation into a subsequent journey.",
-   "k": "Beat · ~97–100% RB"
+   "k": "tests",
+   "t": "First Tests",
+   "d": "The tests that follow each Major Beat.",
+   "locked": true
+  },
+  {
+   "k": "sequences",
+   "t": "Sequences",
+   "d": "Activation, Commitment, Escalation, Collapse and Convergence: the movements that carry the story through its key transitions.",
+   "locked": true
   }
  ]
 }

@@ -86,11 +86,14 @@ Each page's Kajabi section uses the "Permission Page" template: allowed offers a
 
 | Page | Kajabi landing page | Files |
 |---|---|---|
-| The Storymetrics Beat Sheet `/storymetrics-beat-sheet` | 2152464534 (theme 2168585627) | `storymetrics/beat-sheet.css`, `storymetrics/beat-sheet.js`, `storymetrics/storymetrics-beat-sheet.pdf` |
+| The Storymetrics Beat Sheet `/storymetrics-beat-sheet` | 2152464534 (theme 2168585627) | `storymetrics/sm-beat-sheet.css`, `storymetrics/sm-beat-sheet.js`, `storymetrics/storymetrics-beat-sheet.pdf` |
 
-This page is public, so its text lives here in `storymetrics/public/` (`content.json` for the beats, postures and glossary, `page.js` for the page copy and FAQ). The text is written into the Kajabi page as plain HTML so search engines can read it; the stylesheet and script from this repo add the look, the icons, the story spine, hover definitions, search and the glossary filter.
+This page is public, so its text lives here in `storymetrics/public/` (`content.json` for the acts, postures, beat names and glossary, `page.js` for the page copy, FAQ and structured data). The text is written into the Kajabi page as plain HTML so search engines can read it; the stylesheet and script from this repo add the look, the icons, the four-act timeline, hover definitions, search, the Story Clock lightbox and the glossary filter.
+
+It uses the Storymetrics brand from the Story Clock primer (navy and royal blue, antique gold, cream, crimson act titles; Mulish and Cormorant Garamond). It shows the four acts, the Status Quo and twelve Sectors with their postures, and the Story Clock. The beats are listed by name only, greyed out in a locked panel under each Sector: what each beat does and its prompt are taught in the Novel Lab and are deliberately not in this repo. `LINKS.unlock` in `page.js` sets where the locked panels point (the Novel Lab today; a Pro membership later).
 
 - **Design or behaviour change:** edit `storymetrics/public/bs.css` or `bs.js`, run `node storymetrics/public/build.js`, push. Nothing to change in Kajabi.
-- **Text change:** edit `content.json` or `page.js`, run the build, then paste the changed `storymetrics/.kajabi/bs_*.txt` blocks into the matching Custom Code blocks (sections 1796900000001, 1796900000002, 1796900000003, in file order).
-- **PDF:** `node storymetrics/public/pdf.js && python3 storymetrics/public/pdf.py` rebuilds `storymetrics-beat-sheet.pdf` (needs Playwright and Chrome). Push and the emailed link serves the new version.
+- **Text change:** edit `content.json` or `page.js`, run the build, then paste the changed `storymetrics/.kajabi/bs_*.txt` blocks into the matching Custom Code blocks: section 1796900000001 takes `bs_top_*` then `bs_acts_*`, section 1796900000002 takes `bs_formIntro_00` above the form, section 1796900000003 takes `bs_bottom_*`, in file order. The first block loads the fonts and stylesheet; the last loads the script.
+- **PDF:** `node storymetrics/public/pdf.js && python3 storymetrics/public/pdf.py` rebuilds `storymetrics-beat-sheet.pdf`: a five-page guide to the four acts and thirteen postures (with room to write), followed by the one-page Story Clock primer from `public/assets/`. Needs Playwright, Chrome and pypdf. Push and the emailed link serves the new version.
 - **Sign-ups:** Kajabi form 2149806579 ("Storymetrics Beat Sheet PDF") sends people back to the page with `?sent=1`, which shows a download button. Automation 2235504 tags them "Lead: Storymetrics Beat Sheet" and emails the PDF link.
+- `storymetrics/beat-sheet.css` and `beat-sheet.js` are the previous version's files, kept only until the page is confirmed on the new ones.

@@ -1,117 +1,128 @@
-// Writes storymetrics/public/.pdf.html, the printable beat sheet. pdf.py turns it into
-// storymetrics/storymetrics-beat-sheet.pdf. Run from the repo root: node storymetrics/public/pdf.js && python3 storymetrics/public/pdf.py
+// Writes storymetrics/public/.pdf.html, "The Four Acts & Thirteen Postures" printable guide (5 pages).
+// pdf.py prints it and appends the one-page Story Clock primer (assets/story-clock-primer.pdf),
+// making storymetrics/storymetrics-beat-sheet.pdf, the file the sign-up form emails.
+// The beats are named only (greyed), as on the page: what each beat does is taught in the Novel Lab.
+// Run from the repo root: node storymetrics/public/pdf.js && python3 storymetrics/public/pdf.py
 const fs = require('fs'), path = require('path');
 const C = require('./content.json');
 const page = require('./page.js');
 const UI = new Function('SMX', fs.readFileSync(path.join(__dirname, '..', 'src', 'shared.js'), 'utf8') + ';return SMXUI')(page.SMX);
+const A = f => 'file://' + path.join(__dirname, 'assets', f);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = s => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
-const P = id => C.postures.find(p => p.id === id);
 const STAR = '<svg viewBox="0 0 20 20"><path d="M10 1.5 12 8l6.5 2-6.5 2L10 18.5 8 12l-6.5-2L8 8Z"/></svg>';
-const TN = { MB: 'Major Beat', SB: 'Sector Beat', RB: 'Resonance Beat', PV: 'Pivot' };
+const LOCK = '<svg viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8.5" rx="1.8"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9"/></svg>';
+const TOTAL = 6;
 
-const css = `
+const font = (fam, file, w, st) => '@font-face{font-family:"' + fam + '";src:url(' + A('fonts/' + file) + ') format("woff2");font-weight:' + w + ';font-style:' + (st || 'normal') + '}';
+const fonts = [300, 400, 600, 700, 800].map(w => font('Mulish', 'mulish-latin-' + w + '-normal.woff2', w)).join('') +
+  [500, 600].map(w => font('Cormorant Garamond', 'cormorant-garamond-latin-' + w + '-normal.woff2', w) + font('Cormorant Garamond', 'cormorant-garamond-latin-' + w + '-italic.woff2', w, 'italic')).join('');
+
+const css = fonts + `
 @page{size:Letter;margin:0}
 *{box-sizing:border-box}
-body{margin:0;font-family:'Open Sans',sans-serif;color:#2c3a33;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-h1,h2,h3{font-family:'Libre Baskerville',Georgia,serif;font-weight:400;color:#17231e;margin:0}
-.pg{width:8.5in;height:11in;padding:.55in .6in .5in;position:relative;page-break-after:always;overflow:hidden;background:#fdfcf8}
-.pg:last-child{page-break-after:auto}
-.foot{position:absolute;left:.6in;right:.6in;bottom:.32in;display:flex;justify-content:space-between;font-size:7.5pt;color:#8f9c94;border-top:1px solid #e2ddcf;padding-top:6px}
-.foot b{color:#18656e;font-weight:700}
-.cover{background:#17231e;color:#f0eee6;padding:.7in .65in}
-.cover::before{content:'';position:absolute;left:50%;top:-4.2in;width:11in;height:11in;margin-left:-5.5in;border-radius:50%;border:1px solid rgba(184,146,86,.2);box-shadow:0 0 0 .6in rgba(184,146,86,.03)}
-.eb{font-size:7.5pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#8fbdaa}
-.cover h1{color:#f0eee6;font-size:34pt;line-height:1.1;margin:10px 0 8px;position:relative}
-.cover .sub{font-family:'Libre Baskerville',Georgia,serif;font-style:italic;color:#d4b67a;font-size:13pt;margin:0 0 14px;position:relative}
-.cover p{font-size:9.5pt;line-height:1.6;color:#d8d4c6;max-width:6.2in;position:relative}
-.spine{background:#fdfcf8;border-radius:10px;padding:2px 14px 0;margin:18px 0 16px;position:relative}
-.spine .smx-spine{padding:14px 0 34px}
-.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;margin-bottom:16px}
-.legend div{font-size:7.5pt;color:#cfcbbd;line-height:1.45}
-.legend .smx-badge{margin-bottom:4px}
-.posgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;position:relative}
-.po{display:flex;gap:8px;align-items:flex-start}
-.po i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#fff;padding:4px;display:block}
-.po b{display:block;font-family:'Libre Baskerville',Georgia,serif;font-weight:400;color:#d4b67a;font-size:8.5pt}
-.po b small{font-family:'Open Sans',sans-serif;color:#8fbdaa;font-size:6.5pt;letter-spacing:.08em;text-transform:uppercase;margin-left:4px}
-.po span{display:block;font-size:6.9pt;line-height:1.4;color:#cfcbbd}
-.cover .foot{border-color:rgba(255,255,255,.12);color:#8f9c94}
-.cover .foot b{color:#d4b67a}
-.ah{display:flex;gap:14px;align-items:flex-end;border-bottom:2px solid #17231e;padding-bottom:8px;margin-bottom:10px}
-.ah .num{font-family:'Libre Baskerville',Georgia,serif;font-size:40pt;line-height:.8;color:#b89256}
-.ah h2{font-size:20pt}
-.ah .mv{font-family:'Libre Baskerville',Georgia,serif;font-style:italic;color:#18656e;font-size:8.5pt;margin-top:3px}
-.ah .eb{color:#6b7a70}
-.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 0 12px}
-.meta div{font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:#6b7a70;font-weight:700;border-bottom:1px solid #cfc9b8;padding-bottom:16px}
-.pos{display:flex;align-items:center;gap:7px;margin:10px 0 6px;font-size:7.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pc)}
-.pos i{width:20px;height:20px;border-radius:50%;background:var(--pc);color:#fff;padding:3px;display:block}
-.pos em{font-style:normal;font-family:'Libre Baskerville',Georgia,serif;text-transform:none;letter-spacing:0;font-size:10pt;font-weight:400;color:#17231e}
-.bt{border-left:3px solid var(--pc);background:#fff;border-radius:6px;padding:8px 11px 4px;margin-bottom:7px;box-shadow:0 0 0 1px #ece8dc;break-inside:avoid}
-.bt.mb{background:#17231e;border-left:0;box-shadow:0 0 0 1.3px #b89256}
-.bt .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.bt .pct{font-size:7.5pt;font-weight:700;color:#17231e;border:1.2px solid var(--pc);border-radius:99px;padding:1px 7px}
-.bt.mb .pct{color:#d4b67a;border-color:#b89256}
-.bt h3{font-size:11pt}
-.bt.mb h3{color:#d4b67a}
-.tag{font-size:6pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:2px 6px;display:inline-flex;gap:3px;align-items:center}
+body{margin:0;font-family:'Mulish',sans-serif;color:#2a3050;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{margin:0;font-weight:400}
+.pg{width:8.5in;height:11in;position:relative;page-break-after:always;overflow:hidden;background:#fff}
+.band{background:linear-gradient(90deg,#23326e,#2b3f8a 55%,#344eaa);border-bottom:2.5px solid #b8883a;height:1.12in;display:flex;align-items:center;justify-content:space-between;padding:0 .5in;color:#fff}
+.band .sm{height:.62in}
+.band .sca{height:.78in}
+.band .t{text-align:center;flex:1}
+.band .t h1{font:300 22pt/1.1 'Mulish';color:#fff}
+.band .t span{display:block;font:800 7pt 'Mulish';letter-spacing:.22em;text-transform:uppercase;color:#e2c48a;margin-top:6px}
+.body{padding:.32in .55in 0}
+.lede{font-size:10pt;line-height:1.6;color:#3a4160;margin:0 0 .16in}
+.eb{font:800 7pt 'Mulish';letter-spacing:.2em;text-transform:uppercase;color:#b8883a}
+.h{font:800 7.5pt 'Mulish';letter-spacing:.2em;text-transform:uppercase;color:#1a2147;border-bottom:1px solid #b8883a;padding-bottom:5px;margin:.2in 0 .1in}
+.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:.12in 0 .06in}
+.meta div{font:800 6.5pt 'Mulish';letter-spacing:.14em;text-transform:uppercase;color:#636a86;border-bottom:1px solid #c9c3b1;padding-bottom:20px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.acts div{border-radius:8px;background:#faf7ef;padding:10px 11px;border-top:3px solid #b11f24}
+.acts b{display:block;font:600 15pt/1 'Cormorant Garamond';font-variant:small-caps;color:#1a2147;margin:3px 0 4px}
+.acts small{font:800 6.3pt 'Mulish';letter-spacing:.14em;text-transform:uppercase;color:#b11f24}
+.acts p{margin:0;font-size:7.4pt;line-height:1.45;color:#4a5170}
+.track{margin:.16in 0 0}
+.tr-band{display:flex;height:20px;border-radius:5px;overflow:hidden}
+.tr-band i{background:var(--pc);color:#fff;font:700 6pt/20px 'Mulish';font-style:normal;text-align:center;overflow:hidden;white-space:nowrap;border-right:1px solid rgba(255,255,255,.45)}
+.tr-acts{position:relative;height:14px}
+.tr-acts span{position:absolute;font:600 9pt 'Cormorant Garamond';font-variant:small-caps;color:#b11f24;padding-left:4px}
+.tr-mb{position:relative;height:62px}
+.tr-mb span.lo{top:28px}
+.tr-mb span{position:absolute;top:4px;width:80px;margin-left:-40px;text-align:center;font:600 8pt/1.1 'Cormorant Garamond';color:#1a2147}
+.tr-mb span svg{display:block;width:11px;height:11px;fill:#b8883a;margin:0 auto 2px}
+.tr-mb span b{display:block;font:800 6pt 'Mulish';color:#b8883a}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:8px;font-size:8pt;line-height:1.5;color:#3a4160}
+.steps li b{flex:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#1f2a5c,#314aa1);color:#e2c48a;font:600 10pt/18px 'Cormorant Garamond';text-align:center}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px}
+.legend div{font-size:7.2pt;line-height:1.45;color:#4a5170}
+.tag{display:inline-flex;align-items:center;gap:3px;font:800 5.8pt 'Mulish';letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:2px 6px;margin-bottom:3px}
 .tag svg{width:7px;height:7px;fill:currentColor}
-.tag.MB{background:#b89256;color:#17231e}.tag.SB{color:#18656e;box-shadow:inset 0 0 0 1px #18656e}.tag.RB{color:#aa6641;box-shadow:inset 0 0 0 1px #aa6641}.tag.PV{color:#6b7a70;box-shadow:inset 0 0 0 1px #6b7a70}
-.bt .fl{font-size:7.5pt;font-style:italic;color:#d4b67a}
-.bt .fn{font-size:8pt;line-height:1.45;margin:3px 0 2px}
-.bt.mb .fn{color:#e6e3d8}
-.bt .q{font-family:'Libre Baskerville',Georgia,serif;font-style:italic;font-size:7.8pt;color:#18656e;line-height:1.45}
-.bt.mb .q{color:#8fbdaa}
-.lines{margin-top:4px}
-.lines i{display:block;height:17px;border-bottom:1px solid #d8d2c2}
-.bt.mb .lines i{border-color:rgba(255,255,255,.22)}
-.end{background:#17231e;color:#e6e3d8;border-radius:10px;padding:14px 18px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.end b{font-family:'Libre Baskerville',Georgia,serif;font-weight:400;color:#d4b67a;font-size:11pt;display:block;margin-bottom:2px}
-.end span{font-size:7.8pt;color:#cfcbbd}
-.end a{flex:none;background:#b89256;color:#17231e;font-weight:700;font-size:8pt;border-radius:99px;padding:7px 12px;text-decoration:none}
+.tag.MB{background:#b8883a;color:#fff}.tag.SB{color:#314aa1;box-shadow:inset 0 0 0 1px #314aa1}.tag.RB{color:#1f7f78;box-shadow:inset 0 0 0 1px #1f7f78}.tag.PV{color:#727789;box-shadow:inset 0 0 0 1px #9a9fb0}.tag.GT{color:#b11f24;box-shadow:inset 0 0 0 1px #b11f24}.tag.FT{color:#1d7a45;box-shadow:inset 0 0 0 1px #1d7a45}
+.foot{position:absolute;left:.55in;right:.55in;bottom:.3in;display:flex;justify-content:space-between;font-size:7pt;color:#7a7f96;border-top:1px solid #e3dcc8;padding-top:6px}
+.ah{display:flex;gap:16px;align-items:flex-end;border-bottom:2px solid #1a2147;padding-bottom:9px;margin-bottom:10px}
+.ah .num{font:600 58pt/.78 'Cormorant Garamond';color:#b11f24}
+.ah h2{font:600 30pt/1 'Cormorant Garamond';font-variant:small-caps;color:#1a2147}
+.ah .eb{color:#b11f24}
+.mv{font:italic 500 12.5pt/1.4 'Cormorant Garamond';color:#314aa1;margin:0 0 4px}
+.ov{font-size:8.6pt;line-height:1.55;color:#4a5170;margin:0 0 12px}
+.po{display:grid;grid-template-columns:46px 1fr;gap:12px;border-radius:9px;background:#faf7ef;padding:11px 14px 9px;margin-bottom:9px;border-left:4px solid var(--pc);break-inside:avoid}
+.po .ic{width:42px;height:42px;border-radius:50%;background:var(--pc);color:#fff;padding:9px}
+.po .k{font:800 6.4pt 'Mulish';letter-spacing:.14em;text-transform:uppercase;color:var(--pc)}
+.po .k em{font:600 10pt 'Cormorant Garamond';color:#b11f24;font-style:normal;margin-right:4px;letter-spacing:0}
+.po h3{font:600 17pt/1.05 'Cormorant Garamond';color:#1a2147;margin:1px 0 3px}
+.po h3 span{font-size:11pt;color:#636a86;font-style:italic}
+.po p{margin:0 0 5px;font-size:8pt;line-height:1.5;color:#3f4664}
+.lk{display:flex;align-items:center;gap:6px;font-size:6.8pt;color:#9a9eb2;margin:2px 0 4px}
+.lk svg{width:9px;height:9px;fill:none;stroke:#9a9eb2;stroke-width:1.8;flex:none}
+.lk b{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:5.8pt}
+.yl{font:800 5.8pt 'Mulish';letter-spacing:.16em;text-transform:uppercase;color:#b8883a;margin-top:4px}
+.ln i{display:block;height:15px;border-bottom:1px solid #d7d0bd}
+.tight .po{padding:8px 14px 6px;margin-bottom:7px}
+.tight .po p{font-size:7.7pt;line-height:1.45;margin-bottom:3px}
+.tight .ov{margin-bottom:8px}
+.tight .ah{margin-bottom:6px}
+.tight .ln i{height:14px}
+.end{background:linear-gradient(135deg,#1a2147,#2c3f8f);color:#dfe3f5;border-radius:10px;padding:13px 18px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.end b{font:600 13pt 'Cormorant Garamond';color:#e2c48a;display:block;margin-bottom:2px}
+.end span{font-size:7.6pt;color:#cdd3ec;line-height:1.45;display:block}
+.end a{flex:none;background:linear-gradient(180deg,#e2be74,#d9b56d);color:#1a2147;font-weight:800;font-size:8pt;border-radius:99px;padding:8px 13px;text-decoration:none}
 `;
 
-function beat(b, lines) {
-  const p = P(b.posture), mb = b.type === 'MB';
-  return '<div class="bt' + (mb ? ' mb' : '') + '" style="--pc:' + p.color + '"><div class="top"><span class="pct">' + esc(b.pos) + '</span><h3>' + esc(b.name) + '</h3>' +
-    (b.type ? '<span class="tag ' + b.type + '">' + (mb ? STAR : '') + TN[b.type] + '</span>' : '') + (mb && b.fnLabel ? '<span class="fl">' + esc(b.fnLabel) + '</span>' : '') + '</div>' +
-    '<div class="fn">' + md(b.fn) + '</div><div class="q">' + esc(b.prompt) + '</div>' +
-    '<div class="lines">' + '<i></i>'.repeat(lines) + '</div></div>';
-}
+const band = (title, sub) => '<div class="band"><img class="sm" src="' + A('sm-logo-dark.png') + '"><div class="t"><h1>' + title + '</h1><span>' + sub + '</span></div><img class="sca" src="' + A('sca-logo.png') + '"></div>';
+const foot = n => '<div class="foot"><span>© StoryCraft Academy, Inc. · Storymetrics™ | Story Clock™ · Luca Ceccarelli</span><span>StoryCraftAcademy.org · ' + n + ' / ' + TOTAL + '</span></div>';
+const tag = c => '<span class="tag ' + c + '">' + (c === 'MB' ? STAR : '') + esc(page.SMX.typeNames[c]) + '</span>';
 
-// Page plan: beats per page, tuned to fit Letter.
-const plan = [[1, ['opening', 'core', 'inciting', 'call', 'mentorship']], [1, ['catalyst', 'threshold'], 2, ['rite', 'pivot4', 'shadowrising']], [2, ['ponr'], 3, ['pyrrhic', 'pivot7', 'mirage']], [3, ['allislost'], 4, ['reckoning', 'crisis', 'catharsis']], [4, ['climax', 'lastbeat']]];
+/* Page 1: cover and overview */
+let pages = '<section class="pg">' + band('The Four Acts &amp; Thirteen Postures', 'A Storymetrics guide for novelists') + '<div class="body">' +
+  '<p class="lede">Most beat sheets track what happens. Storymetrics also tracks the stance your protagonist takes toward the conflict as it happens: an <strong>archetypal posture</strong> for every stretch of the story, from the Sleeper in the Status Quo to the Storyteller on the last page. Use this guide to outline a new book, to find your footing mid-draft, or to see why a draft has stalled.</p>' +
+  '<div class="meta"><div>Working title</div><div>Protagonist</div><div>Primary Objective</div></div>' +
+  '<div class="h">The four acts</div><div class="acts">' + C.acts.map(a => '<div><small>Act ' + a.roman + ' · ' + esc(a.range) + '</small><b>' + esc(a.name) + '</b><p>' + esc(a.movement) + '</p></div>').join('') + '</div>' +
+  '<div class="track"><div class="tr-acts">' + C.acts.map(a => '<span style="left:' + (a.n - 1) * 25 + '%">Act ' + a.roman + '</span>').join('') + '</div>' +
+  '<div class="tr-band">' + C.postures.map(p => { const w = p.to - p.from + 1; return '<i style="--pc:' + p.color + ';flex:' + w + '">' + esc(w < 6 ? p.num : p.short) + '</i>'; }).join('') + '</div>' +
+  '<div class="tr-mb">' + C.beats.filter(b => b.type === 'MB').map((b, i) => '<span' + (i % 2 ? ' class="lo"' : '') + ' style="left:' + Math.max(5, Math.min(95, b.pct)) + '%">' + STAR + '<b>' + esc(b.pos.replace('Story start', '0%')) + '</b>' + esc(b.name) + '</span>').join('') + '</div></div>' +
+  '<div class="h">How to use it</div><ol class="steps">' + C.howTo.map((t, i) => '<li><b>' + (i + 1) + '</b><span>' + md(t) + '</span></li>').join('') + '</ol>' +
+  '<div class="h">Beat designations on the Story Clock</div><div class="legend">' + C.designations.map(d => '<div>' + tag(d.code) + '<br>' + esc(d.def) + '</div>').join('') + '</div>' +
+  '</div>' + foot(1) + '</section>';
 
-let pages = '';
-pages += '<section class="pg cover"><div class="eb">Storymetrics<sup>™</sup> · Free printable</div><h1>The Storymetrics Beat Sheet</h1>' +
-  '<div class="sub">20 story beats, four acts, and the protagonist who changes along the way</div>' +
-  '<p>Each stretch of your story has an archetypal posture: the stance your protagonist takes toward the conflict at that point. Fill in a beat at a time, in any order. Percentages are approximate; what a beat does matters more than where it lands.</p>' +
-  '<div class="spine smx">' + UI.spine() + '</div>' +
-  '<div class="legend smx">' + C.designations.map(d => '<div>' + UI.badge(d.code) + '<br>' + esc(d.def) + '</div>').join('') + '</div>' +
-  '<div class="posgrid">' + C.postures.map(p => '<div class="po" style="--pc:' + p.color + '"><i>' + UI.icon(p.id) + '</i><div><b>' + esc(p.name) + '<small>' + esc(p.range) + '</small></b><span>' + esc(p.summary) + '</span></div></div>').join('') + '</div>' +
-  '<div class="foot"><span>Storymetrics™ and Story Clock™ · © StoryCraft Academy, Inc.</span><b>storycraftacademy.org/storymetrics-beat-sheet</b></div></section>';
-
-let first = true;
-plan.forEach((pl, pi) => {
-  let h = '<section class="pg">';
-  if (pi === 0) h += '<div class="meta"><div>Working title</div><div>Protagonist</div><div>Primary Objective</div></div>';
-  for (let i = 0; i < pl.length; i += 2) {
-    const a = C.acts[pl[i] - 1], ids = pl[i + 1];
-    const startsAct = ids[0] === C.beats.find(b => P(b.posture).act === a.n).id;
-    if (startsAct) h += '<div class="ah"><div class="num">' + a.roman + '</div><div><div class="eb">Act ' + a.roman + ' · ' + esc(a.range) + '</div><h2>' + esc(a.name) + '</h2><div class="mv">' + esc(a.movement) + '</div></div></div>';
-    let lastP = null;
-    ids.forEach(id => {
-      const b = C.beats.find(x => x.id === id), p = P(b.posture);
-      if (p.id !== lastP) { h += '<div class="pos" style="--pc:' + p.color + '"><i>' + UI.icon(p.id) + '</i>' + esc(p.label) + ' · ' + esc(p.range) + ' <em>' + esc(p.name) + '</em></div>'; lastP = p.id; }
-      h += beat(b, b.type === 'MB' ? 5 : 4);
-    });
-  }
-  if (pi === plan.length - 1) h += '<div class="end"><div><b>Want the full Storymetrics method?</b><span>The Storymetrics Six-Month Novel Lab teaches every posture, the Braided Trifecta and the interactive worksheet while you draft your book with a small cohort.</span></div><a href="https://www.storycraftacademy.org/novel-lab">See the Novel Lab</a></div>';
-  h += '<div class="foot"><span>The Storymetrics Beat Sheet · page ' + (pi + 2) + '</span><b>storycraftacademy.org/novel-lab</b></div></section>';
-  pages += h;
+/* Pages 2-5: one act each, every posture with room to write */
+C.acts.forEach((a, i) => {
+  const ps = C.postures.filter(p => p.act === a.n), lines = ps.length > 3 ? 2 : 5;
+  pages += '<section class="pg' + (ps.length > 3 ? ' tight' : '') + '">' + band('Act ' + a.roman + ': ' + esc(a.name), 'The Four Acts &amp; Thirteen Postures') + '<div class="body">' +
+    '<div class="ah"><div class="num">' + a.roman + '</div><div><div class="eb">Act ' + a.roman + ' · ' + esc(a.range) + '</div><h2>' + esc(a.name) + '</h2></div></div>' +
+    '<p class="mv">' + esc(a.movement) + '</p><p class="ov">' + esc(a.overview) + '</p>' +
+    ps.map(p => {
+      const bs = C.beats.filter(b => b.posture === p.id);
+      return '<div class="po" style="--pc:' + p.color + '"><div class="ic">' + UI.icon(p.id) + '</div><div>' +
+        '<div class="k">' + (p.num ? '<em>' + p.num + '</em>' : '') + esc(p.label) + ' · ' + esc(p.range) + '</div><h3>' + esc(p.name) + (p.aka ? ' <span>(' + esc(p.aka) + ')</span>' : '') + '</h3>' +
+        '<p>' + esc(p.summary) + '</p>' +
+        '<div class="lk">' + LOCK + '<b>Beats here</b>' + bs.map(b => esc(b.name)).join(' · ') + '</div>' +
+        '<div class="yl">In my story</div><div class="ln">' + '<i></i>'.repeat(lines) + '</div></div></div>';
+    }).join('') +
+    (a.n === 4 ? '<div class="end"><div><b>Unlock every beat</b><span>What each beat does, and the question to ask yourself when you write it, is taught in the Storymetrics Six-Month Novel Lab, with the Gates, First Tests, Pivots and sequences.</span></div><a href="https://www.storycraftacademy.org/novel-lab">See the Novel Lab</a></div>' : '') +
+    '</div>' + foot(i + 2) + '</section>';
 });
 
-const shared = fs.readFileSync(path.join(__dirname, '..', 'src', 'shared.css'), 'utf8');
-fs.writeFileSync(path.join(__dirname, '.pdf.html'), '<!DOCTYPE html><html><head><meta charset="utf-8"><title>The Storymetrics Beat Sheet</title><style>' + shared + css + '</style></head><body>' + pages + '</body></html>');
+fs.writeFileSync(path.join(__dirname, '.pdf.html'), '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Storymetrics: The Four Acts &amp; Thirteen Postures</title><style>' +
+  fs.readFileSync(path.join(__dirname, '..', 'src', 'shared.css'), 'utf8').replace(/@import url\([^)]*\);/g, '') + css + '</style></head><body>' + pages + '</body></html>');
 console.log('wrote .pdf.html');
