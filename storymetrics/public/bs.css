@@ -307,3 +307,5 @@
 @keyframes bsSpin{to{transform:rotate(360deg)}}
 @media (max-width:760px){.bs .bs-hero__clock{width:760px;height:760px;margin-left:-380px;top:-180px}}
 @media (prefers-reduced-motion:reduce){.bs .bs-hero__clock{animation:none}}
+/* the logo's ™ widens the image on the right; shift it so the circle sits on the page's center line */
+.bs .bs-hero__logo,.bs .bs-close__logo{transform:translateX(7.5%)}
