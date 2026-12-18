@@ -66,6 +66,12 @@
 .bs .bs-nav__in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:16px}
 .bs .bs-nav__brand{display:flex;align-items:center;gap:8px;color:#fff!important;text-decoration:none!important;font:300 16px var(--sans);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
 .bs .bs-nav__brand svg{width:15px;height:15px;fill:var(--gold-lt)}
+/* back to the main site: pill at the top of the hero, house link at the start of the sticky bar */
+.bs .bs-home{position:absolute;top:18px;left:24px;z-index:3;display:inline-flex;align-items:center;gap:7px;color:#c7cde6!important;text-decoration:none!important;font:700 13px/1 var(--sans);letter-spacing:.03em;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);transition:color .2s,border-color .2s}
+.bs .bs-home:hover{color:#fff!important;border-color:rgba(217,181,109,.7)}
+.bs .bs-home svg,.bs .bs-nav__home svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bs .bs-nav__home{display:flex;align-items:center;gap:6px;color:#c7cde6!important;text-decoration:none!important;font:700 12.5px/1 var(--sans);padding:7px 14px 7px 0;border-right:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.bs .bs-nav__home:hover{color:#fff!important}
 .bs .bs-nav__links{display:flex;gap:2px;margin-left:auto}
 .bs .bs-nav__links a{color:#c7cde6!important;text-decoration:none!important;font-size:13.5px;font-weight:700;padding:7px 10px;border-radius:6px;white-space:nowrap}
 .bs .bs-nav__links a span{font-weight:400;opacity:.8}
@@ -230,6 +236,7 @@
 .bs .bs-close__cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .bs .bs-close__cta .bs-btn--ghost{color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
 .bs .bs-close__fine{margin:46px 0 0;font-size:12.5px;color:#9aa1c4}
+.bs .bs-close__fine a{color:inherit!important;text-decoration:underline;text-underline-offset:2px}
 
 /* hover definition cards, in Storymetrics colors */
 .smx-tip{background:#1a2147!important;font-family:'Mulish',system-ui,sans-serif!important}
@@ -262,6 +269,9 @@
   .bs .bs-nav__links,.bs .bs-nav__search span,.bs .bs-nav__search kbd{display:none}
   .bs .bs-nav__search{margin-left:auto}
   .bs .bs-nav__in{padding:9px 14px;gap:10px}
+  .bs .bs-home{top:12px;left:12px;font-size:12px;padding:7px 11px}
+  .bs .bs-nav__home span{display:none}
+  .bs .bs-nav__home{padding-right:10px}
   .bs .bs-flow__acts{grid-template-columns:1fr}
   .bs .bs-act__head{grid-template-columns:1fr;gap:2px}
   .bs .bs-act__num{font-size:76px}
@@ -285,7 +295,7 @@
   .bs kbd{display:none}
 }
 @media print{
-  .bs .bs-nav,.bs .bs-hero__cta,.bs .bs-deep__cta,.bs .bs-close__cta{display:none!important}
+  .bs .bs-nav,.bs .bs-home,.bs .bs-hero__cta,.bs .bs-deep__cta,.bs .bs-close__cta{display:none!important}
   .bs .bs-rv{opacity:1!important;transform:none!important}
 }
 

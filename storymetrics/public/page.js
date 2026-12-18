@@ -5,6 +5,7 @@
 const C = require('./content.json');
 
 const LINKS = {
+  home: '/',
   lab: '/novel-lab',
   unlock: '/novel-lab',
   call: '/novel-lab#section-1795700000014',
@@ -34,6 +35,8 @@ const icon = id => '<span class="smx-ic" data-ico="' + id + '"></span>';
 
 const btn = (href, label, cls) => '<a class="bs-btn ' + (cls || '') + '" href="' + href + '">' + label + '</a>';
 const ARROW = '<i data-svg="arr"></i>';
+const BACK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5"/></svg>';
+const HOUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5M4 6.5V13h3V9.5h2V13h3V6.5"/></svg>';
 const DL = '<svg class="bs-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>';
 // Repeated icons are placeholders that sm-beat-sheet.js swaps for SVGs (see SVG in bs.js).
 const STAR = '<i data-svg="star"></i>';
@@ -51,6 +54,7 @@ function hero() {
     return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
   }).join('');
   return '<header class="bs-hero bs-hero--plain" id="top"><div class="bs-hero__sky" aria-hidden="true"></div>' +
+    '<a class="bs-home" href="' + LINKS.home + '">' + BACK + '<span>StoryCraft Academy</span></a>' +
     '<svg class="bs-hero__clock" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="150" class="d"/><g>' + ticks + '</g>' +
     '<path d="M200 4v392M4 200h392" class="d"/></svg><div class="bs-wrap">' +
     '<img class="bs-hero__logo" src="' + IMG.logoDark + '" alt="Storymetrics" width="300" height="141" loading="eager">' +
@@ -63,6 +67,7 @@ function hero() {
 
 function nav() {
   return '<nav class="bs-nav" aria-label="Primer sections"><div class="bs-nav__in">' +
+    '<a class="bs-nav__home" href="' + LINKS.home + '" aria-label="Back to StoryCraft Academy">' + HOUSE + '<span>StoryCraft</span></a>' +
     '<a class="bs-nav__brand" href="#top">' + STAR + '<span>Storymetrics</span></a>' +
     '<div class="bs-nav__links">' + C.acts.map(a => '<a href="#act-' + a.n + '" data-act="' + a.n + '">Act ' + a.roman + '<span> · ' + esc(a.name) + '</span></a>').join('') + '</div>' +
     '<a class="bs-btn bs-btn--gold bs-btn--sm" href="' + LINKS.form + '">Free PDF</a>' +
@@ -187,7 +192,7 @@ function closing() {
   return '<section class="bs-close"><div class="bs-wrap"><img class="bs-close__logo" src="' + IMG.logoDark + '" alt="Storymetrics" width="220" height="104" loading="lazy">' +
     '<p class="bs-close__coda">The Sleeper is unconsciously governed by a narrative.<br>The Storyteller has acquired the capacity to participate consciously in its authorship.</p>' +
     '<div class="bs-close__cta">' + btn(LINKS.form, 'Get the free PDF ' + DL, 'bs-btn--gold') + btn(LINKS.lab, 'See the Novel Lab ' + ARROW, 'bs-btn--ghost') + '</div>' +
-    '<p class="bs-close__fine">Storymetrics<sup>™</sup> · © StoryCraft Academy, Inc. · Created by Luca Ceccarelli</p></div></section>';
+    '<p class="bs-close__fine">Storymetrics<sup>™</sup> · © <a href="' + LINKS.home + '">StoryCraft Academy, Inc.</a> · Created by Luca Ceccarelli</p></div></section>';
 }
 
 const wrap = html => '<div class="smx bs">' + html + '</div>';
