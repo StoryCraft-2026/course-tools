@@ -30,11 +30,11 @@
       mark: { x: 75.2, y: 49.4, w: 31, h: 4.6, tag: 'join in', side: 'bottom', align: 'end' } },
     { id: 'menu', label: 'Menu', screen: SC.menu,
       title: 'The menu is your map',
-      body: ['Tap the three lines at the top left of the Community tab and this opens.', 'Writing Challenges, Meetups, and the Leaderboard all live here. Those are the next three stops.'],
-      mark: { x: 33, y: 64.1, w: 60, h: 13.4, tag: 'three to remember', side: 'bottom', align: 'start', box: true } },
+      body: ['Tap the three lines at the top left of the Community tab and this opens.', 'Writing Challenges and Meetups both live here. Those are the next two stops.'],
+      mark: { x: 33, y: 61.95, w: 60, h: 9.2, tag: 'two to remember', side: 'bottom', align: 'start', box: true } },
     { id: 'challenges', label: 'Challenges', screen: SC.challenges,
       title: 'Writing Challenges stretch your skills',
-      body: ['Short & Sweet challenges are quick sparks. Monthly Prompts ask more of you, and come with feedback from our team and prizes for the winners.', 'Tap Join, post your entry, then read what other writers did with the same prompt. Every entry earns Leaderboard points.'],
+      body: ['Short & Sweet challenges are quick sparks. Monthly Prompts ask more of you, and come with feedback from our team and prizes for the winners.', 'Tap Join, post your entry, then read what other writers did with the same prompt.'],
       link: ['See this week’s challenges', LINKS.challenges],
       mark: { x: 85.7, y: 78.9, w: 19, h: 5.6, tag: 'tap Join', side: 'top', align: 'end' } },
     { id: 'meetups', label: 'Meetups', screen: SC.meetups,
@@ -42,10 +42,6 @@
       body: ['These are free live sessions on Zoom: Write Together Wednesday in the evening, and Writing Sprints on Thursdays. Cameras are optional.', 'Tap Sign Up to save your seat, then add it to your calendar so it doesn’t slip past you.'],
       link: ['See upcoming meetups', LINKS.meetups],
       mark: { x: 26.3, y: 83.3, w: 49, h: 6, tag: 'save your seat', side: 'top', align: 'start' } },
-    { id: 'leaderboard', label: 'Leaderboard', screen: SC.menu,
-      title: 'The Leaderboard rewards showing up',
-      body: ['Posting, commenting, and entering challenges all earn points. Points move you up the Leaderboard and unlock new titles beside your name.', 'Spotted “Legend” next to a name in the feed? That’s where it came from.'],
-      mark: { x: 21.5, y: 68.4, w: 36, h: 4.6, tag: 'watch your name climb', side: 'bottom', align: 'start' } },
     { id: 'courses', label: 'Courses', screen: SC.courses,
       title: 'Course Library: try before you commit',
       body: ['Open any course to watch a preview and get a feel for the teacher.', 'The full courses, along with recordings of past workshops, are part of the Academy Membership.'],
@@ -69,7 +65,7 @@
   HITS[SC.feed] = [[1, 1.2, 12, 5.4, 'menu', 'Open the menu']];
   HITS[SC.challenges] = [[1, 0.6, 12, 5.4, 'menu', 'Open the menu']];
   HITS[SC.meetups] = [[1, 0.6, 12, 5.4, 'menu', 'Open the menu']];
-  HITS[SC.menu] = [[2, 53.4, 86, 4.2, 'feed', 'News Feed'], [2, 57.7, 86, 4.2, 'challenges', 'Writing Challenges'], [2, 62, 86, 4.2, 'meetups', 'Meetups'], [2, 66.3, 86, 4.2, 'leaderboard', 'Leaderboard'], [80, 1.4, 10, 5, 'feed', 'Close the menu']];
+  HITS[SC.menu] = [[2, 53.4, 86, 4.2, 'feed', 'News Feed'], [2, 57.7, 86, 4.2, 'challenges', 'Writing Challenges'], [2, 62, 86, 4.2, 'meetups', 'Meetups'], [80, 1.4, 10, 5, 'feed', 'Close the menu']];
 
   /* ---------- BUILD ---------- */
   var trail = root.querySelector('.sch-trail');
