@@ -4,68 +4,81 @@
   root.setAttribute('data-sch', '1');
 
   /* ---------- SETTINGS ---------- */
-  var SPRITE = 'https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/8c1d8e-a02c-dd0-662-5788076228b6_storycraft-app-tour.jpg';
+  var SPRITE = 'https://storycraft-2026.github.io/course-tools/collective/app-tour-2026-12.jpg';
   var COMMUNITY = 'https://www.storycraftacademy.org/products/communities/v2/writerscollective';
   var LINKS = {
     intro: COMMUNITY + '/channel/ac8367a1-5068-4d56-8a83-0c7d108fec1e?type=forum',
     challenges: COMMUNITY + '/challenges',
     meetups: COMMUNITY + '/access-group/9011e36d-50ea-4e8f-b245-e3bea2859827/meetups',
+    critique: 'https://www.storycraftacademy.org/read-and-critique',
+    tracker: 'https://www.storycraftacademy.org/tracker',
     courses: 'https://www.storycraftacademy.org/courses',
     workshops: 'https://www.storycraftacademy.org/booking',
     tools: 'https://www.storycraftacademy.org/free-tools'
   };
-  /* screens, left to right in the sprite */
-  var SC = { feed: 0, menu: 1, challenges: 2, meetups: 3, courses: 4, workshops: 5, tools: 6 };
-  var SCREENS = 7;
+  /* screens, left to right in the sprite (each 540 x 1092) */
+  var SC = { menu: 0, feed: 1, challenges: 2, courses: 3, workshops: 4, tools: 5, tracker: 6, critique: 7 };
+  var SCREENS = 8;
 
   var STOPS = [
     { id: 'tabs', label: 'Bottom bar', screen: SC.feed,
-      title: 'Four tabs, always at the bottom',
-      body: ['Everything in the app sits behind these four tabs: Community, Course Library, Workshops, and Free Tools.', 'This phone works, by the way. Tap a tab to jump to that part of the tour.'],
-      mark: { x: 50, y: 93.4, w: 95, h: 9, tag: 'your four doors', side: 'top', align: 'center', still: true, box: true } },
-    { id: 'feed', label: 'News Feed', screen: SC.feed,
-      title: 'The News Feed is where we talk',
-      body: ['Look for our writing prompts, share a win, ask the question you have been stuck on. Every post sits in a channel, like General Chat, Introductions, or Read & Critique.', 'A good first move: comment on someone else’s post before you write your own.'],
+      title: 'Five tabs, always at the bottom',
+      body: ['Everything in the app sits behind these tabs: Community, Course Library, Workshops, Free Tools, and Your Products, where everything you have access to lives.', 'This phone works, by the way. Tap a tab to jump to that part of the tour.'],
+      mark: { x: 50, y: 95.6, w: 96, h: 8, tag: 'your five doors', side: 'top', align: 'center', still: true, box: true } },
+    { id: 'feed', label: 'General Chat', screen: SC.feed,
+      title: 'General Chat is where we talk',
+      body: ['Share a win, ask the question you’ve been stuck on, or answer someone else’s. Tap “What’s new?” to post.', 'A good first move: comment on someone else’s post before you write your own.'],
       link: ['Open the community', COMMUNITY],
-      mark: { x: 75.2, y: 49.4, w: 31, h: 4.6, tag: 'join in', side: 'bottom', align: 'end' } },
+      mark: { x: 50, y: 32.8, w: 94, h: 5.6, tag: 'say hello', side: 'bottom', align: 'start', box: true } },
     { id: 'menu', label: 'Menu', screen: SC.menu,
       title: 'The menu is your map',
-      body: ['Tap the three lines at the top left of the Community tab and this opens.', 'Writing Challenges and Meetups both live here. Those are the next two stops.'],
-      mark: { x: 33, y: 61.95, w: 60, h: 9.2, tag: 'two to remember', side: 'bottom', align: 'start', box: true } },
+      body: ['Tap the three lines at the top left of the Community tab and this opens.', 'Meetups, Writing Challenges, Read & Critique, and the Writing Tracker all live here, along with channels like Introductions and Publishing Path. Those four are the next four stops.'],
+      mark: { x: 28, y: 50.85, w: 48, h: 22, tag: 'four to know', side: 'bottom', align: 'start', box: true } },
+    { id: 'meetups', label: 'Meetups', screen: SC.menu,
+      title: 'Meetups get you writing with company',
+      body: ['Tap Meetup in the menu to see what’s coming up, like Write Together Wednesday and Thursday Writing Sprints. Cameras are optional.', 'Tap Sign Up to save your seat, then add it to your calendar so it doesn’t slip past you.'],
+      link: ['See upcoming meetups', LINKS.meetups],
+      mark: { x: 18, y: 42.1, w: 26, h: 4.4, tag: 'tap Meetup', side: 'top', align: 'start' } },
     { id: 'challenges', label: 'Challenges', screen: SC.challenges,
       title: 'Writing Challenges stretch your skills',
       body: ['Short & Sweet challenges are quick sparks. Monthly Prompts ask more of you, and come with feedback from our team and prizes for the winners.', 'Tap Join, post your entry, then read what other writers did with the same prompt.'],
       link: ['See this week’s challenges', LINKS.challenges],
-      mark: { x: 85.7, y: 78.9, w: 19, h: 5.6, tag: 'tap Join', side: 'top', align: 'end' } },
-    { id: 'meetups', label: 'Meetups', screen: SC.meetups,
-      title: 'Meetups get you writing with company',
-      body: ['These are free live sessions on Zoom: Write Together Wednesday in the evening, and Writing Sprints on Thursdays. Cameras are optional.', 'Tap Sign Up to save your seat, then add it to your calendar so it doesn’t slip past you.'],
-      link: ['See upcoming meetups', LINKS.meetups],
-      mark: { x: 26.3, y: 83.3, w: 49, h: 6, tag: 'save your seat', side: 'top', align: 'start' } },
+      mark: { x: 85.7, y: 61.1, w: 15.5, h: 5, tag: 'tap Join', side: 'top', align: 'end' } },
+    { id: 'critique', label: 'Read & Critique', screen: SC.critique,
+      title: 'Read & Critique trades pages for feedback',
+      body: ['Read another writer’s pages and leave a critique to earn quills. Quills get your own pages read.', 'New here? The Guide tab explains how it works. Readers marked most helpful top a monthly board.'],
+      link: ['Open Read & Critique', LINKS.critique],
+      mark: { x: 85, y: 18.2, w: 22, h: 5.8, tag: 'new? start here', side: 'bottom', align: 'end' } },
+    { id: 'tracker', label: 'Tracker', screen: SC.tracker,
+      title: 'The Writing Tracker keeps your count',
+      body: ['Log words, pages edited and minutes, and watch your month fill in. Set a private goal, or join the monthly StoryCraft challenge.', 'Everything you log adds to the StoryCraft total, which has passed a million words since Novel November.'],
+      link: ['Open the Tracker', LINKS.tracker],
+      mark: { x: 47.8, y: 81.1, w: 90, h: 4.4, tag: 'your month at a glance', side: 'top', align: 'start', box: true } },
     { id: 'courses', label: 'Courses', screen: SC.courses,
       title: 'Course Library: try before you commit',
-      body: ['Open any course to watch a preview and get a feel for the teacher.', 'The full courses, along with recordings of past workshops, are part of the Academy Membership.'],
+      body: ['Courses and workshop recordings, sorted by type, topic, and presenter. Open any course to watch a preview and get a feel for the teacher.', 'The full courses and recordings are part of the Academy Membership.'],
       link: ['Browse the courses', LINKS.courses],
-      mark: { x: 26, y: 25.4, w: 46.5, h: 19.6, tag: 'peek inside', side: 'bottom', align: 'start', box: true } },
+      mark: { x: 32, y: 68, w: 56, h: 15.5, tag: 'peek inside', side: 'top', align: 'start', box: true } },
     { id: 'workshops', label: 'Workshops', screen: SC.workshops,
       title: 'Workshops put you in the room with pros',
-      body: ['Live sessions with literary agents, editors, and published authors, with time built in for your questions.', 'Swipe to see what’s coming up. Academy members can register for every one.'],
+      body: ['Live sessions with literary agents, editors, and published authors, with time built in for your questions.', 'Swipe to see what’s coming up. Academy members can join every one, or you can buy a ticket for a single workshop.'],
       link: ['See the workshop schedule', LINKS.workshops],
-      mark: { x: 50, y: 73.4, w: 20, h: 3.2, tag: 'swipe for more', side: 'bottom', align: 'center' } },
+      mark: { x: 50, y: 68.6, w: 24, h: 3, tag: 'swipe for more', side: 'bottom', align: 'center' } },
     { id: 'tools', label: 'Free Tools', screen: SC.tools,
       title: 'Free Tools, whenever you need them',
-      body: ['The Writing Room sprint timer, a prompt generator, the Care Quotient Quiz, a querying guide, and more. They are yours to use any time.', 'Three newer ones live on the website: the Tracker for logging your words, Read & Critique for trading pages, and the Storymetrics primer. You’ll find them just below this tour.'],
+      body: ['The Writing Room sprint timer, the Prompt Generator, the Care Quotient Quiz, the Guide to Querying, and the Writers Block Quiz. They’re yours to use any time.', 'Want the Storymetrics primer? It’s on the website, just below this tour.'],
       link: ['Open the free tools', LINKS.tools],
-      mark: { x: 26.5, y: 61.4, w: 45.5, h: 22.6, tag: 'try a sprint', side: 'top', align: 'start', box: true } }
+      mark: { x: 26.5, y: 47, w: 45, h: 22.2, tag: 'try a sprint', side: 'top', align: 'start', box: true } }
   ];
 
   /* places on each screenshot that jump somewhere when tapped: [x, y, w, h, stop id, label] in % */
-  var TABS = [[0, 'feed', 'Community'], [25, 'courses', 'Course Library'], [50, 'workshops', 'Workshops'], [75, 'tools', 'Free Tools']];
+  /* bottom bar: [left %, stop id, label], each 20% wide; Your Products has no stop */
+  var TABS = [[0, 'feed', 'Community'], [20, 'courses', 'Course Library'], [40, 'workshops', 'Workshops'], [60, 'tools', 'Free Tools']];
   var HITS = {};
-  HITS[SC.feed] = [[1, 1.2, 12, 5.4, 'menu', 'Open the menu']];
-  HITS[SC.challenges] = [[1, 0.6, 12, 5.4, 'menu', 'Open the menu']];
-  HITS[SC.meetups] = [[1, 0.6, 12, 5.4, 'menu', 'Open the menu']];
-  HITS[SC.menu] = [[2, 53.4, 86, 4.2, 'feed', 'News Feed'], [2, 57.7, 86, 4.2, 'challenges', 'Writing Challenges'], [2, 62, 86, 4.2, 'meetups', 'Meetups'], [80, 1.4, 10, 5, 'feed', 'Close the menu']];
+  HITS[SC.feed] = [[1, 2, 12, 6.5, 'menu', 'Open the menu']];
+  HITS[SC.tracker] = [[1, 2, 12, 6.5, 'menu', 'Open the menu']];
+  HITS[SC.critique] = [[1, 1.5, 12, 6.5, 'menu', 'Open the menu']];
+  HITS[SC.menu] = [[3, 40, 85, 4.3, 'meetups', 'Meetup'], [3, 44.3, 85, 4.3, 'challenges', 'Writing Challenges'], [3, 53, 85, 4.3, 'critique', 'Read & Critique'], [3, 57.4, 85, 4.3, 'tracker', 'Writing Tracker'], [3, 61.7, 85, 4.4, 'feed', 'General Chat'], [79, 0.8, 11, 6.5, 'feed', 'Close the menu']];
 
   /* ---------- BUILD ---------- */
   var trail = root.querySelector('.sch-trail');
@@ -121,7 +134,7 @@
 
   function drawLayer(s) {
     layer.innerHTML = '';
-    if (s.screen !== SC.menu) TABS.forEach(function (t) { layer.appendChild(hit(t[0], 88.6, 25, 11.4, t[1], t[2] + ' tab')); });
+    TABS.forEach(function (t) { layer.appendChild(hit(t[0], 89, 20, 11, t[1], t[2] + ' tab')); });
     (HITS[s.screen] || []).forEach(function (h) { layer.appendChild(hit(h[0], h[1], h[2], h[3], h[4], h[5])); });
     if (done || !s.mark) return;
     var m = s.mark;

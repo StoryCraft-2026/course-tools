@@ -98,7 +98,7 @@
   transform: translateY(var(--sch-pan, 0px)) !important; transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
 #schRoot .sch-frame {
-  position: absolute !important; inset: 0 !important; background-repeat: no-repeat !important; background-size: 700% 100% !important;
+  position: absolute !important; inset: 0 !important; background-repeat: no-repeat !important; background-size: 800% 100% !important;
   opacity: 0 !important; transition: opacity 0.35s ease !important;
 }
 #schRoot.sch-ready .sch-frame.is-on { opacity: 1 !important; }
@@ -216,7 +216,8 @@
   #schRoot .sch-stage { flex-direction: column !important; gap: 18px !important; }
   #schRoot .sch-phonewrap { width: min(280px, 76vw) !important; }
   #schRoot .sch-phonewrap::before { inset: 14px -18px -10px -18px !important; }
-  #schRoot .sch-screen { aspect-ratio: 540 / 700 !important; border-radius: 28px !important; }
+  /* the whole screenshot shows on phones too: same 540 x 1092 shape as the sprite, so nothing is cropped or stretched */
+  #schRoot .sch-screen { aspect-ratio: 540 / 1092 !important; border-radius: 28px !important; }
   #schRoot .sch-phone { border-radius: 36px !important; padding: 9px !important; }
   #schRoot .sch-tw1 { right: -22px !important; } #schRoot .sch-tw2 { left: -30px !important; } #schRoot .sch-tw3 { right: -28px !important; }
   #schRoot .sch-note { flex: 0 0 auto !important; width: 100% !important; max-width: 430px !important; min-height: 0 !important; margin-top: 14px !important; padding: 28px 22px 22px !important; }

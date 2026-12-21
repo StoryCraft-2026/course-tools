@@ -1,7 +1,7 @@
 <!-- In-app mode for the Start Here page.
      The StoryCraft app's built-in browser can't open new tabs and has no back arrow, so links that leave this page either do nothing or strand people.
      Link to this page from inside the app as https://www.storycraftacademy.org/collective?app=1
-     In app mode: the download/browser section is hidden, tour links are hidden (the bottom bar covers them), Introductions links become directions, and the buttons in "More for your writing" (section 1791493600008) become web addresses to open in the phone's browser.
+     In app mode: the download/browser section is hidden, tour links are hidden (the bottom bar covers them), Introductions links become directions, and the buttons in "More for your writing" (section 1791493600008) point to the app menu (Tracker, Read & Critique) or become web addresses to open in the phone's browser.
      Add ?app=0 to the address to switch app mode off for this browser session. -->
 <style>
 html.sca-app #section-1791493600003 { display: none !important; }
@@ -40,10 +40,14 @@ html.sca-app #schRoot .sch-link { display: none !important; }
       var p = a.closest ? a.closest('p') : null;
       if (p) p.style.display = 'none';
     });
+    var IN_MENU = { '/tracker': 'Writing Tracker', '/read-and-critique': 'Read &amp; Critique' };
     [].forEach.call(document.querySelectorAll('#section-1791493600008 a[href^="http"]'), function (a) {
+      var href = a.getAttribute('href'), path = href.replace(/^https?:\/\/[^\/]+/, '').replace(/\/$/, '');
       var s = document.createElement('span');
       s.className = 'sca-addr';
-      s.innerHTML = 'Open <strong>' + a.getAttribute('href').replace(/^https?:\/\/(www\.)?/, '') + '</strong> in your phone\u2019s browser';
+      s.innerHTML = IN_MENU[path]
+        ? 'In the app: tap the three lines on the <strong>Community</strong> tab, then <strong>' + IN_MENU[path] + '</strong>.'
+        : 'Open <strong>' + href.replace(/^https?:\/\/(www\.)?/, '') + '</strong> in your phone\u2019s browser';
       a.parentNode.replaceChild(s, a);
     });
     [].forEach.call(document.querySelectorAll('a[href*="/channel/ac8367a1"]'), function (a) {
