@@ -467,7 +467,7 @@
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days and add your book details: title, genre, word count, logline, two comps and a short bio. Every agent you meet sees them before your time, so they come in prepared. If you choose a Live Pre-Read session, you upload your query letter and first 5 pages there too."],
      ["What is My Pitch Days?", "Your Pitch Days page inside your StoryCraft account. Sign in on any device to see your upcoming times, change your schedule, update your book details and watch the welcome video, which walks you through the day and how to pitch well."],
      ["What is the First Pages Slam?", "A live panel on Saturdays at 9:00 AM Pacific. A moderator reads submitted first pages aloud to three agents, and each agent says where they'd stop reading and why. Watching is free with any Pitch Day booking. Submitting your first page is $24, and only 10 pages are read at each Slam. No pitches run from 8:45 to 10:15 AM Pacific on Saturdays, so everyone can watch."],
-     ["Do you offer free pitch times?", "Yes. Every agent takes up to 2 free scholarship pitches for writers from underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers. Apply on this page for up to 2, with any agents you choose. You'll tell us how you identify when you apply so we can track who our scholarships reach. We never share it, and agents won't know which pitches are scholarships. Approved writers book open scholarship times first come, first served."],
+     ["Do you offer free pitch times?", "Yes. Every agent takes up to 2 free scholarship pitches for writers from underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers. Apply on this page for up to 2, with any agents you choose. You'll tell us how you identify when you apply so we can track who our scholarships reach. We never share it, and agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day. We review them in the order they arrive and email you either way. Approved writers choose their times in My Pitch Days, first come, first served."],
      ["How does the Pitch Report work?", "After each meeting, the agent completes a short scorecard: hook, stakes, comps, genre and word count, one thing that works, one thing to change, and their next step. You get one combined report within 48 hours."],
      ["Can I get feedback instead of pitching?", "Yes. Hate having to perform on the spot? Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report."],
      ["Can I pitch on more than one weekend?", "Yes. StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and November 12-13. Switch weekends at the top of the agent board. Each one has its own agents and times, and everything goes in one cart."],
@@ -1388,33 +1388,273 @@
    var t = h("spd-pbcount");
    if (t) {
     var a = q(l.date).length;
-    t.textContent = a ? 2 * a + " scholarship pitches for " + ER(l.date) + ": up to 2 with each of " + a + (1 === a ? " agent." : " agents.") : "Scholarship pitches for " + ER(l.date) + " open as agents confirm."
+    var sc = LV.on && LV.events[l.date];
+    if (sc && sc.scholarship_open) t.textContent = "Applications for " + ER(l.date) + " are open until " + PBD(l.date) + ".";
+    else if (sc && a) t.textContent = "Applications for " + ER(l.date) + " have closed.";
+    else t.textContent = a ? 2 * a + " scholarship pitches for " + ER(l.date) + ": up to 2 with each of " + a + (1 === a ? " agent." : " agents.") : "Scholarship pitches for " + ER(l.date) + " open as agents confirm."
    }
   }
 
+  // Scholarship application: fill it in, confirm the email with a 6-digit code, send. Uses the same
+  // sign-in as My Pitch Days, so a writer who is signed in there skips the code.
+  var PBI = [
+   ["BIPOC", "BIPOC: race and ethnicity", ["Black or African American", "African or Afro-Caribbean", "Afro-Latinx", "Latinx or Hispanic", "Indigenous, Native American or Alaska Native", "First Nations, Métis or Inuit", "East Asian", "South Asian", "Southeast Asian", "Middle Eastern or North African", "Native Hawaiian or Pacific Islander", "Multiracial"]],
+   ["LGBTQ+", "LGBTQ+", ["Lesbian", "Gay", "Bisexual", "Pansexual", "Queer", "Transgender", "Nonbinary or genderqueer", "Two-Spirit", "Asexual or aromantic", "Intersex", "Questioning"]],
+   ["Disability", "Disability", ["Disabled", "Chronically ill", "Neurodivergent", "Deaf or hard of hearing", "Blind or low vision"]]
+  ];
+  var PBE = {
+   network: "We couldn't reach StoryCraft. Check your connection and try again.",
+   server: "Something went wrong on our side. Try again in a minute.",
+   bad_email: "Enter a valid email address.",
+   too_many_codes: "You've asked for several codes in the last hour. Wait a little, then try again.",
+   email_failed: "We couldn't send the email just now. Try again in a minute, or write to pitch@storycraftacademy.org.",
+   code_expired: "That code has expired. Send yourself a new one.",
+   too_many_tries: "Too many tries with that code. Send yourself a new one.",
+   applications_closed: "Applications for this Pitch Day have closed.",
+   already_decided: "We've already reviewed your application for this Pitch Day. Sign in to My Pitch Days to see it.",
+   name_required: "Add your name.",
+   book_required: "Add your book's title and genre.",
+   agents_required: "Choose at least one agent you'd like to pitch.",
+   blurb_short: "Tell us a little more about your book: at least 15 words.",
+   manuscript_required: "Tell us where your manuscript is.",
+   perspective_short: "Tell us, in a few sentences, what perspective your book brings.",
+   identity_required: "Choose at least one way you identify, or describe it in your own words.",
+   no_ai_required: "Check the box about your own writing."
+  };
+
+  function PBS() { // the My Pitch Days sign-in on this device
+   try {
+    var s = JSON.parse(localStorage.getItem("mpd-session-v1") || "null");
+    return s && s.token && new Date(s.exp) > new Date() ? s : null
+   } catch (x) {
+    return null
+   }
+  }
+
+  function PBO() { // Pitch Days taking applications now
+   return LV.on ? EV.filter(function(e) {
+    return LV.events[e.id] && LV.events[e.id].scholarship_open
+   }) : []
+  }
+
+  function PBD(id) {
+   var e = LV.events[id];
+   return e && e.scholarship_closes_at ? new Date(new Date(e.scholarship_closes_at).getTime() - 6e4).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "America/Los_Angeles"
+   }) : ""
+  }
+
+  function PBA(action, body) {
+   body.action = action, LV.test && (body.test = LV.test);
+   return fetch(LV.api.replace(/pitch-day$/, "scholarships"), {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+   }).then(function(r) {
+    return r.json().catch(function() {
+     return {
+      ok: !1,
+      error: "server"
+     }
+    })
+   }).catch(function() {
+    return {
+     ok: !1,
+     error: "network"
+    }
+   })
+  }
+
   function PB() {
-   var e = function(e, t) {
-     return '<fieldset class="spd-pbf"><legend>' + e + '</legend><p class="spd-hint">Choose any that apply.</p><div class="spd-idgrid">' + t.map(function(e) {
-      return '<label><input type="checkbox" data-spd-pbid="' + T(e) + '"><span>' + T(e) + "</span></label>"
-     }).join("") + '</div><input class="spd-field" data-spd-pbother="' + T(e) + '" placeholder="Another identity" style="margin-top:6px"></fieldset>'
-    };
-   h("spd-m-pb-body").innerHTML = '<p>Writers from historically underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers, can apply for up to 2 free scholarship pitches per Pitch Day. Approved writers book open scholarship times first come, first served. Spots are limited. We ask how you identify so we know who our scholarships reach, and we won\'t share it with anyone else.</p><label class="spd-ql" for="spd-pb-name">Name</label><input id="spd-pb-name" class="spd-field" autocomplete="name"><label class="spd-ql" for="spd-pb-email">Email</label><input id="spd-pb-email" class="spd-field" type="email" autocomplete="email" placeholder="you@example.com"><label class="spd-ql" for="spd-pb-ev">Pitch Day</label><select id="spd-pb-ev" class="spd-field">' + EV.map(function(e) {
-    return '<option value="' + e.id + '"' + (e.id === l.date ? " selected" : "") + ">" + T(ER(e.id)) + ", " + D(e.days[0]).getUTCFullYear() + "</option>"
-   }).join("") + '</select><fieldset class="spd-pbf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Choose any that fit your book. You can have up to 2 scholarship pitches.</p><div id="spd-pb-ags"></div></fieldset><label class="spd-ql" for="spd-pb-book">Your book</label><input id="spd-pb-book" class="spd-field" placeholder="Title, genre and word count"><label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" placeholder="A few sentences. This is what we review applications on."></textarea><div class="spd-pbopt"><b>How you identify</b>Choose at least one, or describe it in your own words. We need this to track who our scholarships reach. Your answers stay with the StoryCraft team and are <b style="display:inline">never shared with agents or anyone else</b>.</div>' + e("BIPOC: race and ethnicity", ["Black or African American", "African or Afro-Caribbean", "Afro-Latinx", "Latinx or Hispanic", "Indigenous, Native American or Alaska Native", "First Nations, Métis or Inuit", "East Asian", "South Asian", "Southeast Asian", "Middle Eastern or North African", "Native Hawaiian or Pacific Islander", "Multiracial"]) + e("LGBTQ+", ["Lesbian", "Gay", "Bisexual", "Pansexual", "Queer", "Transgender", "Nonbinary or genderqueer", "Two-Spirit", "Asexual or aromantic", "Intersex", "Questioning"]) + e("Disability", ["Disabled", "Chronically ill", "Neurodivergent", "Deaf or hard of hearing", "Blind or low vision"]) + '<p class="spd-pbpriv">We use your answers only to review your application and track who our scholarships reach.</p><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-pb-ai"><span>My pitch and pages are my own writing, not AI-generated.</span></label><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-go" style="margin-top:16px">Send my application</button>', B("spd-m-pb");
-   var ag = function() {
-    var e = q(h("spd-pb-ev").value);
-    h("spd-pb-ags").innerHTML = e.length ? '<div class="spd-pbag">' + e.map(function(e) {
-     return '<label><input type="checkbox" data-spd-pbag="' + e.id + '"><span>' + T(e.name) + "<small>" + T(e.agency) + " · " + T(KU(e.date).split(",")[0]) + "</small></span></label>"
-    }).join("") + "</div>" : '<p class="spd-hint">Agents for this Pitch Day aren\'t announced yet. We\'ll ask you to choose once they are.</p>'
+   var box = h("spd-m-pb-body"),
+    evs = PBO(),
+    picks = [],
+    busy = !1;
+   if (h("spd-pb-form") && evs.length) return B("spd-m-pb"); // keep what they've typed
+   var intro = '<p>Writers from historically underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers, can apply for up to 2 free scholarship pitches per Pitch Day.</p>';
+   if (!evs.length) {
+    box.innerHTML = intro + '<p><b>Applications aren\'t open right now.</b> They open when a Pitch Day\'s agents are announced and close 14 days before it. Questions? Write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>.</p>';
+    return B("spd-m-pb")
+   }
+   var start = evs.some(function(e) {
+    return e.id === l.date
+   }) ? l.date : evs[0].id;
+   var group = function(g) {
+    return '<fieldset class="spd-pbf"><legend>' + T(g[1]) + '</legend><p class="spd-hint">Choose any that apply.</p><div class="spd-idgrid">' + g[2].map(function(e) {
+     return '<label><input type="checkbox" data-spd-pbid="' + T(e) + '" data-g="' + T(g[0]) + '"><span>' + T(e) + "</span></label>"
+    }).join("") + '</div><input class="spd-field" maxlength="120" data-spd-pbother="' + T(g[0]) + '" aria-label="' + T(g[1]) + ': another identity" placeholder="Another identity, in your own words" style="margin-top:6px"></fieldset>'
    };
-   ag(), h("spd-pb-ev").onchange = ag, h("spd-pb-go").onclick = function() {
-    var e = h("spd-m-pb-body"),
-     t = h("spd-pb-email").value.trim(),
-     a = e.querySelector('[name="spd-pb-ms"]:checked'),
-     s = h("spd-pb-persp").value.trim().split(/\s+/).length >= 10;
-    h("spd-pb-name").value.trim() && /^\S+@\S+\.\S+$/.test(t) && h("spd-pb-book").value.trim() ? q(h("spd-pb-ev").value).length && !e.querySelector("[data-spd-pbag]:checked") ? A("Choose at least one agent you'd like to pitch") : h("spd-pb-blurb").value.trim().split(/\s+/).length < 15 ? A("Add a blurb of at least a few sentences") : a ? s ? e.querySelector("[data-spd-pbid]:checked") || [].some.call(e.querySelectorAll("[data-spd-pbother]"), function(e) {
-     return e.value.trim()
-    }) ? h("spd-pb-ai").checked ? e.innerHTML = '<p class="spd-serif" style="font-size:26px">Application received.</p><p>We\'ll email <b>' + T(t) + "</b> once applications are reviewed. If you're approved, you'll get a link to book open scholarship times with the agents you chose, first come, first served. (Demo: nothing was sent.)</p>" : A("Check the box about your own writing") : A("Choose at least one way you identify, or describe it in your own words") : A("Tell us, in a few sentences, what perspective your book brings") : A("Tell us where your manuscript is") : A("Add your name, email and book")
+   var f = function(id, label, attrs) {
+    return '<label class="spd-ql" for="spd-pb-' + id + '">' + label + '</label><input id="spd-pb-' + id + '" class="spd-field" ' + (attrs || "") + ">"
+   };
+   var sess = PBS();
+   box.innerHTML = '<div id="spd-pb-form">' + intro + '<p>We review applications in the order they arrive and email you either way. If you\'re approved, you choose your agents and times in My Pitch Days, first come, first served. We ask how you identify so we know who our scholarships reach, and we won\'t share it with anyone else.</p>' +
+    f("name", "Name", 'autocomplete="name" maxlength="120"') +
+    f("email", "Email", 'type="email" autocomplete="email" placeholder="you@example.com" value="' + T(sess && sess.email || "") + '"') +
+    '<label class="spd-ql" for="spd-pb-ev">Pitch Day</label><select id="spd-pb-ev" class="spd-field">' + evs.map(function(e) {
+     return '<option value="' + e.id + '"' + (e.id === start ? " selected" : "") + ">" + T(ER(e.id)) + ", " + D(e.days[0]).getUTCFullYear() + "</option>"
+    }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p><fieldset class="spd-pbf"><legend>How many scholarship pitches would you like?</legend><div class="spd-idgrid"><label><input type="radio" name="spd-pb-n" value="1" checked><span>One</span></label><label><input type="radio" name="spd-pb-n" value="2"><span>Two</span></label></div></fieldset>' +
+    '<fieldset class="spd-pbf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Tap them in order, first choice first. Tap again to remove one.</p><div id="spd-pb-ags"></div></fieldset>' +
+    f("title", "Your book's title", 'maxlength="200"') + f("genre", "Genre and age category", 'maxlength="120" placeholder="Adult romantic fantasy"') + f("words", "Word count, or your best guess so far", 'inputmode="numeric" maxlength="12"') +
+    '<label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences. This is what we review applications on."></textarea><div class="spd-pbopt"><b>How you identify</b>Choose at least one, or describe it in your own words. We need this to track who our scholarships reach. Your answers stay with the StoryCraft team and are <b style="display:inline">never shared with agents or anyone else</b>.</div>' + PBI.map(group).join("") +
+    '<p class="spd-pbpriv">We use your answers only to review your application and track who our scholarships reach.</p><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-pb-ai"><span>My pitch and pages are my own writing, not AI-generated.</span></label><p class="spd-pberr" id="spd-pb-err" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-go">Send my application</button></div>' +
+    '<div id="spd-pb-code" hidden><p class="spd-serif" style="font-size:26px">One last step</p><p>We emailed a 6-digit code to <b id="spd-pb-to"></b>. Enter it to send your application. It works for 10 minutes; check spam if you don\'t see it.</p>' + f("otp", "6-digit code", 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="display:block;font-size:24px;letter-spacing:6px;max-width:220px"') +
+    '<p class="spd-pberr" id="spd-pb-err2" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-verify">Send my application</button><p style="margin-top:14px"><button type="button" class="spd-pblink" id="spd-pb-again">Send a new code</button> &nbsp;·&nbsp; <button type="button" class="spd-pblink" id="spd-pb-back">Back to my application</button></p></div>';
+   B("spd-m-pb");
+
+   var V = function(id) {
+     return h("spd-pb-" + id).value.trim()
+    },
+    words = function(t) {
+     return t ? t.split(/\s+/).length : 0
+    },
+    checked = function(n) {
+     var x = box.querySelector('[name="spd-pb-' + n + '"]:checked');
+     return x ? x.value : ""
+    },
+    err = function(t, focus, two) {
+     h(two ? "spd-pb-err2" : "spd-pb-err").textContent = t || "";
+     var x = focus && h("spd-pb-" + focus);
+     x && x.focus();
+     return !1
+    },
+    text = function(d) {
+     return "wrong_code" === d.error ? "That code doesn't match." + (d.tries_left > 0 ? " Try again." : " Send yourself a new one.") : PBE[d.error] || PBE.server
+    },
+    label = function(b, on, t) {
+     busy = on, b.disabled = on, b.textContent = t
+    };
+
+   function agents() {
+    h("spd-pb-by").textContent = "Apply by " + PBD(h("spd-pb-ev").value) + ".";
+    var seen = {},
+     list = q(h("spd-pb-ev").value).filter(function(x) {
+      var k = x.slug || x.id;
+      return !seen[k] && (seen[k] = 1)
+     });
+    picks = picks.filter(function(p) {
+     return seen[p]
+    });
+    h("spd-pb-ags").innerHTML = '<div class="spd-pbag">' + list.map(function(x) {
+     var k = x.slug || x.id,
+      n = picks.indexOf(k);
+     return '<button type="button" class="spd-pbpick" data-spd-pbag="' + T(k) + '" aria-pressed="' + (n > -1) + '"><i>' + (n > -1 ? n + 1 : "") + "</i><span>" + T(x.name) + "<small>" + T(x.agency) + (x.beginner ? " · enjoys true beginners" : "") + "</small></span></button>"
+    }).join("") + "</div>"
+   }
+   agents();
+   h("spd-pb-ev").onchange = agents;
+   h("spd-pb-ags").onclick = function(e) {
+    var b = e.target.closest("[data-spd-pbag]");
+    if (!b) return;
+    var k = b.getAttribute("data-spd-pbag"),
+     n = picks.indexOf(k);
+    n > -1 ? picks.splice(n, 1) : picks.push(k), agents();
+    [].forEach.call(box.querySelectorAll("[data-spd-pbag]"), function(x) {
+     x.getAttribute("data-spd-pbag") === k && x.focus()
+    })
+   };
+
+   function who() {
+    var o = {};
+    [].forEach.call(box.querySelectorAll("[data-spd-pbid]:checked"), function(x) {
+     var g = x.getAttribute("data-g");
+     (o[g] = o[g] || []).push(x.getAttribute("data-spd-pbid"))
+    });
+    [].forEach.call(box.querySelectorAll("[data-spd-pbother]"), function(x) {
+     var g = x.getAttribute("data-spd-pbother"),
+      v = x.value.trim();
+     v && (o[g] = o[g] || []).push(v)
+    });
+    return o
+   }
+
+   function problem() {
+    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : !Object.keys(who()).length ? err(PBE.identity_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
+   }
+
+   function form(on) {
+    h("spd-pb-form").hidden = !on, h("spd-pb-code").hidden = on
+   }
+
+   function send(token, done) {
+    PBA("apply", {
+     token: token,
+     app: {
+      event: h("spd-pb-ev").value,
+      name: V("name"),
+      title: V("title"),
+      genre: V("genre"),
+      words: V("words"),
+      manuscript: checked("ms"),
+      blurb: V("blurb"),
+      perspective: V("persp"),
+      wanted: "2" === checked("n") ? 2 : 1,
+      agents: picks,
+      no_ai: h("spd-pb-ai").checked
+     },
+     identity: who()
+    }).then(function(d) {
+     if ("signed_out" === d.error) return done(), code();
+     if (!d.ok) return done(), form(!0), err(text(d));
+     var to = V("email");
+     box.innerHTML = '<p class="spd-serif" style="font-size:26px">' + (d.updated ? "Application updated." : "Application received.") + "</p><p>We review applications in the order they arrive, and we'll email <b>" + T(to) + '</b> either way. You can see where yours stands any time in <a href="/my-pitch-days' + LTQ("?") + '">My Pitch Days</a>. Need to change something before we review it? Send the form again and it replaces this one, with your place in line kept.</p>'
+    })
+   }
+
+   function code() {
+    var b = h("spd-pb-go");
+    label(b, !0, "Sending your code…");
+    PBA("request_code", {
+     email: V("email").toLowerCase(),
+     event: h("spd-pb-ev").value
+    }).then(function(d) {
+     label(b, !1, "Send my application");
+     if (!d.ok) return form(!0), err(text(d));
+     h("spd-pb-to").textContent = V("email"), h("spd-pb-otp").value = "", err("", "", !0), form(!1), h("spd-pb-otp").focus()
+    })
+   }
+   h("spd-pb-go").onclick = function() {
+    if (busy || !problem()) return;
+    var s = PBS(),
+     b = h("spd-pb-go");
+    if (!s || String(s.email).toLowerCase() !== V("email").toLowerCase()) return code();
+    label(b, !0, "Sending…"), send(s.token, function() {
+     label(b, !1, "Send my application")
+    })
+   };
+   h("spd-pb-again").onclick = function() {
+    busy || code()
+   };
+   h("spd-pb-back").onclick = function() {
+    form(!0)
+   };
+   h("spd-pb-verify").onclick = function() {
+    var c = V("otp").replace(/\D/g, ""),
+     b = h("spd-pb-verify");
+    if (busy) return;
+    if (6 !== c.length) return err("Enter the 6 digits from the email.", "otp", !0);
+    label(b, !0, "Sending…");
+    PBA("verify_code", {
+     email: V("email").toLowerCase(),
+     code: c
+    }).then(function(d) {
+     if (!d.ok) return label(b, !1, "Send my application"), err(text(d), "otp", !0);
+     try {
+      localStorage.setItem("mpd-session-v1", JSON.stringify({
+       token: d.token,
+       exp: d.expires_at,
+       email: V("email").toLowerCase()
+      }))
+     } catch (x) {}
+     send(d.token, function() {
+      label(b, !1, "Send my application")
+     })
+    })
    }
   }
  }();

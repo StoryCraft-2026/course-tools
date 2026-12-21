@@ -1,7 +1,7 @@
 // StoryCraft My Pitch Days (/my-pitch-days): the writer portal.
 // Writers sign in with an emailed code, keep their books, choose a book for each pitch, place
 // unplaced credits, move a pitch or save it as a credit until the schedule locks 7 days before,
-// upload Live Pre-Read files and First Pages Slam pages, and answer when an agent cancels.
+// see their scholarship application and book scholarship times, upload Live Pre-Read files and First Pages Slam pages, and answer when an agent cancels.
 // Open the page with ?test=KEY (app_settings.test_key) to see Pitch Days in private test mode.
 (function () {
   'use strict';
@@ -102,6 +102,9 @@
     not_back_to_back: 'More time with the same agent has to be back-to-back. Pick a time right before or after your other time with them.',
     middle_of_block: 'This time is in the middle of back-to-back times with this agent. Move or save the first or last of them instead.',
     no_credit: 'You don’t have an unused credit for this. Credits can’t be placed after they expire.',
+    no_scholarship: 'You don’t have a scholarship pitch to use here. It may have gone to the next writer after its book-by date. Reload the page, or email pitch@storycraftacademy.org.',
+    kept_for_beginner: 'That time is being kept for a true beginner’s scholarship. Pick a different agent.',
+    scholarship_event: 'A scholarship pitch stays in the Pitch Day it was awarded for. Pick another time in the same Pitch Day.',
     no_preread_credit: 'You don’t have a Live Pre-Read credit to use. Untick the Pre-Read, or add one on the Pitch Days page.',
     same_time: 'That’s the time you already have.',
     slam_full: 'That First Pages Slam is full. Pick another Pitch Day’s Slam.',
@@ -139,7 +142,7 @@
       h += '<div class="mpd-eyebrow">StoryCraft Pitch Days</div><h2 style="font-size:34px;margin-bottom:8px">Sign in to My Pitch Days</h2>' +
         '<p class="mpd-muted">See your pitch times, add your book details for your agents, move a time, and upload your Live Pre-Read and Slam pages. We’ll email you a 6-digit code, and this device stays signed in for 30 days.</p>' +
         (note ? '<div class="mpd-msg mpd-show mpd-warn">' + esc(note) + '</div>' : '') +
-        '<form id="mpd-f-email" novalidate><div class="mpd-f"><label for="mpd-email">Email you checked out with</label>' +
+        '<form id="mpd-f-email" novalidate><div class="mpd-f"><label for="mpd-email">Email you checked out or applied with</label>' +
         '<input class="mpd-in" id="mpd-email" type="email" autocomplete="email" value="' + esc(S.email) + '" required></div>' +
         (kEmail && S.email === kEmail ? '<p class="mpd-help" style="margin-top:-8px">From your StoryCraft account.</p>' : '') +
         '<div class="mpd-msg" id="mpd-m1" role="alert"></div>' +
@@ -147,7 +150,7 @@
         '<p class="mpd-small mpd-muted" style="margin-top:18px">Haven’t booked yet? <a href="/pitch-days">See the agents and open times</a>.</p>';
     } else {
       h += '<div class="mpd-eyebrow">Check your email</div><h2 style="font-size:34px;margin-bottom:8px">Enter your code</h2>' +
-        '<p class="mpd-muted">If <b>' + esc(S.email) + '</b> has StoryCraft Pitch Days bookings, a 6-digit code is on its way. It works for 10 minutes. Check spam if it doesn’t show up.</p>' +
+        '<p class="mpd-muted">If <b>' + esc(S.email) + '</b> has StoryCraft Pitch Days bookings or a scholarship application, a 6-digit code is on its way. It works for 10 minutes. Check spam if it doesn’t show up.</p>' +
         '<form id="mpd-f-code" novalidate><div class="mpd-f"><label for="mpd-code">6-digit code</label>' +
         '<input class="mpd-in mpd-code" id="mpd-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></div>' +
         '<div class="mpd-msg" id="mpd-m1" role="alert"></div>' +
@@ -225,7 +228,7 @@
 
   function render() {
     renderWho();
-    var h = tzBar() + noticesHtml() + creditsHtml() + scheduleHtml() + booksHtml() + aboutHtml();
+    var h = tzBar() + noticesHtml() + scholarshipHtml() + creditsHtml() + scheduleHtml() + booksHtml() + aboutHtml();
     $('mpd-main').innerHTML = h;
   }
 
@@ -241,6 +244,7 @@
     var h = '';
     (S.data.bookings || []).forEach(function (b) {
       if (b.status !== 'agent_cancelled') return;
+      if (b.scholarship) { if (b.notice) h += scholarshipCancelled(b); return; }
       if (b.notice) {
         h += '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' can’t take pitches at this Pitch Day</h3>' +
           '<p>Your time on ' + esc(when(b.t)) + ' is cancelled. We’re sorry. Your pitch' + (b.preread ? ' and Live Pre-Read are' : ' is') + ' back as a credit, good for 12 more months. Choose what you’d like:</p>' +
@@ -255,12 +259,51 @@
     return h;
   }
 
+  // ---- scholarships ---------------------------------------------------------------------------
+  function sch() { return S.data.scholarship || { credits: [], apps: [] }; }
+  function schCredits(evId, regular) {
+    return sch().credits.filter(function (c) { return (!evId || c.event === evId) && (regular == null || !!c.regular === regular); });
+  }
+  function untilTime(iso) { var d = new Date(iso); return longDate(iso) + ' at ' + tm(d, S.tz) + ' ' + tzName(d, S.tz); }
+
+  function scholarshipCancelled(b) {
+    var c = schCredits(b.event)[0];
+    return '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' can’t take pitches at this Pitch Day</h3>' +
+      '<p>Your scholarship time on ' + esc(when(b.t)) + ' is cancelled. We’re sorry. ' +
+      (c ? 'Your scholarship pitch is yours to use with another agent. Book it by ' + esc(untilTime(c.expires_at)) + '.' + (b.preread ? ' Your Live Pre-Read is back as a credit.' : '')
+        : 'Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> and we’ll work out what comes next.') + '</p><div class="mpd-actions">' +
+      (c && (ev(c.event) || {}).booking_open ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-sch="' + esc(c.id) + '">Pick another agent</button>' : '') +
+      '<button type="button" class="mpd-link" data-mpd-choice="keep" data-id="' + esc(b.id) + '">Close this notice</button></div></div>';
+  }
+
+  function scholarshipHtml() {
+    var apps = sch().apps || [];
+    if (!apps.length) return '';
+    var h = '<div class="mpd-card"><div class="mpd-eyebrow">Scholarship pitches</div>';
+    apps.forEach(function (a, i) {
+      var e = ev(a.event) || {}, cs = schCredits(a.event), booked = mine().filter(function (b) { return b.scholarship && b.event === a.event; }).length;
+      var name = e.day1 ? 'Pitch Day · ' + evTitle(e) : a.event, t = '', btn = '';
+      if (a.status === 'submitted') t = 'We have your application, sent ' + esc(shortDate(a.at)) + '. We review them in the order they arrive and email you either way.';
+      else if (a.status === 'declined') t = 'We weren’t able to offer you a scholarship pitch for this Pitch Day. You’re welcome to apply again for a later one.';
+      else if (cs.length) {
+        t = '<b>You have ' + plural(cs.length, 'scholarship pitch', 'scholarship pitches') + ' to book.</b> Choose by ' + esc(untilTime(cs[0].expires_at)) + ', or ' + (cs.length > 1 ? 'they go' : 'it goes') + ' to the next writer waiting.';
+        if (e.booking_open) btn = '<button type="button" class="mpd-btn mpd-gold" data-mpd-sch="' + esc(cs[0].id) + '">Choose my time</button>';
+      } else if (booked) t = 'You’re booked. ' + (booked > 1 ? 'Your times are' : 'Your time is') + ' in your schedule below.';
+      else if (a.waiting) t = 'You’re on the waitlist. Every scholarship time is spoken for right now. If one opens before schedules lock, we’ll email you.';
+      else t = 'Your scholarship pitch wasn’t booked by its date, so it went to another writer. Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> if something got in the way.';
+      if (a.waiting && (cs.length || booked)) t += ' You’re on the waitlist for your second pitch.';
+      h += '<div' + (i ? ' style="border-top:1px solid #eee9dc;margin-top:16px;padding-top:16px"' : '') + '><h2 style="font-size:28px;margin-bottom:6px">' + esc(name) + (e.test ? ' <span class="mpd-pill mpd-p-pending">Test</span>' : '') + '</h2><p>' + t + '</p>' +
+        (btn || a.can_withdraw ? '<div class="mpd-actions">' + btn + (a.can_withdraw ? '<button type="button" class="mpd-link" data-mpd-schwd="' + esc(a.event) + '">Withdraw my application</button>' : '') + '</div>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+
   function openEvents() { return (S.data.events || []).filter(function (e) { return e.booking_open; }); }
 
   function creditsHtml() {
     var all = S.data.credits || [];
     var h = '<div class="mpd-card"><div class="mpd-eyebrow">Your credits</div><h2 style="font-size:30px;margin-bottom:6px">Ready to place</h2>';
-    if (!all.length) return h + '<p class="mpd-muted">Every pitch you’ve bought is on your schedule. Want another? <a href="/pitch-days">See the agents and open times</a>.</p></div>';
+    if (!all.length) return h + '<p class="mpd-muted">' + (mine().some(function (b) { return !b.scholarship; }) ? 'Every pitch you’ve bought is on your schedule. Want another?' : 'No paid credits right now. Want to book a pitch?') + ' <a href="/pitch-days">See the agents and open times</a>.</p></div>';
     var kinds = ['pitch', 'preread', 'slam_page', 'written_query', 'written_pages'];
     h += '<div class="mpd-cr">' + kinds.map(function (k) {
       var live = credits(k), dead = credits(k, true).length - live.length;
@@ -289,7 +332,7 @@
   }
 
   function tags(b) {
-    return (b.preread ? '<span class="mpd-tag mpd-g">Live Pre-Read</span>' : '') + (b.beginner ? '<span class="mpd-tag mpd-g">True beginner</span>' : '') +
+    return (b.scholarship ? '<span class="mpd-tag" title="Only you can see this. Your agent can’t.">Scholarship · only you see this</span>' : '') + (b.preread ? '<span class="mpd-tag mpd-g">Live Pre-Read</span>' : '') + (b.beginner ? '<span class="mpd-tag mpd-g">True beginner</span>' : '') +
       (b.purpose === 'book2' ? '<span class="mpd-tag">Second book</span>' : b.purpose === 'talk' ? '<span class="mpd-tag">More time to talk</span>' : '');
   }
 
@@ -332,7 +375,7 @@
         fileRow('query', 'Query letter', b.id, b.files && b.files.query, b.can_upload && (!b.packets_open || !(b.files && b.files.query))) +
         fileRow('pages', 'First 5 pages', b.id, b.files && b.files.pages, b.can_upload && (!b.packets_open || !(b.files && b.files.pages))) + '</div>';
     }
-    if (b.can_change) h += '<div class="mpd-actions" style="margin-top:10px"><button type="button" class="mpd-btn mpd-line mpd-sm" data-mpd-move="' + esc(b.id) + '">Move</button><button type="button" class="mpd-link" data-mpd-release="' + esc(b.id) + '">Save as a credit</button></div>';
+    if (b.can_change) h += '<div class="mpd-actions" style="margin-top:10px"><button type="button" class="mpd-btn mpd-line mpd-sm" data-mpd-move="' + esc(b.id) + '">Move</button><button type="button" class="mpd-link" data-mpd-release="' + esc(b.id) + '">' + (b.scholarship ? 'Give back this time' : 'Save as a credit') + '</button></div>';
     return h + '</div></div>';
   }
 
@@ -473,22 +516,26 @@
   function openModal(html) { $('mpd-modal-body').innerHTML = html; $('mpd-modal').classList.add('mpd-open'); document.body.style.overflow = 'hidden'; }
   function closeModal() { var m = $('mpd-modal'); if (m) m.classList.remove('mpd-open'); document.body.style.overflow = ''; S.pick = null; }
 
-  function startPick(mode, bookingId, credit) {
-    var evs = openEvents();
+  function startPick(mode, bookingId, credit, award) {
+    // award: a scholarship credit. Scholarship pitches use their own times and stay in their Pitch Day.
+    var mv = mode === 'move' && byId(S.data.bookings, bookingId), only = award ? award.event : mv && mv.scholarship ? mv.event : null;
+    var evs = openEvents().filter(function (e) { return !only || e.id === only; });
     if (!evs.length) return toast('No Pitch Day is open for booking right now.');
     var b = bookingId ? byId(S.data.bookings, bookingId) : null;
     var first = b && b.status === 'confirmed' && ev(b.event) && ev(b.event).booking_open ? b.event : evs[0].id;
-    S.pick = { mode: mode, booking: mode === 'move' ? bookingId : null, credit: credit || null, event: first, slot: null, q: '', beg: false,
-               opts: { preread: false, beginner: mode === 'move' && b ? !!b.beginner : false, book: (b && b.book) || (books().length === 1 ? books()[0].id : ''), purpose: (b && b.purpose) || 'talk' } };
+    S.pick = { sch: !!only, regular: award ? !!award.regular : !!(mv && mv.regular), beginnerOnly: award ? !!award.beginner : !!(mv && mv.beginner_only), only: only, mode: mode, booking: mode === 'move' ? bookingId : null, credit: credit || null, event: first, slot: null, q: '', beg: false,
+               opts: { preread: false, beginner: mode === 'move' && b ? !!b.beginner : !!(award && award.beginner), book: (b && b.book) || (books().length === 1 ? books()[0].id : ''), purpose: (b && b.purpose) || 'talk' } };
     renderPick();
     loadBoard(first);
   }
 
+  function boardKey(id) { return id + (S.pick && S.pick.sch && !S.pick.regular ? ':scholarship' : ''); }
   function loadBoard(id) {
-    if (S.boards[id]) return renderPick();
-    api('board', { event: id }).then(function (d) {
+    var key = boardKey(id);
+    if (S.boards[key]) return renderPick();
+    api('board', { event: id, scholarship: key !== id }).then(function (d) {
       if (!S.pick) return;
-      S.boards[id] = d.ok ? d : { error: errText(d) };
+      S.boards[key] = d.ok ? d : { error: errText(d) };
       renderPick();
     });
   }
@@ -496,7 +543,7 @@
   function pickTitle() {
     var p = S.pick;
     if (p.mode === 'move') { var b = byId(S.data.bookings, p.booking); return 'Move your time with ' + (b ? b.agent.name : 'your agent'); }
-    return 'Place a pitch';
+    return p.sch ? 'Choose your scholarship time' : 'Place a pitch';
   }
 
   function myAt(ms) { return mine().filter(function (b) { return Date.parse(b.t) === ms && b.id !== (S.pick && S.pick.booking); })[0]; }
@@ -507,23 +554,28 @@
 
   function renderPick() {
     var p = S.pick; if (!p) return;
-    var tz = S.tz, evs = openEvents(), bd = S.boards[p.event];
+    var tz = S.tz, evs = openEvents().filter(function (e) { return !p.only || e.id === p.only; }), bd = S.boards[boardKey(p.event)];
     var h = '<h3 id="mpd-modal-title" style="font-size:28px;margin:0 30px 6px 0">' + esc(pickTitle()) + '</h3>' +
-      '<p class="mpd-small mpd-muted" style="margin:0 0 10px">Times in ' + esc(tzName(new Date(ev(p.event) ? ev(p.event).day1 + 'T19:00:00Z' : Date.now()), tz)) + '. Each time is 15 minutes: 5 in the green room, then 10 with the agent.' + (p.mode === 'place' ? ' No payment: this uses one of your pitch credits.' : '') + '</p>';
+      '<p class="mpd-small mpd-muted" style="margin:0 0 10px">Times in ' + esc(tzName(new Date(ev(p.event) ? ev(p.event).day1 + 'T19:00:00Z' : Date.now()), tz)) + '. Each time is 15 minutes: 5 in the green room, then 10 with the agent.' + (p.mode !== 'place' ? '' : p.sch ? ' Your scholarship covers this pitch, and your agent won’t be told it’s a scholarship.' : ' No payment: this uses one of your pitch credits.') + (p.beginnerOnly ? ' These agents enjoy talking with true beginners.' : '') + '</p>';
     h += '<div class="mpd-dtabs" role="tablist">' + evs.map(function (e) {
       return '<button type="button" class="mpd-dtab" role="tab" data-mpd-pev="' + esc(e.id) + '" aria-selected="' + (e.id === p.event) + '">' + esc(evTitle(e)) + (e.test ? '<small>Test</small>' : '<small>' + esc(e.name || '') + '</small>') + '</button>';
     }).join('') + '</div>';
-    h += '<div class="mpd-filter"><input class="mpd-in" id="mpd-q" placeholder="Search agents or genres" value="' + esc(p.q) + '" style="max-width:320px"><label class="mpd-opt" style="padding:8px 12px"><input type="checkbox" id="mpd-onlybeg"' + (p.beg ? ' checked' : '') + '><span><b>Open to true beginners</b></span></label></div>';
+    h += '<div class="mpd-filter"><input class="mpd-in" id="mpd-q" placeholder="Search agents or genres" value="' + esc(p.q) + '" style="max-width:320px">' + (p.beginnerOnly ? '' : '<label class="mpd-opt" style="padding:8px 12px"><input type="checkbox" id="mpd-onlybeg"' + (p.beg ? ' checked' : '') + '><span><b>Open to true beginners</b></span></label>') + '</div>';
     if (!bd) h += '<p class="mpd-muted"><span class="mpd-spin"></span>Loading open times…</p>';
     else if (bd.error) h += '<div class="mpd-msg mpd-show mpd-err">' + esc(bd.error) + '</div>';
     else {
       var q = p.q.toLowerCase(), agents = (bd.agents || []).filter(function (a) {
-        if (p.beg && !a.beginner) return false;
+        if ((p.beg || p.beginnerOnly) && !a.beginner) return false;
         if (!q) return true;
         var w = a.wishlist || {};
         return (a.name + ' ' + (a.agency || '') + ' ' + (w.tags || []).join(' ') + ' ' + (w.short || '')).toLowerCase().indexOf(q) >= 0;
       });
-      if (!agents.length) h += '<p class="mpd-muted">' + ((bd.agents || []).length ? 'No agents match.' : 'Agents for this Pitch Day haven’t been announced yet.') + '</p>';
+      if (p.sch) { // the agents they asked for come first
+        var want = (sch().apps.filter(function (x) { return x.event === p.event; })[0] || {}).agents || [];
+        agents = agents.map(function (a, i) { var w = want.indexOf(a.id); return { a: a, k: w < 0 ? 100 + i : w }; }).sort(function (x, y) { return x.k - y.k; }).map(function (x) { return x.a; });
+      }
+      if (!agents.length && p.sch && !q) h += '<p class="mpd-muted">No scholarship times are open right now. One may come back, so check again, or email pitch@storycraftacademy.org.</p>';
+      else if (!agents.length) h += '<p class="mpd-muted">' + ((bd.agents || []).length ? 'No agents match.' : 'Agents for this Pitch Day haven’t been announced yet.') + '</p>';
       agents.forEach(function (a) {
         var w = a.wishlist || {}, open = (a.slots || []).filter(function (s) { return s.s === 'open'; });
         var days = {};
@@ -531,7 +583,7 @@
         h += '<div class="mpd-ag"><div class="mpd-agh">' + (a.photo ? '<img class="mpd-av" style="width:48px;height:48px" src="' + esc(a.photo) + '" alt="">' : '<span class="mpd-av" style="width:48px;height:48px">' + esc(initials(a.name)) + '</span>') +
           '<div><h4>' + esc(a.name) + '</h4><div class="mpd-small mpd-muted">' + esc(a.agency || '') + '</div></div></div>' +
           '<div style="margin-top:6px">' + (w.tags || []).slice(0, 8).map(function (t) { return '<span class="mpd-tag">' + esc(t) + '</span>'; }).join('') +
-          (a.beginner ? '<span class="mpd-tag mpd-g">Open to true beginners</span>' : '') + (a.preread ? '<span class="mpd-tag mpd-g">Live Pre-Reads</span>' : '') + '</div>' +
+          (p.sch && want.indexOf(a.id) >= 0 ? '<span class="mpd-tag mpd-g">On your list</span>' : '') + (a.beginner ? '<span class="mpd-tag mpd-g">Open to true beginners</span>' : '') + (a.preread ? '<span class="mpd-tag mpd-g">Live Pre-Reads</span>' : '') + '</div>' +
           (w.short ? '<p class="mpd-small" style="margin:6px 0 0">' + esc(w.short) + '</p>' : '') +
           '<div class="mpd-times">' + (open.length ? Object.keys(days).sort().map(function (k) {
             return '<div class="mpd-daylbl">' + esc(dayLabel(k, { weekday: 'long', month: 'short', day: 'numeric' })) + '</div>' + days[k].sort(function (x, y) { return Date.parse(x.t) - Date.parse(y.t); }).map(function (s) {
@@ -554,7 +606,7 @@
     var adj = adjacent(a.id, p.event, ms);
     var h = '<div class="mpd-confirm"><p style="margin:0 0 8px"><b>' + esc(a.name) + '</b> · ' + esc(when(p.slot.t)) + '</p><div class="mpd-opts" style="margin-top:0">';
     if (p.mode !== 'move' && a.preread && credits('preread').length) h += '<label class="mpd-opt"><input type="checkbox" data-mpd-po="preread"' + (p.opts.preread ? ' checked' : '') + '><span><b>Make it a Live Pre-Read</b><span>Uses one of your Pre-Read credits. Upload your query and first 5 pages afterwards.</span></span></label>';
-    if (a.beginner) h += '<label class="mpd-opt"><input type="checkbox" data-mpd-po="beginner"' + (p.opts.beginner ? ' checked' : '') + '><span><b>I’m a true beginner</b><span>New to pitching, or the manuscript isn’t finished yet.</span></span></label>';
+    if (a.beginner && !p.beginnerOnly) h += '<label class="mpd-opt"><input type="checkbox" data-mpd-po="beginner"' + (p.opts.beginner ? ' checked' : '') + '><span><b>I’m a true beginner</b><span>New to pitching, or the manuscript isn’t finished yet.</span></span></label>';
     if (adj) h += '<div class="mpd-opt" style="display:block"><b>Next to your other time with ' + esc(a.name.split(' ')[0]) + '</b><br><label style="margin-right:14px"><input type="radio" name="mpd-pur" value="talk"' + (p.opts.purpose !== 'book2' ? ' checked' : '') + '> More time to talk</label><label><input type="radio" name="mpd-pur" value="book2"' + (p.opts.purpose === 'book2' ? ' checked' : '') + '> A second book</label></div>';
     h += '</div>';
     if (p.mode !== 'move') h += '<div class="mpd-sel"><label class="mpd-k" for="mpd-pbook">Book</label><select class="mpd-in" id="mpd-pbook">' + bookOpts(p.opts.book, true).replace('<option value="__new">+ Add a new book</option>', '') + '</select><span class="mpd-small mpd-muted">You can add or change it later.</span></div>';
@@ -578,14 +630,15 @@
       opts.preread = !!(p.opts.preread && a.preread);
       opts.beginner = !!(p.opts.beginner && a.beginner);
       if (book) opts.book = book;
-      if (p.credit) opts.credit = p.credit;
+      if (p.sch) opts.scholarship = true;
+      else if (p.credit) opts.credit = p.credit;
     }
     busyBtn(btn, p.mode === 'move' ? 'Moving…' : 'Booking…');
     var call = p.mode === 'move' ? api('move', { booking: p.booking, slot: p.slot.id, opts: opts }) : api('place', { slot: p.slot.id, opts: opts });
     call.then(function (d) {
       if (!d.ok) {
         freeBtn(btn); msg('mpd-m-pick', errText(d));
-        if (/taken|agent_full|not_bookable/.test(d.error)) { delete S.boards[p.event]; S.pick.slot = null; loadBoard(p.event); }
+        if (/taken|agent_full|not_bookable|kept_for/.test(d.error)) { delete S.boards[boardKey(p.event)]; S.pick.slot = null; loadBoard(p.event); }
         return;
       }
       var moved = p.mode === 'move', back = d.result && d.result.preread_returned;
@@ -614,7 +667,7 @@
 
   root.addEventListener('click', function (e) {
     if (e.target.id === 'mpd-modal') { closeModal(); return; }
-    var t = e.target.closest('[data-mpd],[data-mpd-move],[data-mpd-release],[data-mpd-editbook],[data-mpd-archive],[data-mpd-view],[data-mpd-pev],[data-mpd-slot],[data-mpd-choice],[data-mpd-rebook],[data-mpd-slamev],[data-mpd-slamrel]');
+    var t = e.target.closest('[data-mpd],[data-mpd-move],[data-mpd-release],[data-mpd-editbook],[data-mpd-archive],[data-mpd-view],[data-mpd-pev],[data-mpd-slot],[data-mpd-choice],[data-mpd-rebook],[data-mpd-slamev],[data-mpd-slamrel],[data-mpd-sch],[data-mpd-schwd]');
     if (!t) return;
     var a = t.getAttribute('data-mpd'), id;
     if (a === 'resend') { S.step = 'email'; renderSignIn(); sendCode(); return; }
@@ -637,8 +690,21 @@
     if (a === 'confirm-pick') { confirmPick(t); return; }
     if ((id = t.getAttribute('data-mpd-move'))) { startPick('move', id); return; }
     if ((id = t.getAttribute('data-mpd-rebook'))) { var rb = byId(S.data.bookings, id); startPick('place', id, rb && rb.credit); return; }
+    if ((id = t.getAttribute('data-mpd-sch'))) { startPick('place', null, null, byId(sch().credits, id)); return; }
+    if ((id = t.getAttribute('data-mpd-schwd'))) {
+      if (!window.confirm('Withdraw your scholarship application for this Pitch Day? We’ll delete your answers about how you identify. If applications are still open, you can apply again, with a new place in line.')) return;
+      busyBtn(t, 'Withdrawing…');
+      api('scholarship_withdraw', { event: id }).then(function (d) { after(d, 'Application withdrawn', t); });
+      return;
+    }
     if ((id = t.getAttribute('data-mpd-release'))) {
       var rel = byId(S.data.bookings, id);
+      if (rel && rel.scholarship) {
+        if (!window.confirm('Give back your scholarship time with ' + rel.agent.name + '? It goes to the next writer waiting, and you won’t get it back. To keep your pitch and change the agent or time, use Move.')) return;
+        busyBtn(t, 'Saving…');
+        api('release', { booking: id }).then(function (d) { after(d, 'Given back. Thank you for letting another writer have it.', t); });
+        return;
+      }
       if (!window.confirm('Give back your time with ' + (rel ? rel.agent.name : 'this agent') + ' and keep it as a credit? Someone else can book the time. Your credit keeps its original expiry date.')) return;
       busyBtn(t, 'Saving…');
       api('release', { booking: id }).then(function (d) { after(d, 'Saved as a credit', t); });
@@ -661,7 +727,7 @@
     if ((id = t.getAttribute('data-mpd-view'))) { viewFile(id, t.getAttribute('data-id')); return; }
     if ((id = t.getAttribute('data-mpd-pev'))) { S.pick.event = id; S.pick.slot = null; renderPick(); loadBoard(id); return; }
     if ((id = t.getAttribute('data-mpd-slot'))) {
-      var bd = S.boards[S.pick.event], ag = byId(bd && bd.agents, t.getAttribute('data-agent'));
+      var bd = S.boards[boardKey(S.pick.event)], ag = byId(bd && bd.agents, t.getAttribute('data-agent'));
       S.pick.slot = { id: id, t: t.getAttribute('data-t'), agent: ag };
       root.querySelectorAll('.mpd-t[aria-pressed=true]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
       t.setAttribute('aria-pressed', 'true');

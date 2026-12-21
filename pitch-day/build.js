@@ -1,8 +1,8 @@
-// Builds pitch-day/writers.js, agents.js, portal.js and mine.js (My Pitch Days) from src/.
+// Builds pitch-day/writers.js, agents.js, portal.js, mine.js (My Pitch Days) and scholarships.js (StoryCraft's review page) from src/.
 // Run from the repo root: node pitch-day/build.js   (needs: npm i -g terser)
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const dir = __dirname;
-for (const [name, mount] of [['writers', 'spd-mount'], ['agents', 'apd-mount'], ['portal', 'apo-mount'], ['mine', 'mpd-mount']]) {
+for (const [name, mount] of [['writers', 'spd-mount'], ['agents', 'apd-mount'], ['portal', 'apo-mount'], ['mine', 'mpd-mount'], ['scholarships', 'pda-mount']]) {
   const html = fs.readFileSync(path.join(dir, 'src', name + '.html'), 'utf8');
   const js = execFileSync('terser', [path.join(dir, 'src', name + '.js'), '-c', '-m'], { encoding: 'utf8' });
   const out = '/* StoryCraft Pitch Day ' + name + ' page. Built from pitch-day/src by build.js. Edit src, not this file. */\n' +
