@@ -584,7 +584,7 @@
      return '<div class="spd-review"><p><b>Hate having to perform on the spot?</b> Book any open time, then make it a Live Pre-Read session in your cart. Send your letter and first 5 pages ahead and use your ten minutes with ' + T(e.name.split(" ")[0]) + " for feedback and a request decision. +" + y(n) + ".</p></div>"
     }(t)) + "</div>", o.innerHTML = r, e.appendChild(o)
    })
-   }), P()) : e.innerHTML = '<div class="spd-soon"><p class="spd-serif">Agents for ' + T(ER(l.date)) + ' are confirming now.</p><p>Leave your email and we\'ll tell you when times open.</p><button type="button" class="spd-btn spd-btn-gold" data-spd-notify="' + l.date + '">Tell me when agents are announced</button></div>'
+   }), P()) : e.innerHTML = '<div class="spd-soon" style="text-align:center"><p class="spd-serif" style="max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center">Agents for ' + T(ER(l.date)) + ' are confirming now.</p><p style="max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center">Leave your email and we\'ll tell you when times open.</p><button type="button" class="spd-btn spd-btn-gold" data-spd-notify="' + l.date + '">Tell me when agents are announced</button></div>'
   }
 
   function O(e) {
