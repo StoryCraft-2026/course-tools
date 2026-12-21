@@ -395,33 +395,6 @@
    }();
    j(), R(), J(), V(), Z(), de(), he(),
     function(e) {
-     if ((location.search.match(/[?&]a=([^&]+)/) || [])[1], /[?&]apd-demo=returning/.test(location.search)) {
-      h = !0;
-      var t = Date.UTC(2027, 4, 14, 15);
-      return re({
-       f: {
-        name: "Sample Agent",
-        email: "sample@example.com",
-        phone: "555-0100",
-        agency: "Sample Literary",
-        requests: "Through my QueryManager with Pitch Day in the subject line",
-        bio: "Sample Agent is a fictional agent used to preview the returning-agent form. Their details fill in here so you can see what an agent who already signed up sees when they come back to add another date.",
-        mswl: "Fictional sample wishlist for the preview. Gothic historical fiction, upmarket book club fiction with older protagonists, and narrative nonfiction about lesser-known crafts. Not looking for YA or picture books right now.",
-        likes: "A hook I can repeat in one line"
-       },
-       g: {
-        Adult: 1,
-        Historical: 1
-       },
-       tz: "America/New_York",
-       done: {
-        d1: {
-         hours: [t, t + f, t + 2 * f],
-         cap: 12
-        }
-       }
-      }, "link"), void J()
-     }
      try {
       var a = JSON.parse(localStorage.getItem(s) || "null");
       if (a && a.done && (p.done = a.done), G(), e) return;

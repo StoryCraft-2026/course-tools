@@ -2,92 +2,7 @@
  ! function() {
   var e = document.getElementById("spd-root");
   if (e) {
-   var t, a = [{
-     id: "najla",
-     name: "Najla Mamou",
-     agency: "Savvy Literary Services",
-     initials: "NM",
-     photo: "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/fc48121-fa64-5b0c-46ea-e6e05f64423_Screenshot_2026-11-19_at_1.52.34_PM.png",
-     photoPos: "50% 30%",
-     startUTC: "2027-05-14T14:00:00Z",
-     cap: 12,
-     booked: [1, 4, 5, 8, 10],
-     date: "2027-05-14",
-     beginner: !0,
-     tags: ["Adult", "New Adult", "Sci-Fi", "Mystery", "Historical", "Magical Realism", "Horror", "Nonfiction"],
-     short: "Realistic sci-fi thrillers, unique sleuth mysteries, immigration and diaspora stories, intergenerational sagas, and narrative nonfiction about lesser-known people and crafts.",
-     sections: [
-      ["Fiction (adult and new adult)", ["Realistic sci-fi thrillers and military sci-fi", "Unique sleuth mysteries, and dual or backwards timelines (a present-day investigation paired with a historical crime)", "Intergenerational stories, family sagas and strong female leads", "Migration, immigration and diaspora stories", "Historical fiction with BIPOC or underrepresented protagonists", "Speculative, magical realism, horror and fresh retellings"]],
-      ["Nonfiction", ["Narrative nonfiction, true crime, memoir and biography", "Identity, business and economics, leadership", "Lesser-known people, professions and crafts: builders, designers, architects, musicians, artists, daredevils, athletes"]],
-      ["What she loves in pages", ["Great first chapters, immersive world building, deep characters and well-rounded dialogue", "A strong logline. For comps, she welcomes a binge-worthy show or film alongside books"]],
-      ["Not for her", ["Young adult, middle grade and children's books", "Fiction outside roughly 65,000 to 85,000 words"]]
-     ],
-     src: "Ohio Writing Workshop faculty page; MSWL (@BookishNajla)"
-    }, {
-     id: "jessica",
-     name: "Jessica Berg",
-     agency: "Rosecliff Literary",
-     initials: "JB",
-     photo: "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/387e72d-2130-4d5a-f26-33770b50805_Jessica_Berg_Headshot.webp",
-     photoSize: "220%",
-     photoPos: "50% 14%",
-     startUTC: "2027-05-15T18:00:00Z",
-     cap: 12,
-     booked: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-     date: "2027-05-15",
-     tags: ["Adult", "Horror", "Thriller", "Women's Fiction", "Historical", "Romance", "Nonfiction"],
-     short: "High-concept fiction with emotional teeth: gothic and folk horror with slow dread, domestic suspense, book club women's fiction, and memoir that opens a bigger topic.",
-     sections: [
-      ["Fiction", ["Gothic, domestic, folk and culturally rooted horror built on slow dread, not jump scares", "Adult dark academia with secret societies and power plays", "Domestic suspense and relationship-driven psychological thrillers (creepy old houses welcome)", "Upmarket and book club women's fiction: friendships, family shadows, midlife reinvention, older protagonists", "Historical fiction outside WWII about women hemmed in by marriage, money, law, medicine or church", "Romance with a dark streak, blended with suspense, horror or history"]],
-      ["Nonfiction", ["Memoir that opens a larger topic such as money, class, motherhood or caregiving, ideally with reporting", "Self-help and psychology from authors with credentials or an audience", "True crime, pop culture, women's issues, wellness and witchcraft"]],
-      ["Not for her", ["Horror that relies on jump scares", "WWII-set historical fiction"]]
-     ],
-     src: "Manuscript Wish List, Jessica Berg"
-    }, {
-     id: "mark",
-     name: "Mark Gottlieb",
-     agency: "Trident Media Group",
-     initials: "MG",
-     photo: "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/78f6f1c-f834-22b7-3346-a4308273b04_Mark-Gottlieb-1.png",
-     photoPos: "50% 30%",
-     startUTC: "2027-05-14T17:00:00Z",
-     cap: 12,
-     booked: [0, 2, 3, 6, 9],
-     date: "2027-05-14",
-     probono: 2,
-     tags: ["Adult", "Young Adult", "Middle Grade", "Fantasy", "Romance", "Thriller", "Historical", "Sci-Fi", "Nonfiction"],
-     short: "Romantic fantasy, domestic thrillers, historical fiction, cli-fi, sci-fi and rom-coms, plus middle grade, YA and graphic novels. LGBTQ+, BIPOC and own-voices writers especially welcome.",
-     sections: [
-      ["Fiction", ["Romantic fantasy, escapist fantasy and sweeping space opera", "Domestic thrillers and psychological suspense", "Historical fiction and alternate history", "Climate fiction (cli-fi) and science fiction", "Romantic comedies and lighthearted, funny books", "Commercial and literary fiction with non-traditional settings and characters"]],
-      ["Young readers and graphic novels", ["Middle grade fantasy, and middle grade that takes on mental health", "Young adult", "Graphic novels, including adaptations of classic literature", "Graphic memoir and graphic nonfiction for middle grade"]],
-      ["Nonfiction", ["Platform-driven nonfiction from authors with an established audience", "Books on healing and self-help"]],
-      ["Writers he wants to hear from", ["LGBTQ+, BIPOC and own-voices writers", "Ukrainian writers with stories of Ukraine"]],
-      ["Comps he has named", ["Dan Simmons's The Terror", "Jack Engelhard's Indecent Proposal", "John Okada's No-No Boy"]],
-      ["Not for him", ["Manuscripts over 120,000 words", "Cozy mysteries, erotica and urban fantasy, which he has called a hard sell"]]
-     ],
-     src: "MSWL (@Mark_Gottlieb) and interviews with Mark Gottlieb, Trident Media Group"
-    }, {
-     id: "rita",
-     name: "Rita Veras",
-     agency: "Rosecliff Literary",
-     initials: "RV",
-     photo: "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/7ab2aba-fbe-8a0b-7516-84eac672a6e_rita_headshot.webp",
-     photoPos: "50% 22%",
-     startUTC: "2027-05-15T19:00:00Z",
-     cap: 12,
-     booked: [0, 1, 2, 3, 5, 6, 7, 8, 9, 10],
-     date: "2027-05-15",
-     beginner: !0,
-     probono: 2,
-     tags: ["Adult", "New Adult", "Historical", "Romance", "Magical Realism", "Horror", "Thriller"],
-     short: "Folklore retellings and generational curses, immersive family sagas, gothic manors, love stories with real obstacles, and Latinx, BIPOC and LGBTQ+ voices.",
-     sections: [
-      ["Fiction", ["Historical fiction, romance, magical realism, horror and retellings", "Folklore retellings and generational-curse stories", "Immersive family sagas about deep bonds and betrayals", "Love stories with real obstacles to overcome", "Eerie, atmospheric gothic manor settings, and heart-pounding thrillers", "Actively seeking Latinx, BIPOC and LGBTQ+ authors and stories"]],
-      ["A little about Rita", ["Award-winning poet", "Spent nearly twenty years guiding entrepreneurs into business ownership before becoming an agent"]],
-      ["Not for her", ["Children's, middle grade, young adult and graphic novels"]]
-     ],
-     src: "Manuscript Wish List, Rita Veras"
-    }],
+   var t, a = [], // agent cards, filled from the backend (LVL)
     s = [{
      id: "workshop",
      name: "Self-paced pitching course",
@@ -263,23 +178,13 @@
      test: (function() {
       var m = /[?&]test=([\w-]{8,64})/.exec(location.search), v = null;
       try {
-       m ? sessionStorage.setItem("spd-test", m[1]) : v = sessionStorage.getItem("spd-test")
+       m ? (sessionStorage.setItem("spd-test", m[1]), sessionStorage.setItem("mpd-test", m[1])) : v = sessionStorage.getItem("spd-test")
       } catch (x) {}
       return m ? m[1] : v || ""
      })(),
      restored: !1
     };
-   a.forEach(function(e) {
-     e.date = e.date || "2027-05-15"
-    }), [
-     ["jessica", "2027-06-12", "2027-06-12T18:00:00Z", [0, 2, 3, 7]],
-     ["najla", "2027-06-11", "2027-06-11T16:30:00Z", [1, 5]],
-     ["rita", "2027-11-13", "2027-11-13T18:30:00Z", [0, 4]],
-     ["mark", "2027-11-12", "2027-11-12T18:30:00Z", [1, 4, 8]]
-    ].forEach(function(e) {
-     var t = JSON.parse(JSON.stringify(N(e[0])));
-     t.id = e[0] + "-" + e[1].slice(5, 7), t.date = e[1], t.startUTC = e[2], t.booked = e[3], a.push(t)
-    }), e.addEventListener("click", function(e) {
+   e.addEventListener("click", function(e) {
      var t, s, n = e.target.closest("[data-spd-slot],[data-spd-agent],[data-spd-wait],[data-spd-addon],[data-spd-rmp],[data-spd-rma],[data-spd-open],[data-spd-close],[data-spd-close-drawer],[data-spd-tab],[data-spd-panel],[data-spd-pre],[data-spd-date],[data-spd-notify],[data-spd-slam],[data-spd-rms],[data-spd-rmb],[data-spd-pb]");
      if (n)
       if (n.hasAttribute("data-spd-date")) l.date = n.getAttribute("data-spd-date"), j(), n.hasAttribute("data-spd-jump") && h("spd-agents").scrollIntoView({
@@ -288,8 +193,7 @@
       });
       else if (n.hasAttribute("data-spd-notify")) ! function(e) {
       h("spd-m-wait-title").textContent = "Get notified", h("spd-m-wait-body").innerHTML = "<p>Agents for " + T(ER(e)) + ' are confirming now. Leave your email and we\'ll tell you as soon as their times open.</p><label for="spd-wait-email" style="font-weight:700;font-size:14px">Email</label><input id="spd-wait-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><button class="spd-btn spd-btn-gold" type="button" id="spd-wait-go">Tell me when it opens</button>', B("spd-m-wait"), h("spd-wait-go").onclick = function() {
-       var t = h("spd-wait-email").value.trim();
-       /^\S+@\S+\.\S+$/.test(t) ? h("spd-m-wait-body").innerHTML = '<p class="spd-serif" style="font-size:26px">You\'re on the list.</p><p>We\'ll email <b>' + T(t) + "</b> when agents for " + T(ER(e)) + " are announced. (Demo: nothing was sent.)</p>" : A("Enter a valid email")
+       PBW(e, "", "when agents for " + ER(e) + " are announced")
       }
      }(n.getAttribute("data-spd-notify"));
      else if (n.hasAttribute("data-spd-slot")) {
@@ -357,8 +261,7 @@
      else if (n.hasAttribute("data-spd-wait")) h("spd-m-wait-title").textContent = "Join the waitlist", t = n.getAttribute("data-spd-wait"), s = a.filter(function(e) {
       return e.id === t
      })[0], h("spd-m-wait-body").innerHTML = "<p>" + T(s.name) + '\'s pitch times are full. Leave your email and you\'ll be first to hear if a time opens up.</p><label for="spd-wait-email" style="font-weight:700;font-size:14px">Email</label><input id="spd-wait-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><button class="spd-btn spd-btn-gold" type="button" id="spd-wait-go">Join the waitlist</button>', B("spd-m-wait"), h("spd-wait-go").onclick = function() {
-      var e = h("spd-wait-email").value.trim();
-      /^\S+@\S+\.\S+$/.test(e) ? h("spd-m-wait-body").innerHTML = '<p class="spd-serif" style="font-size:26px">You\'re on the list.</p><p>We\'ll email <b>' + T(e) + "</b> the moment a time with " + T(s.name) + " opens. (Demo: nothing was sent.)</p>" : A("Enter a valid email")
+      PBW(EVO(s.date), s.slug, "if a time with " + s.name + " opens")
      };
      else if (n.hasAttribute("data-spd-addon")) ! function(e) {
       l.addons[e] ? (delete l.addons[e], A("Removed from cart"), j()) : ("bundle" === e && (delete l.addons.workshop, delete l.addons.practice), "workshop" === e && l.addons.practice || "practice" === e && l.addons.workshop ? (delete l.addons.workshop, delete l.addons.practice, l.addons.bundle = !0, A("Switched to the Pitch Package: you save " + y(SV())), j(!0)) : "workshop" !== e && "practice" !== e || !l.addons.bundle ? (l.addons[e] = !0, A("Added to cart"), j(!0)) : A("Already in your Pitch Package"))
@@ -399,15 +302,15 @@
       e && e.focus()
      }, 50)
     }, h("spd-scrim").onclick = Y, h("spd-checkout").onclick = function() {
-     if (CN()) {
+     if (CN() && LV.on) {
       Y(), c = Date.now() + 12e5;
       var e = "";
-      l.pitches.length && LV.on && (e += "<p>When you continue, we hold " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + " for you for 20 minutes while you pay.</p>"), l.pitches.length && !LV.on && (e += "<p>We're holding " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + ' for you while you pay.</p><div class="spd-timer" id="spd-timer">20:00</div><p style="text-align:center;font-size:13px;color:var(--muted)">Held under your email until the timer runs out</p>'), l.member && LV.on && LSI() && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices apply to the email on your Academy membership.</p></div>'), l.member && !(LV.on && LSI()) && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices in your total apply once you sign in with your Academy account. Not a member? Join first and your member prices carry over.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join · $33/month</a></div>'), e += '<label for="spd-co-email" style="font-weight:700;font-size:14px">Email for your StoryCraft account</label><input id="spd-co-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><p class="spd-co-note">Your bookings live in your StoryCraft account. Checkout creates one if you don\'t have one yet.</p>', z().forEach(function(t) {
+      l.pitches.length && LV.on && (e += "<p>When you continue, we hold " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + " for you for 20 minutes while you pay.</p>"), l.member && LV.on && LSI() && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices apply to the email on your Academy membership.</p></div>'), l.member && !(LV.on && LSI()) && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices in your total apply once you sign in with your Academy account. Not a member? Join first and your member prices carry over.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join · $33/month</a></div>'), e += '<label for="spd-co-email" style="font-weight:700;font-size:14px">Email for your StoryCraft account</label><input id="spd-co-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><p class="spd-co-note">Your bookings live in your StoryCraft account. Checkout creates one if you don\'t have one yet.</p>', z().forEach(function(t) {
        var a = "p" === t.k ? t.a.name + " · " + R(new Date(t.p.time)) : "fb" === t.k ? "Live Pre-Read upgrade · " + t.a.name : "slam" === t.k ? "First Pages Slam page · " + R(SD(t.ev)) : "pif" === t.k ? "Pay it forward: scholarship pitches" : "panel" === t.ad.id ? t.ad.name + " · " + E(S(l.addons.panel)) : t.ad.name;
        e += '<div class="spd-mini-row"><span>' + T(a) + "</span><span>" + (t.amt ? y(t.amt) : "Included") + "</span></div>"
       }), e += '<div class="spd-total" style="margin-top:12px"><span>Total</span><span>' + y(U()) + "</span></div>", l.pitches.length && !l.addons.bundle && !l.addons.workshop && !l.addons.practice && (e += '<div class="spd-prep"><b>Walk in ready: add the Pitch Package</b><span>The self-paced pitching course plus a 30-minute practice session with a story coach before Pitch Day. ' + y(O(s.filter(function(e) {
        return "bundle" === e.id
-      })[0])) + ", " + y(SV()) + ' less than buying them separately.</span><button class="spd-btn spd-btn-line spd-btn-sm" type="button" id="spd-prepadd">Add to my order</button></div>'), e += '<label class="spd-chk spd-chk-top" style="margin-top:16px"><input type="checkbox" id="spd-co-ai"><span><b>My pitch and pages are my own writing.</b> I won\'t share AI-generated work with Pitch Day agents.</span></label><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-co-coc"><span>I agree to the Pitch Days Code of Conduct.</span></label><details class="spd-cocin"><summary>Read the Code of Conduct</summary>' + COC() + "</details>", e += '<button class="spd-btn spd-btn-gold" type="button" id="spd-pay" style="width:100%;justify-content:center">Continue to secure checkout</button>', LV.on || (e += '<div class="spd-note">Demo: on the live page this button opens the Kajabi checkout. Here it shows the confirmation a writer receives after paying.</div>'), h("spd-m-checkout-title").textContent = l.pitches.length ? "Your times are on hold" : "Review your order", h("spd-m-checkout-body").innerHTML = e, LV.on && LVE(), h("spd-prepadd") && (h("spd-prepadd").onclick = function() {
+      })[0])) + ", " + y(SV()) + ' less than buying them separately.</span><button class="spd-btn spd-btn-line spd-btn-sm" type="button" id="spd-prepadd">Add to my order</button></div>'), e += '<label class="spd-chk spd-chk-top" style="margin-top:16px"><input type="checkbox" id="spd-co-ai"><span><b>My pitch and pages are my own writing.</b> I won\'t share AI-generated work with Pitch Day agents.</span></label><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-co-coc"><span>I agree to the Pitch Days Code of Conduct.</span></label><details class="spd-cocin"><summary>Read the Code of Conduct</summary>' + COC() + "</details>", e += '<button class="spd-btn spd-btn-gold" type="button" id="spd-pay" style="width:100%;justify-content:center">Continue to secure checkout</button>', h("spd-m-checkout-title").textContent = l.pitches.length ? "Your times are on hold" : "Review your order", h("spd-m-checkout-body").innerHTML = e, LV.on && LVE(), h("spd-prepadd") && (h("spd-prepadd").onclick = function() {
        l.addons.bundle = !0, j(), A("Pitch Package added"), h("spd-checkout").onclick()
       }), B("spd-m-checkout"), clearInterval(p), p = setInterval(function() {
        var e = h("spd-timer");
@@ -419,31 +322,7 @@
        } else clearInterval(p)
       }, 1e3), h("spd-pay").onclick = function() {
        var e = h("spd-co-email").value.trim();
-       /^\S+@\S+\.\S+$/.test(e) ? h("spd-co-ai").checked && h("spd-co-coc").checked ? (LV.on ? LC : function(e) {
-        clearInterval(p);
-        var t = '<p class="spd-serif" style="font-size:28px;margin-bottom:6px">You\'re booked.</p><p>A confirmation goes to <b>' + T(e) + "</b> with everything below.</p>";
-        BL().forEach(function(b) {
-         var e = l.pitches[b.i0],
-          s = N(e.agent),
-          n = new Date(e.time);
-         t += '<div class="spd-ditem"><div class="spd-ditem-top"><span>' + T(s.name) + "<small>" + k(n) + " · " + w(n) + " · " + DUR(b.n) + (e.fb ? " · Live Pre-Read session" : e.beg ? " · True beginner conversation" : "") + "</small></span></div>" + CAL(e, s, b.n) + "</div>"
-        });
-        var n = s.filter(function(e) {
-         return l.addons[e.id]
-        });
-        n.length && (t += '<div class="spd-dsub">Your add-ons</div>' + n.map(function(e) {
-         return '<div class="spd-mini-row"><span>' + T(e.name) + "</span><span>" + ("practice" === e.id || "bundle" === e.id ? "Booking link sent" : "workshop" === e.id ? "Access in your library" : "panel" === e.id ? T(E(S(l.addons.panel))) + " · calendar invite sent" : "Upload link sent") + "</span></div>"
-        }).join("")), l.slam.length && (t += '<div class="spd-dsub">First Pages Slam</div>' + l.slam.map(function(v) {
-         return '<div class="spd-mini-row"><span>Your first page · ' + T(R(SD(v))) + "</span><span>Upload in My Pitch Days</span></div>"
-        }).join("")), l.pif && (t += '<div class="spd-dsub">Pay it forward</div><div class="spd-mini-row"><span>Thank you. Your $5 helps pay for a scholarship pitch.</span><span>$5</span></div>'), t += '<div class="spd-note" style="background:#e8f1f0">You\'re in the Writers Collective. Watch your email for your invite to the Pitch Day forums and group pitching hours.</div><div class="spd-note">Next: sign in to <b>My Pitch Days</b> with your StoryCraft account. Add your book details for your agents (genre, word count, logline and a short bio)' + (l.pitches.some(function(e) {
-         return e.fb
-        }) ? ", upload your query package for your Live Pre-Read sessions" : "") + " and watch the welcome video before the event. Need to change something? Change times or agents there until your schedule locks 7 days before Pitch Day.</div><a class=\"spd-btn spd-btn-gold spd-btn-sm\" href=\"" + d + "\">Sign in to My Pitch Days</a>", h("spd-m-checkout-title").textContent = "Confirmation (demo)", h("spd-m-checkout-body").innerHTML = t, l.pitches.forEach(function(e) {
-         var t = a.filter(function(t) {
-          return t.id === e.agent
-         })[0];
-         t.booked.indexOf(e.idx) < 0 && t.booked.push(e.idx)
-        }), l.pitches = [], l.addons = {}, l.slam = [], l.pif = !1, j()
-       })(e) : A("Check both boxes to continue") : A("Enter a valid email")
+       /^\S+@\S+\.\S+$/.test(e) ? h("spd-co-ai").checked && h("spd-co-coc").checked ? LC(e) : A("Check both boxes to continue") : A("Enter a valid email")
       }
      }
     }, h("spd-member-toggle").onchange = function() {
@@ -694,7 +573,7 @@
      return '<div class="spd-review"><p><b>Hate having to perform on the spot?</b> Book any open time, then make it a Live Pre-Read session in your cart. Send your letter and first 5 pages ahead and use your ten minutes with ' + T(e.name.split(" ")[0]) + " for feedback and a request decision. +" + y(n) + ".</p></div>"
     }(t)) + "</div>", o.innerHTML = r, e.appendChild(o)
    })
-   }), P()) : e.innerHTML = '<div class="spd-soon"><p class="spd-serif">Agents for ' + T(ER(l.date)) + ' are confirming now.</p><p>We announce each Pitch Day\'s agents about three months ahead. Leave your email and we\'ll tell you when times open, or book an earlier date above.</p><button type="button" class="spd-btn spd-btn-gold" data-spd-notify="' + l.date + '">Tell me when agents are announced</button></div>'
+   }), P()) : e.innerHTML = '<div class="spd-soon"><p class="spd-serif">Agents for ' + T(ER(l.date)) + ' are confirming now.</p><p>We announce each Pitch Day\'s agents about three months ahead. Leave your email and we\'ll tell you when times open.</p><button type="button" class="spd-btn spd-btn-gold" data-spd-notify="' + l.date + '">Tell me when agents are announced</button></div>'
   }
 
   function O(e) {
@@ -816,7 +695,7 @@
      var d = h("spd-member-cart");
      d && (d.onchange = function() {
       F(d.checked)
-     }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN()
+     }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN() || !LV.on, h("spd-checkout").textContent = LV.on || !CN() ? "Check out" : "Checkout opens when agents are announced"
     }(), h("spd-memnote").innerHTML = l.member ? b(!1) : "";
    SLR(), LVP();
    var t = CN();
@@ -893,8 +772,8 @@
 
 
   // ---- Live booking (Supabase pitch-day function + Kajabi Cart) ----
-  // Until a Pitch Day is open in the backend, the page stays in preview mode with the
-  // sample agents above. Once one is open, every Pitch Day shows only real agents.
+  // Agents and times come only from the backend. Until a Pitch Day is open (or in test mode with the
+  // test link), every date says its agents are being confirmed, and checkout stays closed.
 
   function SG(k) {
    try {
@@ -1204,12 +1083,12 @@
      b.n > 1 && f.use && (it.purpose = f.use), items.push(it)
     }
    });
-   LV.busy = !0, btn.disabled = !0, btn.textContent = items.length ? "Holding your times…" : slam.length ? "Holding your Slam spot…" : "Opening checkout…", CM("");
-   SS("email", em);
-   var cart = SG("cart");
    var slam = l.slam.filter(function(e) {
     return LV.events[e]
    });
+   LV.busy = !0, btn.disabled = !0, btn.textContent = items.length ? "Holding your times…" : slam.length ? "Holding your Slam spot…" : "Opening checkout…", CM("");
+   SS("email", em);
+   var cart = SG("cart");
    (items.length || slam.length ? LJ(LV.api, {
     method: "POST",
     headers: {
@@ -1467,6 +1346,23 @@
      ok: !1,
      error: "network"
     }
+   })
+  }
+
+  // Saves an email to a Pitch Day's "tell me" list, or to one agent's waitlist.
+  function PBW(ev, agent, what) {
+   var em = h("spd-wait-email").value.trim(),
+    b = h("spd-wait-go"),
+    was = b.textContent;
+   if (!/^\S+@\S+\.\S+$/.test(em)) return void A("Enter a valid email");
+   b.disabled = !0, b.textContent = "Saving…";
+   PBA("interest", {
+    email: em,
+    event: ev,
+    agent: agent
+   }).then(function(d) {
+    if (!d.ok) return b.disabled = !1, b.textContent = was, void A("too_many" === d.error ? "Too many tries. Wait a little, then try again." : PBE[d.error] || PBE.server);
+    h("spd-m-wait-body").innerHTML = '<p class="spd-serif" style="font-size:26px">You\'re on the list.</p><p>We\'ll email <b>' + T(em) + "</b> " + T(what) + ".</p>"
    })
   }
 

@@ -38,7 +38,7 @@
   function saveSession(s) { ls(KEY, s ? JSON.stringify(s) : null); }
   S.test = (function () {
     var m = /[?&]test=([\w-]{8,64})/.exec(location.search), v = '';
-    try { if (m) sessionStorage.setItem('mpd-test', m[1]); else v = sessionStorage.getItem('mpd-test') || ''; } catch (e) {}
+    try { if (m) (sessionStorage.setItem('mpd-test', m[1]), sessionStorage.setItem('spd-test', m[1])); else v = sessionStorage.getItem('mpd-test') || ''; } catch (e) {}
     return m ? m[1] : v;
   })();
 

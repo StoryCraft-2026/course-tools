@@ -97,12 +97,28 @@
       (e.booking_open ? 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric' })) + '.' : e.over ? '' : 'Nothing can be awarded unless this Pitch Day is open for booking.') + '</p>' +
       '<div class="pda-tiles"><div class="pda-tile"><b>' + left + '</b>scholarship ' + (left === 1 ? 'time' : 'times') + ' left to award, of ' + p.total + '</div><div class="pda-tile"><b>' + p.live + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + wl.length + '</b>on the waitlist</div></div></div>';
 
+    h += agentsHtml(e, d.day);
     if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, left); }).join('');
     h += listHtml('Waitlist', 'In the order they applied. When a time comes back, the next writer gets it and an email, with no click from you.', by('waitlisted'));
     h += listHtml('Approved', '', appr);
     h += listHtml('Declined', '', dec);
-    h += moneyHtml(e, a, d) + totalsHtml(d.totals);
+    h += moneyHtml(e, a, d) + totalsHtml(d.totals) + interestHtml(d.day.interest);
     $('pda-main').innerHTML = h;
+  }
+
+  function agentsHtml(e, day) {
+    var pend = day.agents.filter(function (g) { return g.status === 'pending'; }).length, word = { pending: 'Waiting', confirmed: 'Confirmed', cancelled: 'Cancelled' };
+    return '<div class="pda-card"><h2 style="font-size:28px">Agents' + (pend ? ' <span class="pda-pill pda-p-pending">' + pend + ' to confirm</span>' : '') + '</h2>' +
+      (day.agents.length ? '<p class="pda-small pda-muted" style="margin:4px 0 0">Writers see an agent only after you confirm them. An agent you’ve confirmed once is confirmed automatically for Pitch Days they add later.</p>' + day.agents.map(function (g) {
+        return '<div class="pda-row2"><div><b>' + esc(g.name) + '</b>' + (g.agency ? ' · ' + esc(g.agency) : '') + ' <span class="pda-pill pda-p-' + esc(g.status) + '">' + (word[g.status] || esc(g.status)) + '</span><div class="pda-small pda-muted">' + esc(g.email) + '<br>' + plural(g.times, 'time') + ' · ' + g.booked + ' booked' + (g.beginners ? ' · takes true beginners' : '') + (g.preread ? ' · takes Live Pre-Reads' : '') + '</div></div>' +
+          (g.status === 'pending' ? '<button type="button" class="pda-btn pda-gold pda-sm" data-agent="' + esc(g.id) + '">Confirm</button>' : '') + '</div>';
+      }).join('') : '<p class="pda-muted" style="margin:6px 0 0">No agents have signed up for this Pitch Day yet.</p>') +
+      (e.test ? '<div class="pda-do"><div class="pda-actions"><button type="button" class="pda-btn pda-line pda-sm" data-a="packets">' + (day.packets_early ? 'Close packets again' : 'Open writer packets now') + '</button><span class="pda-small pda-muted">' + (day.packets_early ? 'Test only. Agents see packets now, and writers can’t change the book on a pitch.' : 'Test only. Packets normally open 5 days before. This lets you check what agents see.') + '</span></div></div>' : '') + '</div>';
+  }
+
+  function interestHtml(list) {
+    if (!list.length) return '';
+    return '<div class="pda-card"><h2 style="font-size:28px">Waiting to hear from you <span class="pda-muted" style="font-size:20px">' + list.length + '</span></h2><p class="pda-small pda-muted" style="margin:4px 0 0">People who asked for an email when agents are announced or a time opens. These emails aren’t automatic yet, so copy the addresses into your own message.</p><details><summary>Show emails</summary>' + list.map(function (i) { return '<div class="pda-small">' + esc(i.email) + ' <span class="pda-muted">· ' + (i.agent ? 'waitlist for ' + esc(i.agent) : 'agents announced') + ' · ' + esc(day(i.at)) + '</span></div>'; }).join('') + '</details></div>';
   }
 
   function details(x) {
@@ -184,12 +200,23 @@
         (d.mail && d.mail.failed ? ' The email didn’t go out; we retry every hour.' : d.mail && d.mail.sent ? ' Email sent.' : ''));
     });
   }
+  function act(btn, action, body, done) {
+    if (S.busy) return;
+    S.busy = btn.disabled = true; body.event = S.event;
+    api(action, body).then(function (d) {
+      S.busy = false;
+      if (!d.ok) { btn.disabled = false; return toast(errText(d)); }
+      var y = window.scrollY; show(d); window.scrollTo(0, y); toast(done);
+    });
+  }
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-a],[data-ev],[data-do]'), v;
+    var t = e.target.closest('[data-a],[data-ev],[data-do],[data-agent]'), v;
     if (!t) return;
     if ((v = t.getAttribute('data-ev'))) { if (!S.busy) load(v); return; }
     if ((v = t.getAttribute('data-do'))) return decide(t, v);
+    if ((v = t.getAttribute('data-agent'))) return act(t, 'admin_confirm_agent', { agent: v }, 'Confirmed. Writers can see them once the Pitch Day is open.');
     v = t.getAttribute('data-a');
+    if (v === 'packets') { var on = !S.data.day.packets_early; return act(t, 'admin_test_packets', { on: on }, on ? 'Packets are open for this test Pitch Day.' : 'Packets are back to 5 days before.'); }
     if (v === 'restart') { S.step = 'email'; signIn(); }
     if (v === 'reload') load();
     if (v === 'signout') { api('admin_sign_out'); S.session = null; S.data = null; ls(null); S.step = 'email'; signIn('You’re signed out.'); }
