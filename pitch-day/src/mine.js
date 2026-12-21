@@ -284,7 +284,7 @@
       var e = ev(a.event) || {}, cs = schCredits(a.event), booked = mine().filter(function (b) { return b.scholarship && b.event === a.event; }).length;
       var name = e.day1 ? 'Pitch Day · ' + evTitle(e) : a.event, t = '', btn = '';
       if (a.status === 'submitted') t = 'We have your application, sent ' + esc(shortDate(a.at)) + '. We review them in the order they arrive and email you either way.';
-      else if (a.status === 'declined') t = 'We weren’t able to offer you a scholarship pitch for this Pitch Day. You’re welcome to apply again for a later one.';
+      else if (a.status === 'declined') t = 'We weren’t able to offer you a scholarship pitch for this Pitch Day. You’re welcome to apply again for a later one. If your draft isn’t finished, the <a href="https://www.storycraftacademy.org/novel-lab">Storymetrics Six-Month Novel Lab</a> takes you through writing it. If the book is done and the pitch needs work, try a <a href="/pitch-days#spd-addons">practice session with a story coach</a>.';
       else if (cs.length) {
         t = '<b>You have ' + plural(cs.length, 'scholarship pitch', 'scholarship pitches') + ' to book.</b> Choose by ' + esc(untilTime(cs[0].expires_at)) + ', or ' + (cs.length > 1 ? 'they go' : 'it goes') + ' to the next writer waiting.';
         if (e.booking_open) btn = '<button type="button" class="mpd-btn mpd-gold" data-mpd-sch="' + esc(cs[0].id) + '">Choose my time</button>';
