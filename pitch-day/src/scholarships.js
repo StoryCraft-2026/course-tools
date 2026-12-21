@@ -1,4 +1,5 @@
-// StoryCraft Pitch Days scholarship review (/pitch-days-scholarships): for StoryCraft only.
+// StoryCraft Pitch Days review page (/pitch-days-scholarships): for StoryCraft only. Two tabs: Agents (confirm
+// sign-ups) and Scholarships. ?view=agents&event=2027-05 opens one directly (the new-agent email links there).
 // Sign in with a code sent to an address in app_settings.admin_emails. Applications are listed in the
 // order they arrived. Approve, Approve as true beginner, or Decline; the writer is emailed at once.
 (function () {
@@ -6,7 +7,8 @@
   var root = document.getElementById('pda-root');
   if (!root) return;
   var API = 'https://npvnnwusawhymxxznvrw.supabase.co/functions/v1/scholarships', KEY = 'pda-session-v1';
-  var S = { session: null, data: null, email: '', step: 'email', event: null, busy: false };
+  var S = { session: null, data: null, email: '', step: 'email', event: null, view: '', busy: false };
+  try { var q = new URLSearchParams(location.search); S.event = q.get('event') || null; S.view = /^(agents|scholarships)$/.test(q.get('view')) ? q.get('view') : ''; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -48,7 +50,7 @@
       (note ? '<div class="pda-msg pda-show pda-' + (bad ? 'err' : 'warn') + '" role="alert">' + esc(note) + '</div>' : '') +
       '<form id="pda-f" novalidate>' + (first
         ? '<div class="pda-f"><label for="pda-email">StoryCraft email</label><input class="pda-in" id="pda-email" type="email" autocomplete="email" value="' + esc(S.email) + '"></div><button class="pda-btn pda-gold">Email me a code</button>'
-        : '<p class="pda-muted">If <b>' + esc(S.email) + '</b> can review scholarships, a 6-digit code is on its way. It works for 10 minutes.</p><div class="pda-f"><label for="pda-code">6-digit code</label><input class="pda-in pda-code" id="pda-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div><div class="pda-actions"><button class="pda-btn pda-gold">Sign in</button><button type="button" class="pda-link" data-a="restart">Start over</button></div>') +
+        : '<p class="pda-muted">If <b>' + esc(S.email) + '</b> is on the review list, a 6-digit code is on its way. It works for 10 minutes.</p><div class="pda-f"><label for="pda-code">6-digit code</label><input class="pda-in pda-code" id="pda-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div><div class="pda-actions"><button class="pda-btn pda-gold">Sign in</button><button type="button" class="pda-link" data-a="restart">Start over</button></div>') +
       '</form></div>';
     var f = $(first ? 'pda-email' : 'pda-code'); f && f.focus();
   }
@@ -73,7 +75,7 @@
 
   // ---- data -----------------------------------------------------------------------------------
   function load(ev, keep) {
-    if (!keep) $('pda-main').innerHTML = '<p class="pda-muted"><span class="pda-spin"></span>Loading applications…</p>';
+    if (!keep) $('pda-main').innerHTML = '<p class="pda-muted"><span class="pda-spin"></span>Loading…</p>';
     return api('admin_data', { event: ev || S.event }).then(function (d) {
       if (d.ok) return show(d);
       if (S.session) $('pda-main').innerHTML = '<div class="pda-card"><div class="pda-msg pda-show pda-err">' + esc(errText(d)) + '</div><button type="button" class="pda-btn pda-line" data-a="reload">Try again</button></div>';
@@ -82,33 +84,43 @@
   function show(d) { S.data = d; S.event = d.event; render(); }
   function cur() { return S.data.events.filter(function (e) { return e.id === S.data.event; })[0]; }
 
+  // Opens on Agents when only agents are waiting; after that it stays where you left it.
+  function defaultView() {
+    var ag = 0, ap = 0;
+    S.data.events.forEach(function (x) { ag += x.agents_waiting || 0; ap += x.waiting; });
+    return ag && !ap ? 'agents' : 'scholarships';
+  }
+
   function render() {
     var d = S.data, e = cur(), p = d.pool, a = d.accounts, left = Math.max(0, p.free - p.live);
     $('pda-who').innerHTML = '<span>' + esc(d.who) + '</span><button type="button" class="pda-btn pda-ghost" data-a="signout">Sign out</button>'; $('pda-who').hidden = false;
     $('pda-test').hidden = !e.test;
     var by = function (s) { return d.apps.filter(function (x) { return x.status === s; }); };
     var wait = by('submitted'), appr = by('approved'), wl = d.apps.filter(function (x) { return x.approved > x.issued; }), dec = by('declined');
-    var h = '<div class="pda-evs" role="tablist">' + d.events.map(function (x) {
-      return '<button type="button" class="pda-dtab" role="tab" aria-selected="' + (x.id === d.event) + '" data-ev="' + esc(x.id) + '">' + esc(evName(x)) + '<small>' + (x.waiting ? x.waiting + ' to review' : x.apps_open ? 'Applications open' : x.over ? 'Finished' : 'Nothing to review') + (x.test ? ' · Test' : '') + '</small></button>';
+    if (!S.view) S.view = defaultView();
+    var agv = S.view === 'agents', sum = function (k) { return d.events.reduce(function (n, x) { return n + (x[k] || 0); }, 0); };
+    var tab = function (v, name, n) { return '<button type="button" role="tab" data-view="' + v + '" aria-selected="' + (S.view === v) + '">' + name + (n ? ' <span class="pda-pill pda-p-pending">' + n + '</span>' : '') + '</button>'; };
+    var h = '<div class="pda-views" role="tablist">' + tab('agents', 'Agents', sum('agents_waiting')) + tab('scholarships', 'Scholarships', sum('waiting')) + '</div><div class="pda-evs" role="tablist">' + d.events.map(function (x) {
+      return '<button type="button" class="pda-dtab" role="tab" aria-selected="' + (x.id === d.event) + '" data-ev="' + esc(x.id) + '">' + esc(evName(x)) + '<small>' + (agv ? (x.agents_waiting ? x.agents_waiting + ' to confirm' : 'No one waiting') : x.waiting ? x.waiting + ' to review' : x.apps_open ? 'Applications open' : x.over ? 'Finished' : 'Nothing to review') + (x.test ? ' · Test' : '') + '</small></button>';
     }).join('') + '</div>';
+    if (agv) { $('pda-main').innerHTML = h + agentsHtml(e, d.day) + interestHtml(d.day.interest); return; }
 
     h += '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">' + (wait.length ? plural(wait.length, 'application') + ' to review' : 'All caught up') + '</h2>' +
       '<p class="pda-muted pda-small" style="margin:6px 0 0">' + (e.apps_open ? 'Applications close at the start of ' + esc(day(e.apps_close, { weekday: 'long', month: 'long', day: 'numeric' })) + '. ' : e.booking_open ? 'Applications have closed. ' : '') +
       (e.booking_open ? 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric' })) + '.' : e.over ? '' : 'Nothing can be awarded unless this Pitch Day is open for booking.') + '</p>' +
       '<div class="pda-tiles"><div class="pda-tile"><b>' + left + '</b>scholarship ' + (left === 1 ? 'time' : 'times') + ' left to award, of ' + p.total + '</div><div class="pda-tile"><b>' + p.live + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + wl.length + '</b>on the waitlist</div></div></div>';
 
-    h += agentsHtml(e, d.day);
     if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, left); }).join('');
     h += listHtml('Waitlist', 'In the order they applied. When a time comes back, the next writer gets it and an email, with no click from you.', by('waitlisted'));
     h += listHtml('Approved', '', appr);
     h += listHtml('Declined', '', dec);
-    h += moneyHtml(e, a, d) + totalsHtml(d.totals) + interestHtml(d.day.interest);
+    h += moneyHtml(e, a, d) + totalsHtml(d.totals);
     $('pda-main').innerHTML = h;
   }
 
   function agentsHtml(e, day) {
     var pend = day.agents.filter(function (g) { return g.status === 'pending'; }).length, word = { pending: 'Waiting', confirmed: 'Confirmed', cancelled: 'Cancelled' };
-    return '<div class="pda-card"><h2 style="font-size:28px">Agents' + (pend ? ' <span class="pda-pill pda-p-pending">' + pend + ' to confirm</span>' : '') + '</h2>' +
+    return '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">Agents' + (pend ? ' <span class="pda-pill pda-p-pending">' + pend + ' to confirm</span>' : '') + '</h2>' +
       (day.agents.length ? '<p class="pda-small pda-muted" style="margin:4px 0 0">Writers see an agent only after you confirm them. An agent you’ve confirmed once is confirmed automatically for Pitch Days they add later.</p>' + day.agents.map(function (g) {
         return '<div class="pda-row2"><div><b>' + esc(g.name) + '</b>' + (g.agency ? ' · ' + esc(g.agency) : '') + ' <span class="pda-pill pda-p-' + esc(g.status) + '">' + (word[g.status] || esc(g.status)) + '</span><div class="pda-small pda-muted">' + esc(g.email) + '<br>' + plural(g.times, 'time') + ' · ' + g.booked + ' booked' + (g.beginners ? ' · takes true beginners' : '') + (g.preread ? ' · takes Live Pre-Reads' : '') + '</div></div>' +
           (g.status === 'pending' ? '<button type="button" class="pda-btn pda-gold pda-sm" data-agent="' + esc(g.id) + '">Confirm</button>' : '') + '</div>';
@@ -210,8 +222,9 @@
     });
   }
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-a],[data-ev],[data-do],[data-agent]'), v;
+    var t = e.target.closest('[data-view],[data-a],[data-ev],[data-do],[data-agent]'), v;
     if (!t) return;
+    if ((v = t.getAttribute('data-view'))) { S.view = v; render(); return; }
     if ((v = t.getAttribute('data-ev'))) { if (!S.busy) load(v); return; }
     if ((v = t.getAttribute('data-do'))) return decide(t, v);
     if ((v = t.getAttribute('data-agent'))) return act(t, 'admin_confirm_agent', { agent: v }, 'Confirmed. Writers can see them once the Pitch Day is open.');
