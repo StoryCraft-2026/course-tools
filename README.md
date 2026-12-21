@@ -110,4 +110,5 @@ It uses the Storymetrics brand from the Story Clock primer (navy and royal blue,
 The tappable app tour lives here. In Kajabi, code block `1791493600002_1` holds only `<div id="schMount"></div>` and the script tag. Code block `1791493600002_2` holds the in-app mode script (copy in `collective/src/app-mode.html`), which stays in Kajabi so the page hides the download section before it draws.
 
 - **Change the tour's words, circles or screenshots:** edit the `STOPS` list (or `SPRITE`) in `collective/src/tour.js`, or the markup and styles in `collective/src/tour.html`, run `node collective/build.js`, push. Live within about 10 minutes.
+- **"More for your writing" cards** (Storymetrics, the Tracker, Read & Critique) are ordinary Kajabi text blocks in section 1791493600008; edit them in the page editor. The Storymetrics card mentions the Jan 12 free class, so update it after the class.
 - **In-app mode:** open the page from inside the app as `/collective?app=1`. If you change `collective/src/app-mode.html`, paste it into code block `1791493600002_2` too.
