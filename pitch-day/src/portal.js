@@ -466,7 +466,11 @@
       ['Open to queries', 'Closed except for requests'].map(function (o) { return '<option' + (p.open === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div></div>' +
       f('bio', 'Bio', p.bio, { area: 1, rows: 5, ph: 'Third person, 75 to 150 words: your agency, a few clients or sales, and what you’re known for.' }) +
       f('requests', 'How writers send pages you request', p.requests, { area: 1, rows: 2, help: 'Shown to writers you request pages from.' }) +
-      '<div class="apo-row">' + f('links', 'Website and socials', p.links, { opt: 1 }) + f('mswl_url', 'MSWL or submissions page link', p.mswl_url, { opt: 1, ph: 'https://' }) + '</div>' +
+      f('mswl_url', 'MSWL or submissions page link', p.mswl_url, { opt: 1, ph: 'https://' }) +
+      '<div class="apo-lbl">Website and social links <small>(optional)</small></div><p class="apo-help" style="margin:0">Fill in only the ones you’re active on. Just type your handle: the first part of each link is already there. Writers see these on your profile.</p><div class="sc-socs">' +
+      SCSocials.list.map(function (s) {
+        return '<div class="apo-f"><label for="apo-p-s_' + s.k + '">' + s.n + '</label><div class="sc-soc"><span>' + s.pre + '</span><input class="apo-in" id="apo-p-s_' + s.k + '" data-apo-soc="' + s.k + '" value="' + esc((p.socials || {})[s.k] || '') + '" placeholder="' + s.ph + '" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>';
+      }).join('') + '</div>' +
       '<p class="apo-help" style="margin-top:-4px">To change your sign-in email, write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>.</p></div>';
 
     h += '<div class="apo-card"><h2 style="font-size:28px;margin-bottom:4px">Your wishlist</h2><p class="apo-muted apo-small">What writers see on your card when they choose who to book. Tap once for “yes please,” twice for “no.”</p>' +
@@ -505,10 +509,11 @@
     var sections = S.prof.sections.map(function (s) {
       return [s[0].trim(), s[1].split('\n').map(function (l) { return l.replace(/^[\s•\-*]+/, '').trim(); }).filter(Boolean)];
     }).filter(function (s) { return s[0] && s[1].length; });
-    var w0 = S.data.agent.wishlist || {};
+    var w0 = S.data.agent.wishlist || {}, socials = {};
+    SCSocials.list.forEach(function (s) { var x = SCSocials.clean(s.k, v('s_' + s.k)); if (x) socials[s.k] = x; });
     return {
       name: v('name'), agency: v('agency'),
-      profile: { title: v('title'), pronouns: v('pronouns'), phone: v('phone'), cc: v('cc'), bio: v('bio'), requests: v('requests'), links: v('links'), mswl_url: v('mswl_url'), open: v('open'), genre_note: v('genre_note'), likes: v('likes'), topics: v('topics'), teach: !!($('apo-p-teach') && $('apo-p-teach').checked), genres: { y: y, n: n }, tz: S.tz },
+      profile: { title: v('title'), pronouns: v('pronouns'), phone: v('phone'), cc: v('cc'), bio: v('bio'), requests: v('requests'), socials: socials, mswl_url: v('mswl_url'), open: v('open'), genre_note: v('genre_note'), likes: v('likes'), topics: v('topics'), teach: !!($('apo-p-teach') && $('apo-p-teach').checked), genres: { y: y, n: n }, tz: S.tz },
       wishlist: { tags: y.slice(0, 12), short: v('short'), sections: sections, src: w0.src || (v('mswl_url') ? 'MSWL: ' + v('mswl_url') : '') }
     };
   }
@@ -519,11 +524,14 @@
     el.innerHTML = '<h3>' + esc(r.name) + '</h3><p class="apo-muted apo-small" style="margin:0 0 8px">' + esc(r.agency) + '</p>' +
       '<div>' + w.tags.map(function (t) { return '<span class="apo-tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       (w.short ? '<p style="margin-top:6px">' + esc(w.short) + '</p>' : '<p class="apo-muted">Add a one-line wishlist.</p>') +
-      w.sections.map(function (s) { return '<h4>' + esc(s[0]) + '</h4><ul>' + s[1].map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>'; }).join('');
+      w.sections.map(function (s) { return '<h4>' + esc(s[0]) + '</h4><ul>' + s[1].map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>'; }).join('') +
+      (SCSocials.links(r.profile.socials).length ? '<h4>Find ' + esc(first(r.name)) + ' online</h4><p>' + SCSocials.links(r.profile.socials).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.l) + '</a>'; }).join(' · ') + '</p>' : '');
   }
 
   function saveProfile() {
     var r = readProfile();
+    var badSoc = SCSocials.list.filter(function (s) { return !SCSocials.ok(s.k, r.profile.socials[s.k]); })[0];
+    if (badSoc) { $('apo-p-s_' + badSoc.k).focus(); return msg('apo-m-prof', 'Check your ' + badSoc.n + (badSoc.k === 'website' ? ' address. Try something like youragency.com.' : ' handle. Type just the handle, with no spaces.')); }
     if (r.name.length < 2) return msg('apo-m-prof', ERR.name_required);
     if (!r.agency) return msg('apo-m-prof', 'Add your agency.');
     var btn = root.querySelector('[data-apo="save-profile"]'); btn.disabled = true; btn.textContent = 'Saving…';
@@ -612,6 +620,7 @@
 
   root.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.hasAttribute('data-apo-soc')) { t.value = SCSocials.clean(t.getAttribute('data-apo-soc'), t.value); renderPreview(); return; }
     if (t.id === 'apo-tz') { S.tz = t.value; renderDays(); return; }
     if (t.id === 'apo-photo-in') { uploadPhoto(t.files && t.files[0]); t.value = ''; return; }
     if (t.hasAttribute('data-apo-opt')) { S.edit.opts[t.getAttribute('data-apo-opt')] = t.checked; return; }
@@ -627,5 +636,10 @@
 
   // ---- start ----------------------------------------------------------------------------------
   S.session = loadSession();
+  try { // just signed up on /pitch-days-agents: sign in as that agent, not one left over on this device
+    var fresh = (sessionStorage.getItem('apo-email') || '').toLowerCase();
+    sessionStorage.removeItem('apo-email');
+    if (fresh) { S.email = fresh; if (S.session && String(S.session.email).toLowerCase() !== fresh) { saveSession(null); S.session = null; } }
+  } catch (e) {}
   if (S.session) { S.email = S.session.email; load(); } else renderSignIn();
 })();

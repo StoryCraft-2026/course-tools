@@ -585,6 +585,7 @@
           '<div style="margin-top:6px">' + (w.tags || []).slice(0, 8).map(function (t) { return '<span class="mpd-tag">' + esc(t) + '</span>'; }).join('') +
           (p.sch && want.indexOf(a.id) >= 0 ? '<span class="mpd-tag mpd-g">On your list</span>' : '') + (a.beginner ? '<span class="mpd-tag mpd-g">Open to true beginners</span>' : '') + (a.preread ? '<span class="mpd-tag mpd-g">Live Pre-Reads</span>' : '') + '</div>' +
           (w.short ? '<p class="mpd-small" style="margin:6px 0 0">' + esc(w.short) + '</p>' : '') +
+          ((w.links || []).length ? '<p class="mpd-small" style="margin:6px 0 0">' + w.links.filter(function (x) { return x && /^https:\/\//.test(x.u); }).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.l) + '</a>'; }).join(' · ') + '</p>' : '') +
           '<div class="mpd-times">' + (open.length ? Object.keys(days).sort().map(function (k) {
             return '<div class="mpd-daylbl">' + esc(dayLabel(k, { weekday: 'long', month: 'short', day: 'numeric' })) + '</div>' + days[k].sort(function (x, y) { return Date.parse(x.t) - Date.parse(y.t); }).map(function (s) {
               var ms = Date.parse(s.t), clash = myAt(ms), sel = p.slot && p.slot.id === s.id;

@@ -127,37 +127,23 @@
    }), w(t.pitch) && w(t.feedback) && w(t.qletter) && w(t.pages) && w(t.panel) && (o("apd-phnote").style.display = "none"), o("apd-adds").innerHTML = ["A hook I can repeat in one line", "Clear stakes up front", "Recent comps (last 5 years)", "Knowing how it ends", "Voice and personality", "A conversation, not a script", "Why you are the one to write it", "Time left for my questions"].map(function(e) {
     return '<button type="button" class="apd-add" data-apd-like="' + A(e) + '">+ ' + A(e) + "</button>"
    }).join("");
+   o("apd-socs").innerHTML = SCSocials.list.map(function(s) {
+    return '<div class="apd-f"><label for="apd-soc-' + s.k + '">' + s.n + '</label><div class="sc-soc"><span>' + s.pre + '</span><input class="apd-in" id="apd-soc-' + s.k + '" data-k="s_' + s.k + '" data-req="social:' + s.k + '" placeholder="' + s.ph + '" autocapitalize="none" autocorrect="off" spellcheck="false"></div><div class="apd-err">' + ("website" === s.k ? "That doesn't look like a web address. Try something like youragency.com." : "That doesn't look right. Type just your " + s.n + " handle, with no spaces.") + "</div></div>"
+   }).join("");
    var g, y = !1,
     v = ["agAI", "agChanges", "agScore", "agPrivate", "agPromo", "agConduct", "notes"];
    e.addEventListener("click", function(t) {
-    var a = t.target.closest("[data-apd-hr],[data-apd-quick],[data-apd-cap],[data-apd-g],[data-apd-like],[data-apd-est],[data-apd-date],[data-apd-prof],[data-apd-again]");
+    var a = t.target.closest("[data-apd-hr],[data-apd-quick],[data-apd-cap],[data-apd-g],[data-apd-like],[data-apd-est],[data-apd-date],[data-apd-prof]");
     if (a)
-     if (a.hasAttribute("data-apd-again")) {
-      y = !1, n.forEach(function(e) {
-       p.days[e.id] = {
-        hours: [],
-        cap: 12
-       }
-      }), p.panels = [], v.forEach(function(t) {
-       var a = e.querySelector('#apd-f [data-k="' + t + '"]');
-       a && ("checkbox" === a.type ? a.checked = !1 : a.value = "")
-      }), o("apd-success").classList.remove("apd-show"), o("apd-f").style.display = "";
-      var r = o("apd-go");
-      r.disabled = !1, r.textContent = "Sign me up";
-      var i = n.filter(function(e) {
-       return !p.done[e.id]
-      })[0];
-      i && (p.cur = i.id), J(), de(), ae();
-      var s = e.querySelector('[data-apd-sec="3"]');
-      s && s.scrollIntoView({
-       behavior: "smooth",
-       block: "start"
-      })
-     } else {
+     {
       if (a.hasAttribute("data-apd-date")) return p.cur = a.getAttribute("data-apd-date"), J(), void oe();
       if (a.hasAttribute("data-apd-prof")) {
        var c = o("apd-welcome");
-       return "use" === a.getAttribute("data-apd-prof") && c._pr && (ne((d = c._pr).f || {}, !1), d.done && (p.done = d.done), d.g && (p.g = d.g), d.tz && T(d.tz) && (p.tz = d.tz, j(), R()), V(), J(), de(), ae()), void c.classList.remove("apd-show")
+       p.done = {};
+       try {
+        localStorage.removeItem(s)
+       } catch (e) {}
+       return J(), void c.classList.remove("apd-show")
       }
       var d;
       if (a.hasAttribute("data-apd-hr")) {
@@ -201,7 +187,7 @@
       } else if (a.hasAttribute("data-apd-like")) {
        var x = o("apd-likes"),
         L = a.getAttribute("data-apd-like");
-       x.value.indexOf(L) < 0 && (x.value = (x.value.trim() ? x.value.trim() + "\n" : "") + "• " + L), x.focus()
+       x.value.indexOf(L) < 0 && (x.value = (x.value.trim() ? x.value.trim() + "\n" : "") + "• " + L), x.classList.contains("apd-bad") && ue(x, ie(x)), x.focus()
       } else if (a.hasAttribute("data-apd-est")) {
        var D = a.getAttribute("data-apd-est").split("|"),
         q = p.est,
@@ -227,7 +213,11 @@
     t.classList.contains("apd-bad") && ue(t, ie(t)), de(), oe()
    }), e.addEventListener("focusout", function(e) {
     var t = e.target;
-    t.hasAttribute && t.hasAttribute("data-req") && "checkbox" !== t.type && (t.value || "").trim() && ue(t, ie(t))
+    if (!t.hasAttribute || !t.hasAttribute("data-req") || "checkbox" === t.type || !(t.value || "").trim()) return;
+    var sk = 0 === t.getAttribute("data-req").indexOf("social:") && t.getAttribute("data-req").slice(7);
+    if (sk && SCSocials.ok(sk, t.value)) t.value = SCSocials.clean(sk, t.value), oe();
+    if ("apd-likes" === t.id && e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#apd-adds")) return;
+    ue(t, ie(t))
    }), o("apd-f").addEventListener("submit", function(t) {
     t.preventDefault();
     var r = [];
@@ -261,7 +251,9 @@
       var e = K(),
        t = p.tz,
        a = HSP ? "Uploaded with the sign-up (saved with their Pitch Days profile)" : "Not uploaded",
-       r = ["Agency: " + te("agency"), "Title: " + te("title"), "Pronouns: " + (te("pronouns") || "-"), "Assistant cc: " + (te("cc") || "-"), "Headshot: " + a, "Website and socials: " + (te("links") || "-"), "Currently: " + te("open"), "How writers send requested pages: " + te("requests"), "", "Bio:", te("bio")].join("\n"),
+       r = ["Agency: " + te("agency"), "Title: " + te("title"), "Pronouns: " + (te("pronouns") || "-"), "Assistant cc: " + (te("cc") || "-"), "Headshot: " + a, "Website and socials: " + (SCSocials.links(SV()).map(function(x) {
+        return x.u
+       }).join(", ") || "-"), "Currently: " + te("open"), "How writers send requested pages: " + te("requests"), "", "Bio:", te("bio")].join("\n"),
        o = [];
       n.forEach(function(e) {
        var a = z(e.id);
@@ -306,7 +298,9 @@
       redirect: "follow"
      }).then(function(e) {
       if (!e.ok || !e.redirected && !/thank/i.test(e.url || "")) throw new Error("status " + e.status);
-      fe(l), SU.then(SPN)
+      return SU.then(function(r) {
+       fe(l), SPN(r)
+      })
      }).catch(function() {
       f.disabled = !1, f.textContent = "Sign me up";
       try {
@@ -458,7 +452,7 @@
       phone: te("phone"),
       cc: te("cc"),
       bio: te("bio"),
-      links: te("links"),
+      socials: SV(),
       open: te("open"),
       requests: te("requests"),
       mswl: te("mswl"),
@@ -511,10 +505,16 @@
    }
   }
 
-  // After sign-up: an agent already on file manages new hours in the portal.
+  // After sign-up: more dates and changes happen in the Agent Portal, which gets their email from here.
   function SPN(r) {
    var el = o("apd-s-portal");
-   if (el && r && r.ok) el.innerHTML = r.existing ? '<b>You already have a StoryCraft Pitch Days profile with this email,</b> so we didn\'t change it here. To add these hours yourself, sign in to your Agent Portal. Your details are already there. (We got this form too, so we can add them for you if you prefer.)<br><a class="apd-btn apd-btn-gold" style="margin-top:10px" href="/pitch-days-agent-portal">Open my Agent Portal</a>' : '<b>Your Agent Portal is ready.</b> Sign in any time with ' + A(te("email")) + ' to change your hours or wishlist. We email you a sign-in code.', el.style.display = ""
+   o("apd-s-conf").style.display = r && r.ok && !r.existing ? "" : "none";
+   if (r && r.ok) {
+    try {
+     sessionStorage.setItem("apo-email", te("email"))
+    } catch (e) {}
+    o("apd-s-more").style.display = "", r.existing && (el.innerHTML = '<b>You already have a StoryCraft Pitch Days profile with this email,</b> so we didn\'t change it here. To add these hours, sign in to your Agent Portal. Your details are already there.', el.style.display = "")
+   } else o("apd-s-more").style.display = "none", el.innerHTML = '<b>We have your form, but your Agent Portal didn\'t finish setting up.</b> Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> and we\'ll set it up for you.', el.style.display = ""
   }
 
   function SC() {
@@ -614,7 +614,20 @@
   }
 
   function S(e) {
-   return (e = (e || "").trim()) ? e.split(/\s+/).length : 0
+   return (e = (e || "").replace(/(^|\s)[•\-*–—]+(?=\s|$)/g, " ").trim()) ? e.split(/\s+/).length : 0
+  }
+
+  function WC(n, min) {
+   return n < min ? n + " of " + min + " words" : n + " words"
+  }
+
+  // The website and social boxes: {instagram: "handle", ...}, only the ones filled in.
+  function SV() {
+   var r = {};
+   return SCSocials.list.forEach(function(s) {
+    var x = SCSocials.clean(s.k, te("s_" + s.k));
+    x && (r[s.k] = x)
+   }), r
   }
 
   function T(e) {
@@ -972,7 +985,7 @@
     return a && a[e.id] && a[e.id].hours && a[e.id].hours.length
    }).map(function(e) {
     return M(e.id, !0)
-   })).length ? "You're signed up for " + r.join(", ").replace(/, ([^,]*)$/, " and $1") + "." : "link" === t ? "We found your details from your last sign-up." : "You signed up for StoryCraft Pitch Days on this device.") + ' Fill in your details from last time, then pick any new dates or hours. You\'ll confirm the agreements again before you send.</p><div class="apd-hero-ctas"><button type="button" class="apd-btn apd-btn-gold" data-apd-prof="use">Fill in my details</button><button type="button" class="apd-btn apd-btn-line" data-apd-prof="no">Start fresh</button></div>'), i.classList.add("apd-show"), i._pr = e
+   })).length ? "You're signed up for " + r.join(", ").replace(/, ([^,]*)$/, " and $1") + "." : "link" === t ? "We found your details from your last sign-up." : "You signed up for StoryCraft Pitch Days on this device.") + ' To add dates or hours, or change your details, use your Agent Portal. Everything you entered is already there.</p><div class="apd-hero-ctas"><a class="apd-btn apd-btn-gold" href="/pitch-days-agent-portal">Open my Agent Portal</a><button type="button" class="apd-btn apd-btn-line" data-apd-prof="no">Start a new sign-up</button></div>'), i.classList.add("apd-show")
   }
 
   function oe() {
@@ -983,7 +996,7 @@
    var t = e.getAttribute("data-req"),
     a = "checkbox" === e.type ? e.checked : (e.value || "").trim(),
     n = !0;
-   return "text" === t ? n = a.length > 1 : "email" === t ? n = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a) : "phone" === t ? n = a.replace(/\D/g, "").length >= 7 : "url" === t ? n = /^https?:\/\/\S+\.\S+/i.test(a) : "check" === t ? n = !!a : t && 0 === t.indexOf("min:") && (n = S(a) >= +t.slice(4)), n
+   return "text" === t ? n = a.length > 1 : "email" === t ? n = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a) : "phone" === t ? n = a.replace(/\D/g, "").length >= 7 : "url" === t ? n = /^https?:\/\/\S+\.\S+/i.test(a) : "check" === t ? n = !!a : t && 0 === t.indexOf("min:") && (n = S(a) >= +t.slice(4)), t && 0 === t.indexOf("social:") && (n = SCSocials.ok(t.slice(7), a)), n
   }
 
   function se() {
@@ -1003,9 +1016,9 @@
     var n = ce(a);
     e.querySelector('[data-apd-sec="' + a + '"]').classList.toggle("apd-done", n), n && t++
    }
-   o("apd-ptext").textContent = t + " of 7 done", o("apd-pbar").style.width = t / 7 * 100 + "%", o("apd-mswl-c").textContent = S(o("apd-mswl").value) + " words";
+   o("apd-ptext").textContent = t + " of 7 done", o("apd-pbar").style.width = t / 7 * 100 + "%", o("apd-mswl-c").textContent = WC(S(o("apd-mswl").value), 30), o("apd-likes-c").textContent = WC(S(o("apd-likes").value), 10);
    var r = S(o("apd-bio").value);
-   o("apd-bio-c").textContent = r + " words" + (r > 180 ? " · a little long" : "")
+   o("apd-bio-c").textContent = WC(r, 20) + (r > 180 ? " · a little long" : "")
   }
 
   function ue(e, t) {

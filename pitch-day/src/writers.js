@@ -255,6 +255,9 @@
         return "<li>" + T(e) + "</li>"
        }).join("") + "</ul>"
       });
+      t.links && t.links.length && (s += "<h4>Find " + T(t.name.split(/\s+/)[0]) + ' online</h4><p style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 14px">' + t.links.map(function(e) {
+       return '<a href="' + T(e.u) + '" target="_blank" rel="noopener" style="text-decoration:underline">' + T(e.l) + "</a>"
+      }).join("") + "</p>");
       var n = I(t);
       s += '<div class="spd-note">' + (n ? n + " of " + t.cap + " times open" + (!1 !== t.preread ? " · Live Pre-Read sessions available" : "") + (t.beginner ? " · Open to true beginners" : "") : "Sold out · waitlist open") + "</div>", s += t.src ? '<p class="spd-src">Summarized from: ' + T(t.src) + ". Check the agent's current submission page before querying.</p>" : "", s += '<div style="margin-top:16px"><a class="spd-btn spd-btn-gold" href="#spd-ag-' + t.id + '" data-spd-close>' + (n ? "Choose a time" : "Join the waitlist") + "</a></div>", h("spd-m-agent-body").innerHTML = s, B("spd-m-agent")
      }(n.getAttribute("data-spd-agent"));
@@ -911,6 +914,9 @@
      short: wl.short || "",
      sections: wl.sections || [],
      src: wl.src || "",
+     links: (wl.links || []).filter(function(x) {
+      return x && /^https:\/\//.test(x.u)
+     }),
      beginner: !!g.beginner,
      preread: g.preread !== !1,
      left: g.days && g.days[day] ? g.days[day].left : null,
