@@ -415,6 +415,14 @@
    return l.member ? PM : PP
   }
 
+  // How many different agents: each agent has one entry per day, so someone taking both days counts once.
+  function NA(x) {
+   var r = {};
+   return x.forEach(function(g) {
+    r[g.slug || g.name] = 1
+   }), Object.keys(r).length
+  }
+
   function SV() {
    var e = function(e) {
     return O(s.filter(function(t) {
@@ -549,7 +557,7 @@
        s += I(e)
       });
       var i = D(GE(e).days[0]);
-      t += '<button type="button" class="spd-dtab" role="tab" aria-selected="' + (l.date === e) + '" data-spd-date="' + e + '"><b>' + T(ER(e)) + "</b><span>Fri + Sat · " + i.getUTCFullYear() + "</span><small>" + (a.length ? a.length + (1 === a.length ? " agent · " : " agents · ") + s + " open" : "Agents coming soon") + "</small>" + (n ? '<i class="spd-dtab-in">' + n + " in cart</i>" : "") + "</button>"
+      t += '<button type="button" class="spd-dtab" role="tab" aria-selected="' + (l.date === e) + '" data-spd-date="' + e + '"><b>' + T(ER(e)) + "</b><span>Fri + Sat · " + i.getUTCFullYear() + "</span><small>" + (a.length ? NA(a) + (1 === NA(a) ? " agent · " : " agents · ") + s + " open" : "Agents coming soon") + "</small>" + (n ? '<i class="spd-dtab-in">' + n + " in cart</i>" : "") + "</button>"
      }), e.innerHTML = t
     }
     h("spd-tz").textContent = "Times shown for " + KU(GE(l.date).days[0]) + " and " + KU(GE(l.date).days[1]) + " in your time zone (" + u.replace(/_/g, " ") + ")."
