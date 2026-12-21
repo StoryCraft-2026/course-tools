@@ -1,0 +1,140 @@
+<style>
+@layer components {
+  .fos-reg:not(:target) { display: none; }
+  .fos-page:has(#registered:target) .fos-signup { display: none; }
+  .fos-field input, .fos-field select { font-size: 16px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fos-hand { transform-origin: 200px 200px; animation: fos-turn 60s linear infinite; }
+    @keyframes fos-turn { to { transform: rotate(360deg); } }
+  }
+}
+</style>
+<main data-nova-custom class="fos-page bg-page font-body text-body">
+
+  <section data-slice="hero" id="save-your-seat" class="relative overflow-hidden bg-[#141a3d] px-gutter pb-14 pt-5 text-[#f3efe4] md:pb-24 md:pt-10">
+    <svg class="pointer-events-none absolute -right-40 -top-24 h-[560px] w-[560px] text-[#d1a456] opacity-[0.13] md:-right-24 md:-top-20 md:h-[720px] md:w-[720px]" viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="200" cy="200" r="196" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="150" stroke-width="1" stroke-dasharray="2 6"/>
+      <g stroke-width="2">
+        <line x1="200" y1="22" x2="200" y2="4"/><line x1="289" y1="46" x2="298" y2="30"/><line x1="354" y1="111" x2="370" y2="102"/><line x1="378" y1="200" x2="396" y2="200"/><line x1="354" y1="289" x2="370" y2="298"/><line x1="289" y1="354" x2="298" y2="370"/><line x1="200" y1="378" x2="200" y2="396"/><line x1="111" y1="354" x2="102" y2="370"/><line x1="46" y1="289" x2="30" y2="298"/><line x1="22" y1="200" x2="4" y2="200"/><line x1="46" y1="111" x2="30" y2="102"/><line x1="111" y1="46" x2="102" y2="30"/>
+      </g>
+      <line class="fos-hand" x1="200" y1="200" x2="200" y2="70" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="200" cy="200" r="6" fill="currentColor"/>
+    </svg>
+
+    <div class="relative mx-auto max-w-[1080px]">
+      <a class="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#d9c493] hover:text-[#f3efe4]" href="/" data-kjb-edit="hero.home_link">StoryCraft Academy</a>
+
+      <div class="fos-reg mt-6 rounded-[14px] border border-[#d1a456]/50 bg-[#1f2a5c] p-6 md:p-8" id="registered">
+        <h2 class="font-heading text-[30px] font-semibold leading-tight text-[#f3efe4]" data-kjb-edit="registered.heading">You're in. See you January 12.</h2>
+        <p class="mt-3 max-w-[560px] text-[16px] leading-relaxed text-[#d6d9ea]" data-kjb-edit="registered.text">Check your inbox for your confirmation and the link to join. Add the class to your calendar so it doesn't slip by.</p>
+        <div class="mt-5" data-kjb-resource="registered.event">
+          {% include 'custom_section_event', event: section.settings.registered__event, hide_date: true, calendar_label: "Add to calendar", calendar_class: 'flex flex-wrap items-center gap-3', calendar_label_class: 'text-[14px] font-semibold text-[#d9c493]', calendar_link_class: 'rounded-full border border-[#d1a456]/60 px-4 py-2 text-[14px] font-semibold text-[#f3efe4] hover:bg-[#d1a456] hover:text-[#141a3d]' %}
+        </div>
+        <div class="mt-7 border-t border-[#d1a456]/30 pt-6">
+          <h3 class="font-heading text-[24px] font-semibold leading-tight text-[#f3efe4]" data-kjb-edit="registered.app_heading">Join the conversation before class</h3>
+          <p class="mt-2 max-w-[560px] text-[16px] leading-relaxed text-[#d6d9ea]" data-kjb-edit="registered.app_text">You're also in the StoryCraft Writers Collective, our free community for writers. Get the app to meet the other writers coming to class and talk about your draft. Sign in with the email you used here.</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a href="https://apps.apple.com/us/app/storycraft-academy/id6760155450" target="_blank" rel="noopener" class="rounded-full bg-[#d1a456] px-5 py-3 text-[14px] font-extrabold text-[#141a3d] hover:bg-[#dcb26a]" data-kjb-edit="registered.app_ios">Get the iPhone app</a>
+            <a href="https://play.google.com/store/apps/details?id=com.kj2148720201.app" target="_blank" rel="noopener" class="rounded-full bg-[#d1a456] px-5 py-3 text-[14px] font-extrabold text-[#141a3d] hover:bg-[#dcb26a]" data-kjb-edit="registered.app_android">Get the Android app</a>
+            <a href="https://www.storycraftacademy.org/products/communities/v2/writerscollective" class="rounded-full border border-[#d1a456]/60 px-5 py-3 text-[14px] font-semibold text-[#f3efe4] hover:bg-[#d1a456] hover:text-[#141a3d]" data-kjb-edit="registered.app_web">Open it in your browser</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 md:mt-14 md:grid-cols-[1.15fr_0.85fr] md:gap-x-14 md:gap-y-8">
+        <div class="md:col-start-1 md:row-start-1 md:self-end">
+          <p class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#d1a456] md:text-[13px]" data-kjb-edit="hero.eyebrow">Free live class</p>
+          <h1 class="mt-3 font-heading text-[42px] font-medium leading-[1.02] tracking-[-0.01em] text-[#f7f3e8] md:mt-4 md:text-[76px]" data-kjb-edit="hero.headline">The Foundations of <em class="italic text-[#e2c27f]">Story</em></h1>
+          <p class="mt-3 max-w-[540px] text-[16px] leading-relaxed text-[#d6d9ea] md:mt-5 md:text-[19px]" data-kjb-edit="hero.intro">Stuck in the middle of a draft? In 90 minutes, Luca Ceccarelli shows you the seven moments where stories turn, so you can see where yours needs work. For pantsers and plotters alike.</p>
+        </div>
+
+        <div class="fos-signup rounded-[18px] bg-[#f7f3e8] p-5 text-[#1a2147] shadow-[0_24px_60px_rgba(5,8,30,0.45)] md:col-start-2 md:row-span-2 md:row-start-1 md:self-center md:p-8">
+          <h2 class="font-heading text-[28px] font-semibold leading-tight text-[#1a2147] md:text-[30px]" data-kjb-edit="hero.form_heading">Save your free seat</h2>
+          <p class="mt-1 text-[15px] leading-relaxed text-[#4a5076]" data-kjb-edit="hero.form_note"><strong class="font-bold text-[#1a2147]">Tue, Jan 12 at 4pm PT / 7pm ET.</strong> No cost and no card. We'll email you the link to join.</p>
+          <div class="fos-field mt-4" data-kjb-resource="hero.form">
+            {% include 'custom_section_form', form: section.settings.hero__form, button_text: "Save my free seat", thank_you_url: "https://www.storycraftacademy.org/free-class#registered", fields_class: 'grid gap-3', input_class: 'w-full rounded-[10px] border border-[#c9c2ad] bg-white px-4 py-3 text-[16px] text-[#1a2147] placeholder:text-[#7a7f99] focus:border-[#b8883a] focus:outline-none', button_class: 'w-full rounded-full bg-[#d1a456] px-6 py-4 text-[16px] font-extrabold text-[#141a3d] hover:bg-[#dcb26a]' %}
+          </div>
+        </div>
+
+        <dl class="grid max-w-[540px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[#d1a456]/30 pt-6 md:col-start-1 md:row-start-2">
+          <div>
+            <dt class="text-[12px] font-bold uppercase tracking-[0.14em] text-[#9aa3c8]" data-kjb-edit="hero.when_label">When</dt>
+            <dd class="mt-1 text-[16px] font-semibold text-[#f3efe4]" data-kjb-edit="hero.when">Tue, January 12</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-bold uppercase tracking-[0.14em] text-[#9aa3c8]" data-kjb-edit="hero.time_label">Time</dt>
+            <dd class="mt-1 text-[16px] font-semibold text-[#f3efe4]" data-kjb-edit="hero.time">4pm PT / 7pm ET</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-bold uppercase tracking-[0.14em] text-[#9aa3c8]" data-kjb-edit="hero.where_label">Where</dt>
+            <dd class="mt-1 text-[16px] font-semibold text-[#f3efe4]" data-kjb-edit="hero.where">Live online, 90 min</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-bold uppercase tracking-[0.14em] text-[#9aa3c8]" data-kjb-edit="hero.cost_label">Cost</dt>
+            <dd class="mt-1 text-[16px] font-semibold text-[#e2c27f]" data-kjb-edit="hero.cost">Free</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section data-slice="outcomes" class="px-gutter py-16 md:py-24">
+    <div class="mx-auto grid max-w-[1080px] gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+      <div>
+        <h2 class="font-heading text-[36px] font-medium leading-[1.08] text-heading md:text-[48px]" data-kjb-edit="outcomes.heading">You'll leave with a map of your story</h2>
+        <p class="mt-4 text-[16px] leading-relaxed text-body md:text-[17px]" data-kjb-edit="outcomes.intro">Bring an idea, a draft in progress or a book you love. You don't need any background in story structure.</p>
+      </div>
+      <ul class="divide-y divide-[#e3dccb] border-y border-[#e3dccb]">
+        <li class="py-5 text-[17px] leading-snug text-heading md:text-[19px]" data-kjb-edit="outcomes.item_1">Your seven Major Beats, mapped on the Story Clock</li>
+        <li class="py-5 text-[17px] leading-snug text-heading md:text-[19px]" data-kjb-edit="outcomes.item_2">The turns that need work, in plain view</li>
+        <li class="py-5 text-[17px] leading-snug text-heading md:text-[19px]" data-kjb-edit="outcomes.item_3">A working logline for your book</li>
+        <li class="py-5 text-[17px] leading-snug text-heading md:text-[19px]" data-kjb-edit="outcomes.item_4">A clear next step for your draft</li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-slice="method" class="bg-[#efe9da] px-gutter py-16 md:py-24">
+    <div class="mx-auto max-w-[1080px]">
+      <h2 class="max-w-[640px] font-heading text-[34px] font-medium leading-[1.1] text-heading md:text-[44px]" data-kjb-edit="method.heading">How the class works</h2>
+      <ol class="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+        <li class="border-t-2 border-[#b8883a] pt-5">
+          <h3 class="font-heading text-[24px] font-semibold leading-snug text-heading" data-kjb-edit="method.step_1_title">Find the seven turns</h3>
+          <p class="mt-2 text-[16px] leading-relaxed text-body" data-kjb-edit="method.step_1_text">Learn the seven moments where stories pivot and place them on the Story Clock.</p>
+        </li>
+        <li class="border-t-2 border-[#b8883a] pt-5">
+          <h3 class="font-heading text-[24px] font-semibold leading-snug text-heading" data-kjb-edit="method.step_2_title">Chart your Constellation™</h3>
+          <p class="mt-2 text-[16px] leading-relaxed text-body" data-kjb-edit="method.step_2_text">See where each turning point helps or hinders your protagonist.</p>
+        </li>
+        <li class="border-t-2 border-[#b8883a] pt-5">
+          <h3 class="font-heading text-[24px] font-semibold leading-snug text-heading" data-kjb-edit="method.step_3_title">Name what drives it</h3>
+          <p class="mt-2 text-[16px] leading-relaxed text-body" data-kjb-edit="method.step_3_text">Use the 3Ps of ARCS to name what drives your story, and turn it into a logline.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section data-slice="teacher" class="px-gutter py-16 md:py-24">
+    <div class="mx-auto grid max-w-[1080px] items-center gap-8 md:grid-cols-[360px_1fr] md:gap-14">
+      <img class="aspect-square w-full max-w-[360px] rounded-[18px] object-cover" src="https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/themes/2162382539/settings_images/3533b8f-3a4-116d-c7ed-0d8ad6a8778_P2040008.JPG" alt="Luca Ceccarelli" loading="lazy" data-kjb-edit="teacher.photo">
+      <div>
+        <p class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#9a7637]" data-kjb-edit="teacher.eyebrow">Your teacher</p>
+        <h2 class="mt-3 font-heading text-[36px] font-medium leading-tight text-heading md:text-[46px]" data-kjb-edit="teacher.name">Luca Ceccarelli</h2>
+        <p class="mt-4 max-w-[560px] text-[16px] leading-relaxed text-body md:text-[17px]" data-kjb-edit="teacher.bio">Luca is a co-founder of StoryCraft Academy and the creator of Storymetrics, StoryCraft's own story framework. After an award-winning career in the film industry, he turned to long-form narrative, and now coaches writers through the frameworks he built.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-slice="close" class="fos-signup bg-[#141a3d] px-gutter py-16 text-[#f3efe4] md:py-24">
+    <div class="mx-auto max-w-[560px] text-center">
+      <h2 class="font-heading text-[36px] font-medium leading-tight text-[#f7f3e8] md:text-[46px]" data-kjb-edit="close.heading">Save your free seat</h2>
+      <p class="mt-3 text-[16px] leading-relaxed text-[#d6d9ea]" data-kjb-edit="close.details">Tuesday, January 12, 4pm PT / 7pm ET. Live online, 90 minutes, free.</p>
+      <div class="fos-field mt-8 text-left" data-kjb-resource="close.form">
+        {% include 'custom_section_form', form: section.settings.close__form, button_text: "Save my free seat", thank_you_url: "https://www.storycraftacademy.org/free-class#registered", fields_class: 'grid gap-3', input_class: 'w-full rounded-[10px] border border-[#d1a456]/40 bg-[#f7f3e8] px-4 py-3.5 text-[16px] text-[#1a2147] placeholder:text-[#7a7f99] focus:border-[#d1a456] focus:outline-none', button_class: 'w-full rounded-full bg-[#d1a456] px-6 py-4 text-[16px] font-extrabold text-[#141a3d] hover:bg-[#dcb26a]' %}
+      </div>
+      <a class="mt-10 inline-block text-[13px] font-semibold uppercase tracking-[0.14em] text-[#9aa3c8] hover:text-[#f3efe4]" href="/" data-kjb-edit="close.home_link">storycraftacademy.org</a>
+    </div>
+  </section>
+
+</main>
+
