@@ -1,0 +1,60 @@
+<!-- In-app mode for the Start Here page.
+     The StoryCraft app's built-in browser can't open new tabs and has no back arrow, so links that leave this page either do nothing or strand people.
+     Link to this page from inside the app as https://www.storycraftacademy.org/collective?app=1
+     In app mode: the download/browser section is hidden, tour links are hidden (the bottom bar covers them), Introductions links become directions, and the buttons in "More for your writing" (section 1791493600008) become web addresses to open in the phone's browser.
+     Add ?app=0 to the address to switch app mode off for this browser session. -->
+<style>
+html.sca-app #section-1791493600003 { display: none !important; }
+html.sca-app #schRoot .sch-link { display: none !important; }
+#section-1791493600008 .sca-addr { display: block !important; margin-top: 12px !important; font-family: Lato, Arial, sans-serif !important; font-size: 15px !important; line-height: 1.45 !important; color: #17231e !important; }
+#schRoot .sca-tip { flex: 1 1 auto !important; align-self: center !important; font-family: Lato, Arial, sans-serif !important; font-size: 15px !important; line-height: 1.45 !important; color: #17231e !important; text-align: center !important; }
+</style>
+<script>
+(function () {
+  var KEY = 'scaApp', on = false;
+  try {
+    var q = new URLSearchParams(location.search).get('app');
+    if (q === '1') sessionStorage.setItem(KEY, '1');
+    if (q === '0') sessionStorage.removeItem(KEY);
+    on = sessionStorage.getItem(KEY) === '1';
+  } catch (e) { on = /[?&]app=1(&|$)/.test(location.search); }
+  if (!on) return;
+  document.documentElement.classList.add('sca-app');
+
+  var TIP = 'Tap <strong>Community</strong> in the bar at the bottom of your screen, then <strong>Introductions</strong>.';
+  function fixTour() {
+    var r = document.getElementById('schRoot');
+    if (!r) return;
+    [].forEach.call(r.querySelectorAll('a.sch-btn.is-gold'), function (a) {
+      var s = document.createElement('span');
+      s.className = 'sca-tip';
+      s.innerHTML = TIP;
+      a.parentNode.replaceChild(s, a);
+    });
+  }
+  function fixPage() {
+    fixTour();
+    var r = document.getElementById('schRoot');
+    if (r && window.MutationObserver) new MutationObserver(fixTour).observe(r, { childList: true, subtree: true });
+    [].forEach.call(document.querySelectorAll('a[href="#section-1791493600003"]'), function (a) {
+      var p = a.closest ? a.closest('p') : null;
+      if (p) p.style.display = 'none';
+    });
+    [].forEach.call(document.querySelectorAll('#section-1791493600008 a[href^="http"]'), function (a) {
+      var s = document.createElement('span');
+      s.className = 'sca-addr';
+      s.innerHTML = 'Open <strong>' + a.getAttribute('href').replace(/^https?:\/\/(www\.)?/, '') + '</strong> in your phone\u2019s browser';
+      a.parentNode.replaceChild(s, a);
+    });
+    [].forEach.call(document.querySelectorAll('a[href*="/channel/ac8367a1"]'), function (a) {
+      if (r && r.contains(a)) return;
+      var s = document.createElement('strong');
+      s.textContent = 'Introductions';
+      a.parentNode.replaceChild(s, a);
+      s.insertAdjacentHTML('afterend', ' (under Community in the bottom bar)');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixPage);
+  else fixPage();
+})();
+</script>

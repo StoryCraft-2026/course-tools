@@ -100,3 +100,14 @@ It uses the Storymetrics brand from the Story Clock primer (navy and royal blue,
 ## Free class pages and emails
 
 `free-class/` holds the page section, event emails and campaign emails for the free Foundations of Story class (`/free-class`). See `free-class/README.md` for how registration flows from the form to the Kajabi event and the Writers Collective.
+
+## Start Here page `/collective`
+
+| Page | Kajabi landing page | Script |
+|---|---|---|
+| Start Here `/collective` | 2151969046 (theme 2165548641) | `https://storycraft-2026.github.io/course-tools/collective/tour.js` |
+
+The tappable app tour lives here. In Kajabi, code block `1791493600002_1` holds only `<div id="schMount"></div>` and the script tag. Code block `1791493600002_2` holds the in-app mode script (copy in `collective/src/app-mode.html`), which stays in Kajabi so the page hides the download section before it draws.
+
+- **Change the tour's words, circles or screenshots:** edit the `STOPS` list (or `SPRITE`) in `collective/src/tour.js`, or the markup and styles in `collective/src/tour.html`, run `node collective/build.js`, push. Live within about 10 minutes.
+- **In-app mode:** open the page from inside the app as `/collective?app=1`. If you change `collective/src/app-mode.html`, paste it into code block `1791493600002_2` too.
