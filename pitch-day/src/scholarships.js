@@ -121,7 +121,7 @@
   function agentsHtml(e, day) {
     var pend = day.agents.filter(function (g) { return g.status === 'pending'; }).length, word = { pending: 'Waiting', confirmed: 'Confirmed', cancelled: 'Cancelled' };
     return '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">Agents' + (pend ? ' <span class="pda-pill pda-p-pending">' + pend + ' to confirm</span>' : '') + '</h2>' +
-      (day.agents.length ? '<p class="pda-small pda-muted" style="margin:4px 0 0">Writers see an agent only after you confirm them. An agent you’ve confirmed once is confirmed automatically for Pitch Days they add later.</p>' + day.agents.map(function (g) {
+      (day.agents.length ? '<p class="pda-small pda-muted" style="margin:4px 0 0">Confirming emails the agent. Writers see an agent only after you confirm them' + (e.test ? ' <b>and this Pitch Day opens</b>. Until then, confirmed agents show only on the ' + (S.data.test_url ? '<a href="' + esc(S.data.test_url) + '" target="_blank" rel="noopener">test version of the Pitch Days page</a>' : 'test version of the Pitch Days page') : '') + '. An agent you’ve confirmed once is confirmed automatically for Pitch Days they add later.</p>' + day.agents.map(function (g) {
         return '<div class="pda-row2"><div><b>' + esc(g.name) + '</b>' + (g.agency ? ' · ' + esc(g.agency) : '') + ' <span class="pda-pill pda-p-' + esc(g.status) + '">' + (word[g.status] || esc(g.status)) + '</span><div class="pda-small pda-muted">' + esc(g.email) + '<br>' + plural(g.times, 'time') + ' · ' + g.booked + ' booked' + (g.beginners ? ' · takes true beginners' : '') + (g.preread ? ' · takes Live Pre-Reads' : '') + '</div></div>' +
           (g.status === 'pending' ? '<button type="button" class="pda-btn pda-gold pda-sm" data-agent="' + esc(g.id) + '">Confirm</button>' : '') + '</div>';
       }).join('') : '<p class="pda-muted" style="margin:6px 0 0">No agents have signed up for this Pitch Day yet.</p>') +
@@ -218,7 +218,7 @@
     api(action, body).then(function (d) {
       S.busy = false;
       if (!d.ok) { btn.disabled = false; return toast(errText(d)); }
-      var y = window.scrollY; show(d); window.scrollTo(0, y); toast(done);
+      var y = window.scrollY; show(d); window.scrollTo(0, y); toast(typeof done === 'function' ? done(d) : done);
     });
   }
   root.addEventListener('click', function (e) {
@@ -227,7 +227,7 @@
     if ((v = t.getAttribute('data-view'))) { S.view = v; render(); return; }
     if ((v = t.getAttribute('data-ev'))) { if (!S.busy) load(v); return; }
     if ((v = t.getAttribute('data-do'))) return decide(t, v);
-    if ((v = t.getAttribute('data-agent'))) return act(t, 'admin_confirm_agent', { agent: v }, 'Confirmed. Writers can see them once the Pitch Day is open.');
+    if ((v = t.getAttribute('data-agent'))) return act(t, 'admin_confirm_agent', { agent: v }, function (d) { return 'Confirmed.' + (d.mail && d.mail.sent ? ' We emailed the agent.' : ' The email to the agent didn’t go out, so let them know yourself.') + (cur().booking_open && !cur().test ? ' Writers can see them now.' : ' Writers see them once this Pitch Day opens.'); });
     v = t.getAttribute('data-a');
     if (v === 'packets') { var on = !S.data.day.packets_early; return act(t, 'admin_test_packets', { on: on }, on ? 'Packets are open for this test Pitch Day.' : 'Packets are back to 5 days before.'); }
     if (v === 'restart') { S.step = 'email'; signIn(); }
