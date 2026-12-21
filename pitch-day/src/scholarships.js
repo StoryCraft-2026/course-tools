@@ -1,4 +1,4 @@
-// StoryCraft Pitch Days review page (/pitch-days-scholarships): for StoryCraft only. Two tabs: Agents (confirm
+// StoryCraft Pitch Days staff review page (/pitch-staff-review): for StoryCraft only. Two tabs: Agents (confirm
 // sign-ups) and Scholarships. ?view=agents&event=2027-05 opens one directly (the new-agent email links there).
 // Sign in with a code sent to an address in app_settings.admin_emails. Applications are listed in the
 // order they arrived. Approve, Approve as true beginner, or Decline; the writer is emailed at once.
