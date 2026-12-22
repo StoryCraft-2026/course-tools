@@ -478,7 +478,7 @@
           : '<input class="mpd-in" id="mpd-b-' + id + '" value="' + esc(val || '') + '"' + (o.mode ? ' inputmode="' + o.mode + '"' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '>') +
         (o.help ? '<div class="mpd-help">' + o.help + '</div>' : '') + '</div>';
     };
-    return '<div class="mpd-book" style="background:#fff;border-color:var(--teal)"><h3 style="margin-bottom:10px">' + (b.id ? 'Edit ' + esc(b.title) : 'Add a book') + '</h3>' +
+    return '<div class="mpd-book" style="background:#F8F6F0;border-color:var(--teal)"><h3 style="margin-bottom:10px">' + (b.id ? 'Edit ' + esc(b.title) : 'Add a book') + '</h3>' +
       f('title', 'Title', b.title) +
       '<div class="mpd-row">' + f('genre', 'Age category and genre', b.genre, { ph: 'Adult romantic fantasy' }) + f('words', 'Word count', b.words ? String(b.words) : '', { mode: 'numeric', ph: '98000' }) + '</div>' +
       f('logline', 'Logline', b.logline, { area: 1, rows: 3, help: 'One or two sentences: who wants what, what stands in the way, and what happens if they fail.' }) +

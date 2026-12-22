@@ -41,13 +41,13 @@
     R + '{--c-ink:#17231E;--c-teal:#18656E;--c-line:#ddd5c0;background:#F5F0E3!important;color:var(--c-ink)}' +
     R + ' .sage-modal__container,' + R + ' .sage-modal__content,' + R + ' .cart-body,' + R + ' .cart-content{background:#F5F0E3!important}' +
     R + ' .sage-modal__header{background:#17231E!important;border-bottom:4px solid #B58653!important}' +
-    R + ' .sage-modal__header img{background:#FFFDF7;border-radius:10px;padding:6px 8px;box-sizing:content-box}' +
+    R + ' .sage-modal__header img{background:#F8F6F0;border-radius:10px;padding:6px 8px;box-sizing:content-box}' +
     R + ' .sage-modal__header button,' + R + ' .sage-modal__header button *{color:#FFFDF7!important}' +
     R + ' .checkout-cart{max-width:1120px;margin:0 auto!important;gap:28px!important;align-items:flex-start!important;padding:22px 20px 60px!important;box-sizing:border-box;background:transparent!important}' +
-    R + ' .checkout-cart>section{background:#FFFDF7!important;border:1px solid var(--c-line)!important;border-radius:18px!important;padding:26px 28px!important;box-shadow:0 6px 24px rgba(23,35,30,.07);box-sizing:border-box;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important}' +
+    R + ' .checkout-cart>section{background:#F8F6F0!important;border:1px solid var(--c-line)!important;border-radius:18px!important;padding:26px 28px!important;box-shadow:0 6px 24px rgba(23,35,30,.07);box-sizing:border-box;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important}' +
     R + ' .checkout-cart-form-content{padding:0!important}' + R + ' .checkout-cart-form{flex:1 1 54%!important}' + R + ' .checkout-cart-summary{flex:1 1 46%!important;position:sticky;top:16px}' +
     R + ' h5.t-sage-heading-6:not([data-testid]),' + R + ' .spdc-h{font-family:"Libre Baskerville",Georgia,serif!important;font-weight:400!important;font-size:22px!important;line-height:1.3!important;color:var(--c-ink)!important;margin:0 0 8px}' +
-    R + ' .sage-form-field{border-radius:10px!important;border-color:#cfc6ae!important;background:#fff!important}' +
+    R + ' .sage-form-field{border-radius:10px!important;border-color:#cfc6ae!important;background:#F8F6F0!important}' +
     R + ' .sage-form-field:focus{border-color:var(--c-teal)!important;box-shadow:0 0 0 3px rgba(24,101,110,.18)!important}' +
     R + ' .cart-item{align-items:flex-start!important}' +
     R + ' .cart-item__media{position:relative;flex:0 0 68px!important;width:68px!important;height:68px!important;border:0!important;background:none!important}' +
