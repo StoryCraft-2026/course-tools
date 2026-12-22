@@ -27,7 +27,7 @@
      name: "Live Pre-Read session",
      price: 25,
      member: 25,
-     desc: "Hate having to perform on the spot? Send your query letter and first 5 pages ahead of time, and use your ten minutes for feedback and a request decision from the agent. Add it to any pitch in your cart.",
+     desc: "Hate having to perform on the spot? Send your query letter and first 5 pages ahead of time, and use your ten minutes for feedback and a request decision from the agent. Add it to any pitch in your cart. Files are due 7 days before Pitch Day, and sending them on time is up to you: no late files and no refund for a missed deadline.",
      info: !0
     }, {
      id: "wquery",
@@ -314,9 +314,9 @@
      }, 50)
     }, h("spd-scrim").onclick = Y, h("spd-checkout").onclick = function() {
      if (!CN() || !LV.on) return;
-     if (!h("spd-co-ai").checked || !h("spd-co-coc").checked) return CM('<div class="spd-note" style="background:#fbeaea">Check both boxes to continue.</div>');
+     if (!h("spd-co-ai").checked || !h("spd-co-coc").checked || PRC() && !h("spd-co-pre").checked) return CM('<div class="spd-note" style="background:#fbeaea">Check ' + (PRC() ? "all three" : "both") + " boxes to continue.</div>");
      LC()
-    }, h("spd-co-ai").onchange = h("spd-co-coc").onchange = function() {
+    }, h("spd-co-ai").onchange = h("spd-co-coc").onchange = h("spd-co-pre").onchange = function() {
      CM("")
     }, RP(-1), RX(), JB(), document.addEventListener("keydown", function(e) {
      "Escape" === e.key && (G(), Y())
@@ -341,12 +341,13 @@
      ["What am I paying for?", "You pay $49 per pitch ($39 for Academy members) and add only the prep you want. There's no registration fee and no conference ticket. Every pitch includes ten minutes with the agent, their answer on the call about whether they want pages, and a Pitch Report, whatever they decide. Every agent works at an established agency with a public submission page and a track record of sales."],
      ["Will an agent request my manuscript?", "Maybe, but no one can promise that. The agent tells you yes or no on the call, and their decision is final, so please don't email asking them to reconsider. Take the notes from your Pitch Report into your next draft. If the book needs work, the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> takes you through it. If the pitch does, book a <a href=\"#spd-addons\">practice session with a story coach</a>."],
      ["How does a pitch time work?", "Each time is 15 minutes. Join the StoryCraft Zoom at your start time: a producer checks your camera and mic in the green room, then moves you into your agent's room for 10 minutes. Keep your pitch to 5 minutes or less and use the rest for questions and feedback. To pitch a second book or talk longer, book back-to-back times with the same agent, or book them again on a different weekend. Each time is $49 ($39 for members)."],
-     ["Can I get feedback instead of pitching?", "Yes. Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report."],
+     ["Can I get feedback instead of pitching?", "Yes. Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report. Your files are due when your schedule locks, 7 days before Pitch Day."],
+     ["What if I miss the Live Pre-Read deadline?", "Getting your files in on time is your responsibility. Upload your query letter and first 5 pages in My Pitch Days by 11:59 PM Pacific on the Thursday of the week before Pitch Day. For May 14-15, that's Thursday, May 6. We email reminders beforehand, and My Pitch Days shows your exact date. If neither file is in by then, your pitch still goes ahead as a regular pitch, but the Live Pre-Read is dropped. The $25 isn't refunded or turned into a credit, because your agent set the time aside. If only one file is in, your agent reads that one. We can't take late files."],
      ["I'm brand new to this. Are StoryCraft Pitch Days for me?", "Yes. If you've never pitched an agent, or your manuscript isn't finished yet, you're a true beginner. Turn on \"Only show agents open to true beginners\" above the agent board, then tick \"I'm a true beginner\" in your cart. The agent will treat your time as practice or a conversation instead of a full pitch. You can also try your pitch out first in a <a href=\"#spd-addons\">practice session with a story coach</a>. Want to rewrite your draft so it's stronger than ever? The <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> is a diagnostic program that shows you what the story needs."],
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days on any device and add your title, genre, word count, logline, two comps and a short bio. Your agents see them before you meet. My Pitch Days is also where you change times, upload pages for a Live Pre-Read or the First Pages Slam, and watch the welcome video. If the draft isn't there yet, start with the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a>. If the book is ready and the pitch isn't, add a <a href=\"#spd-addons\">practice session</a>."],
      ["How do scholarship pitches work?", "Each Pitch Day has 10 slots available, one for each chosen applicant, and any writer can <button type=\"button\" class=\"spd-linkbtn\" data-spd-pb>apply</button>. Our team reads every complete application, decides based on the answers you give about your book, your experience and cost, and emails you either way. The form has optional questions about how you identify. We use those only as data on who our scholarships reach: reviewers don't see them, and they aren't part of the decision. If you're chosen, you have 7 days to use your credit with any agent who has a scholarship opening, on either day. We hold times for scholarship writers, so there's always one to book. Agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day."],
      ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and December 3-4. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
-     ["What is your cancellation policy?", "Pitches aren't refundable, but you can use them another way. Until your schedule locks 7 days before Pitch Day, sign in to My Pitch Days to pick another open time, switch to another agent or save your pitch as a credit for a later Pitch Day. Credits are good for 12 months from purchase."],
+     ["What is your cancellation policy?", "Pitches aren't refundable, but you can use them another way. Until your schedule locks 7 days before Pitch Day, sign in to My Pitch Days to pick another open time, switch to another agent or save your pitch as a credit for a later Pitch Day. Credits are good for 12 months from purchase. A Live Pre-Read moves with your pitch until then, too. If its files aren't in by that deadline, the pre-read is dropped and the $25 isn't refunded or credited."],
      ["What if an agent cancels?", "If your agent cancels at any time, even on the day, you get a full refund for that time. We email you right away, and you ask for the refund in My Pitch Days. If you'd rather keep your pitch, you can use it as credit for another agent or Pitch Day instead."],
      ["Will agents put my pages into AI?", "No. Every agent we work with has committed not to put writers' query letters, pages or pitches into AI tools. It's part of their agreement with us. We ask the same of writers: at checkout, you confirm the work you share is your own and not AI-generated."],
      ["Is there a code of conduct?", "Yes. It covers writers, agents and our team, and everyone agrees to it before they take part. <button type=\"button\" class=\"spd-linkbtn\" data-spd-open=\"spd-m-coc\">Read the Pitch Days Code of Conduct</button>."]
@@ -606,7 +607,7 @@
       no = !s && !n && bb && !bb.ok(a);
      r += '<button type="button" class="spd-slot' + (n ? " spd-in" : no ? " spd-no" : "") + '" ' + (no ? 'aria-disabled="true" ' : "") + (s ? 'disabled aria-label="' + w(e) + ' booked"' : 'aria-pressed="' + n + '" aria-label="' + w(e) + " with " + T(t.name) + '"') + ' data-spd-slot="' + t.id + "|" + a + '">' + w(e) + "</button>"
     }), r += "</div>" + (i ? '<button type="button" class="spd-btn spd-btn-line spd-wait" data-spd-wait="' + t.id + '">Join ' + T(t.name.split(" ")[0]) + "'s waitlist</button>" : "") + (i ? "" : function(e) {
-     return '<div class="spd-review"><p><b>Hate having to perform on the spot?</b> Book any open time, then make it a Live Pre-Read session in your cart. Send your letter and first 5 pages ahead and use your ten minutes with ' + T(e.name.split(" ")[0]) + " for feedback and a request decision. +" + y(n) + ".</p></div>"
+     return '<div class="spd-review"><p><b>Hate having to perform on the spot?</b> Book any open time, then make it a Live Pre-Read session in your cart. Send your letter and first 5 pages ahead and use your ten minutes with ' + T(e.name.split(" ")[0]) + " for feedback and a request decision. +" + y(n) + ". Files are due 7 days before Pitch Day.</p></div>"
     }(t)) + "</div>", o.innerHTML = r, e.appendChild(o)
    })
    }), P()) : e.innerHTML = '<div class="spd-soon" style="text-align:center"><p class="spd-serif" style="max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center">Agents for ' + T(ER(l.date)) + ' are confirming now.</p><p style="max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center">Leave your email and we\'ll tell you when times open.</p><button type="button" class="spd-btn spd-btn-gold" data-spd-notify="' + l.date + '">Tell me when agents are announced</button></div>'
@@ -735,7 +736,7 @@
         e = l.pitches[s],
         i = N(e.agent),
         o = new Date(e.time);
-       t += '<div class="spd-ditem"><div class="spd-ditem-top"><span>' + T(i.name) + "<small>" + R(o) + " · " + 15 * b.n + " min" + (b.n > 1 ? " · " + b.n + " back-to-back times" : "") + " · " + T(i.agency) + "</small></span><span>" + y(PX() * b.n) + (e.fb ? " + " + y(n) : "") + "</span></div>" + (b.n > 1 ? '<div class="spd-use"><label for="spd-use-' + s + '">What\'s the extra time for?</label><select class="spd-field" id="spd-use-' + s + '" data-spd-use="' + s + '"><option value="">Choose one</option><option value="book2"' + ("book2" === e.use ? " selected" : "") + '>Pitching a second book</option><option value="talk"' + ("talk" === e.use ? " selected" : "") + ">Questions beyond the book I'm pitching</option></select></div>" : "") + (i.beginner ? '<label class="spd-chk spd-chk-top"><input type="checkbox" data-spd-begp="' + s + '" ' + (e.beg ? "checked" : "") + "><span>I'm a true beginner: I'd like practice or a conversation instead of a full pitch</span></label>" : "") + '<label class="spd-chk spd-chk-top"><input type="checkbox" data-spd-fb="' + s + '" ' + (e.fb ? "checked" : "") + "><span>Make this a Live Pre-Read session (+" + y(n) + '): send your query letter and first 5 pages ahead and use your time with the agent for feedback and a request decision</span></label><button class="spd-rm" type="button" data-spd-rmb="' + e.agent + "|" + b.start + "|" + b.end + '">Remove</button></div>'
+       t += '<div class="spd-ditem"><div class="spd-ditem-top"><span>' + T(i.name) + "<small>" + R(o) + " · " + 15 * b.n + " min" + (b.n > 1 ? " · " + b.n + " back-to-back times" : "") + " · " + T(i.agency) + "</small></span><span>" + y(PX() * b.n) + (e.fb ? " + " + y(n) : "") + "</span></div>" + (b.n > 1 ? '<div class="spd-use"><label for="spd-use-' + s + '">What\'s the extra time for?</label><select class="spd-field" id="spd-use-' + s + '" data-spd-use="' + s + '"><option value="">Choose one</option><option value="book2"' + ("book2" === e.use ? " selected" : "") + '>Pitching a second book</option><option value="talk"' + ("talk" === e.use ? " selected" : "") + ">Questions beyond the book I'm pitching</option></select></div>" : "") + (i.beginner ? '<label class="spd-chk spd-chk-top"><input type="checkbox" data-spd-begp="' + s + '" ' + (e.beg ? "checked" : "") + "><span>I'm a true beginner: I'd like practice or a conversation instead of a full pitch</span></label>" : "") + '<label class="spd-chk spd-chk-top"><input type="checkbox" data-spd-fb="' + s + '" ' + (e.fb ? "checked" : "") + "><span>Make this a Live Pre-Read session (+" + y(n) + '): send your query letter and first 5 pages ahead and use your time with the agent for feedback and a request decision</span></label>' + (e.fb ? '<div class="spd-note" style="margin:8px 0 10px"><b>Files due by 11:59 PM Pacific on ' + PRD(e.time) + ".</b> Sending them on time is up to you. If neither is in by then, you still have your pitch, but the pre-read is dropped with no refund or credit.</div>" : "") + '<button class="spd-rm" type="button" data-spd-rmb="' + e.agent + "|" + b.start + "|" + b.end + '">Remove</button></div>'
       }));
       var i = s.filter(function(e) {
        return l.addons[e.id]
@@ -759,7 +760,7 @@
      var d = h("spd-member-cart");
      d && (d.onchange = function() {
       F(d.checked)
-     }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN() || !LV.on || LV.busy, LV.busy || (h("spd-checkout").textContent = LV.on || !CN() ? "Continue to secure checkout" : "Checkout opens when agents are announced"), h("spd-co-ok").hidden = !CN() || !LV.on, CN() || CM("")
+     }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN() || !LV.on || LV.busy, LV.busy || (h("spd-checkout").textContent = LV.on || !CN() ? "Continue to secure checkout" : "Checkout opens when agents are announced"), h("spd-co-ok").hidden = !CN() || !LV.on, h("spd-co-prel").hidden = !PRC(), h("spd-co-pred").textContent = PRDS(), CN() || CM("")
     }(), MP();
    SLR(), LVP();
    var t = CN();
@@ -1138,7 +1139,7 @@
     var p = l.pitches[b.i0],
      g = N(p.agent),
      t = R(new Date(p.time)) + (b.n > 1 ? " · " + 15 * b.n + " minutes back-to-back" : "");
-    add("pitch", g.name, t), p.fb && add("preread", "With " + g.name, "Your query letter and first 5 pages, read ahead")
+    add("pitch", g.name, t), p.fb && add("preread", "With " + g.name, "Files due by 11:59 PM Pacific on " + PRD(p.time) + ". No late files, no refund if you miss it.")
    });
    l.slam.forEach(function(v) {
     add("slam", R(SD(v)), "Your first page, read to 3 agents")
@@ -1389,6 +1390,45 @@
     return t.days.indexOf(e) > -1
    })[0];
    return t ? t.id : ""
+  }
+
+  // Live Pre-Read files are due when schedules lock: 11:59 PM Pacific, 8 days before the Friday of that Pitch Day.
+  function PRD(time) {
+   var d = new Date(time).toLocaleDateString("en-CA", {
+     timeZone: "America/Los_Angeles"
+    }),
+    v = EV.filter(function(x) {
+     return x.days.indexOf(d) >= 0
+    })[0];
+   return v ? new Date(D(v.days[0]).getTime() - 6912e5).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC"
+   }) : "the 8th day before Pitch Day"
+  }
+
+  function PRL() {
+   return l.pitches.filter(function(p) {
+    return p.fb
+   })
+  }
+
+  function PRC() {
+   return PRL().length > 0
+  }
+
+  function PRDS() {
+   var o = [];
+   PRL().map(function(p) {
+    return +new Date(p.time)
+   }).sort(function(a, b) {
+    return a - b
+   }).forEach(function(t) {
+    var d = PRD(t);
+    o.indexOf(d) < 0 && o.push(d)
+   });
+   return o.join(" and ")
   }
 
   function ER(e) {

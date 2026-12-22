@@ -6,6 +6,8 @@
   'use strict';
   var root = document.getElementById('pda-root');
   if (!root) return;
+  // Printing: leave out everything around this page (Kajabi keeps a hidden pop-up in every page).
+  window.addEventListener('beforeprint', function () { for (var n = root; n && n !== document.body; n = n.parentNode) [].forEach.call(n.parentNode.children, function (c) { if (c !== n && !/^(STYLE|LINK|SCRIPT)$/.test(c.tagName)) c.classList.add('pda-np'); }); });
   var API = 'https://npvnnwusawhymxxznvrw.supabase.co/functions/v1/scholarships', KEY = 'pda-session-v1';
   var S = { session: null, data: null, desk: null, move: null, email: '', step: 'email', event: null, view: 'overview', busy: false };
   try { var q = new URLSearchParams(location.search); S.event = q.get('event') || null; S.view = SCDesk.tabs.some(function (t) { return t[0] === q.get('view'); }) ? q.get('view') : 'overview'; } catch (e) {}

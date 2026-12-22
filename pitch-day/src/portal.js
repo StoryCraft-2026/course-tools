@@ -1,6 +1,7 @@
 // StoryCraft Pitch Days Agent Portal (/pitch-days-agent-portal).
 // Agents sign in with an emailed code, then manage their profile and wishlist, their hours,
-// pitch cap and options for each Pitch Day, and see their schedule and writer packets.
+// pitch cap and options for each Pitch Day, and see their schedule. Writer packets, pre-reads, scorecards and the
+// printed packet are in pitchday.js (APOPitch).
 (function () {
   'use strict';
   var root = document.getElementById('apo-root');
@@ -17,7 +18,7 @@
   };
   var TZS = [['America/New_York', 'Eastern'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['America/Toronto', 'Toronto'], ['Europe/London', 'London'], ['Europe/Dublin', 'Dublin'], ['Europe/Paris', 'Central Europe'], ['Australia/Sydney', 'Sydney']];
 
-  var S = { session: null, data: null, tab: 'days', edit: null, sched: {}, card: null, email: '', step: 'email', busy: false, tz: null, prof: null };
+  var S = { session: null, data: null, tab: 'days', edit: null, sched: {}, email: '', step: 'email', busy: false, tz: null, prof: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -80,7 +81,7 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); })
       .catch(function () { return { ok: false, error: 'network' }; })
       .then(function (d) {
-        if (d && d.error === 'signed_out' && S.session) { saveSession(null); S.session = null; S.data = null; renderSignIn('Your sign-in ran out. Sign in again to keep going.'); }
+        if (d && d.error === 'signed_out' && S.session) { saveSession(null); S.session = null; S.data = null; APOPitch.close(); renderSignIn('Your sign-in ran out. Sign in again to keep going.'); }
         return d || { ok: false, error: 'server' };
       });
   }
@@ -109,6 +110,7 @@
     feedback_gone: 'This one isn’t on your list anymore. Reload the page.',
     feedback_sent: 'These notes were already sent to the writer.',
     feedback_short: 'Write at least 50 words before you send your notes.',
+    link_expired: 'That code has expired or was already used. On your computer, tap Use my phone for a new one, or sign in here.',
     not_found: 'We couldn’t find that pitch. Reload the page and try again.'
   };
   function errText(d) {
@@ -198,11 +200,13 @@
       if (!d.ok) { if (S.session) $('apo-main').innerHTML = '<div class="apo-card"><div class="apo-msg apo-show apo-err">' + esc(errText(d)) + '</div><button class="apo-btn apo-line" type="button" data-apo="reload">Try again</button></div>'; return; }
       setData(d);
       render();
+      if (!S.jumped) { S.jumped = location.hash !== '#feedback'; APOPitch.fromHash(); }
     });
   }
 
   function setData(d) {
     S.data = d;
+    if (d.now) S.skew = Date.parse(d.now) - Date.now();
     var tz = d.agent && d.agent.profile && d.agent.profile.tz;
     if (!S.tz) S.tz = validTz(tz) ? tz : (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ET; } catch (e) { return ET; } })();
     if (!validTz(S.tz)) S.tz = ET;
@@ -298,9 +302,9 @@
           return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + esc(z.head) + '</b><div class="apo-small apo-muted">' + esc(z.sub) + (z.info ? ' ' + esc(z.info) : '') + '</div><a class="apo-btn apo-gold apo-sm" style="margin-top:8px" href="' + esc(z.url) + '" target="_blank" rel="noopener">Join on Zoom</a></div>';
         }).join('') + '</div>';
         if (su.status === 'pending') h += '<p class="apo-small apo-muted">We’ll confirm your spot after your contract is signed. Writers see your card and times once you’re confirmed and the Pitch Day opens.</p>';
-        h += '<div class="apo-actions">' +
+        h += APOPitch.panel(ev) + '<div class="apo-actions">' +
           (ev.editable && su.status !== 'cancelled' ? '<button type="button" class="apo-btn apo-gold apo-sm" data-apo-edit="' + esc(ev.id) + '">Change hours & options</button>' : '') +
-          '<button type="button" class="apo-btn apo-line apo-sm" data-apo-sched="' + esc(ev.id) + '">' + (S.sched[ev.id] ? 'Hide schedule' : (ev.packets_open ? 'Schedule & writer packets' : 'See schedule')) + '</button></div>';
+          '<button type="button" class="apo-btn apo-line apo-sm" data-apo-sched="' + esc(ev.id) + '">' + (S.sched[ev.id] ? 'Hide schedule' : (ev.packets_open && (ev.cards || []).length ? 'Schedule & Pitch Day Report' : 'See schedule')) + '</button></div>';
       }
       if (S.edit && S.edit.ev === ev.id) h += editorHtml(ev);
       else if (S.sched[ev.id] && su) h += schedHtml(ev);
@@ -434,16 +438,6 @@
   }
 
   // -- schedule and packets --
-  function preFiles(f) { // Live Pre-Read files: signed links that work for 2 hours after the page loads
-    f = f || {};
-    var out = [['query', 'Query letter'], ['pages', 'First 5 pages']].map(function (k) {
-      var x = f[k[0]];
-      if (!x) return '<span class="apo-muted">' + k[1] + ': not uploaded yet</span>';
-      return x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + k[1] + '</a>' : '<span class="apo-muted">' + k[1] + ' (reload to open)</span>';
-    });
-    return out.join(' &nbsp;·&nbsp; ');
-  }
-
   // -- scorecards --
   var Q = [
     ['hook', 'Hook', 'Could you tell what the book is and what makes it different?', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], '1 = I couldn’t tell what the book is · 4 = I could pitch it to an editor'],
@@ -455,49 +449,6 @@
   ];
   function lab(k, v) { var q = Q.filter(function (x) { return x[0] === k; })[0]; return v === 'na' ? 'N/A' : (q[3].filter(function (o) { return o[0] === v; })[0] || ['', v])[1]; }
   function cardOf(ev, wk, n) { return (ev.cards || []).filter(function (c) { return c.wk === wk && c.n === n; })[0]; }
-
-  function scoreHtml(ev, t, b, n, asksTitle) {
-    var id = ev.id + '|' + b.wk + '|' + n, c = cardOf(ev, b.wk, n), open = S.card && S.card.id === id;
-    if (open) return cardForm(b, n, asksTitle, c);
-    if (c) return '<div class="apo-scd"><b>✓ Scored' + (n === 2 ? ': ' + esc(c.title || 'second book') : '') + '</b> <span class="apo-muted">Hook ' + esc(lab('hook', c.a.hook)) + ' · ' + esc(lab('next', c.a.next)) + '</span>' +
-      (c.sent ? '<span class="apo-muted"> · in the writer’s Pitch Report</span>' : ' <button type="button" class="apo-link apo-noprint" data-apo-score="' + esc(id) + '" data-t="' + esc(t) + '">Change</button>') + '</div>';
-    if (!b.score) return '';
-    return '<div class="apo-actions apo-noprint" style="margin-top:8px"><button type="button" class="apo-btn ' + (n === 1 ? 'apo-gold' : 'apo-line') + ' apo-sm" data-apo-score="' + esc(id) + '" data-t="' + esc(t) + '">' + (n === 1 ? 'Score this pitch' : 'Score a second book') + '</button></div>';
-  }
-
-  function cardForm(b, n, asksTitle, c) {
-    var a = S.card.a, h = '<div class="apo-form" id="apo-card"><h4>' + (c ? 'Change this scorecard' : n === 2 ? 'Second book' : 'Your scorecard') + '</h4>' +
-      (asksTitle ? '<div class="apo-f"><label for="apo-sc-title">Title of the second book</label><input class="apo-in" id="apo-sc-title" maxlength="200" value="' + esc(a.title || '') + '"></div>' : '');
-    Q.forEach(function (q) {
-      var v = a[q[0]], opts = q[3].concat(S.card.beginner && q[0] !== 'next' ? [['na', 'N/A']] : []);
-      h += '<div class="apo-q"><div class="apo-lbl" id="apo-q-' + q[0] + '">' + q[1] + '</div>' + (q[2] ? '<p class="apo-help" style="margin:0 0 6px">' + q[2] + '</p>' : '') + '<div class="apo-os" role="group" aria-labelledby="apo-q-' + q[0] + '">' +
-        opts.map(function (o) { return '<button type="button" class="apo-o" data-apo-ans="' + q[0] + '" data-v="' + o[0] + '" aria-pressed="' + (q[0] === 'category' ? (v || []).indexOf(o[0]) >= 0 : v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' + (q[4] ? '<p class="apo-help" style="margin:6px 0 0">' + q[4] + '</p>' : '') + '</div>';
-    });
-    h += '<div class="apo-f"><label for="apo-sc-work">One thing that’s working</label><input class="apo-in" id="apo-sc-work" maxlength="600" value="' + esc(a.work || '') + '"></div>' +
-      '<div class="apo-f"><label for="apo-sc-fix">One thing to change before querying</label><input class="apo-in" id="apo-sc-fix" maxlength="600" value="' + esc(a.fix || '') + '"></div>' +
-      (S.card.beginner ? '<p class="apo-help">This writer is a true beginner. Use N/A for anything you didn’t cover.</p>' : '');
-    return h + '<div class="apo-msg" id="apo-m-card" role="alert"></div><div class="apo-actions" style="margin-top:12px"><button type="button" class="apo-btn apo-gold" data-apo="save-card">Save scorecard</button><button type="button" class="apo-btn apo-line" data-apo="cancel-card">Cancel</button></div></div>';
-  }
-
-  function keepCard() { ['title', 'work', 'fix'].forEach(function (k) { var el = $('apo-sc-' + k); if (el) S.card.a[k] = el.value; }); }
-  function openCard(id, t) {
-    var p = id.split('|'), ev = S.data.events.filter(function (e) { return e.id === p[0]; })[0], c = cardOf(ev, p[1], +p[2]);
-    var mine = slotsOf(ev).filter(function (s) { return s.b && s.b.wk === p[1]; });
-    S.card = { id: id, ev: p[0], n: +p[2], t: t, beginner: mine.some(function (s) { return s.b.beginner; }), a: c ? JSON.parse(JSON.stringify(c.a)) : {} };
-    if (c && c.title) S.card.a.title = c.title;
-    renderDays();
-    var el = $('apo-card'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-  function saveCard(btn) {
-    keepCard();
-    var a = S.card.a, miss = Q.filter(function (q) { return q[0] === 'category' ? !(a.category || []).length : !a[q[0]]; })[0];
-    if (miss) return msg('apo-m-card', 'Still to answer: ' + miss[1] + '.');
-    btn.disabled = true; btn.textContent = 'Saving…';
-    api('save_score', { event: S.card.ev, t: S.card.t, n: S.card.n, answers: a }, 'scorecards').then(function (d) { return d.ok ? api('me') : d; }).then(function (d) {
-      if (!d.ok) { btn.disabled = false; btn.textContent = 'Save scorecard'; return msg('apo-m-card', errText(d)); }
-      S.card = null; var y = window.scrollY; setData(d); renderDays(); window.scrollTo(0, y); toast('Scorecard saved');
-    });
-  }
 
   // -- Pitch Day Report: who the agent asked for pages --
   function reportHtml(ev) {
@@ -513,47 +464,27 @@
   }
 
   function schedHtml(ev) {
-    var tz = S.tz, h = '<div class="apo-panel apo-sched">', times = {}, books = {}, seen = {};
-    slotsOf(ev).forEach(function (s) { if (s.b && s.b.wk) { times[s.b.wk] = (times[s.b.wk] || 0) + 1; var k = s.b.w && s.b.w.title; if (k) { books[s.b.wk] = books[s.b.wk] || []; if (books[s.b.wk].indexOf(k) < 0) books[s.b.wk].push(k); } } });
-    if (!ev.packets_open) h += '<p class="apo-small apo-muted">Writer packets (name, book, logline, comps, bio) open here on ' + esc(longDate(ev.packets_at, tz)) + ', five days before Pitch Day. Until then you can see which times are booked.</p>';
-    else h += '<div class="apo-actions apo-noprint" style="margin-bottom:8px"><button type="button" class="apo-btn apo-line apo-sm" data-apo="print">Print packets</button></div>';
+    var tz = S.tz, h = '<div class="apo-panel apo-sched">';
+    if (!ev.packets_open) h += '<p class="apo-small apo-muted">Writer packets (name, book, logline, comps, bio and any pre-reads) open here on ' + esc(longDate(ev.packets_at, tz)) + ', five days before Pitch Day. Until then you can see which times are booked.</p>';
+    var ent = ev.packets_open ? APOPitch.entries(ev) : [];
     [ev.day1, ev.day2].forEach(function (day) {
       var di = dayInfo(ev, day);
       var sl = slotsOf(ev).filter(function (s) { return dayOfPT(s.ms) === day; });
       if (!sl.length) return;
       h += '<h3 style="font-size:22px;margin:14px 0 4px">' + esc(dayLabel(day, { weekday: 'long', month: 'long', day: 'numeric' })) + ' <span class="apo-small apo-muted" style="font-family:Lato,sans-serif">' + esc(tzName(new Date(sl[0].ms), tz)) + '</span></h3>';
-      var prevKey = null;
       sl.forEach(function (s) {
         var row = '<div class="apo-srow"><div class="apo-t">' + esc(tm(new Date(s.ms), tz)) + '</div><div>';
         if (s.s === 'booked') {
-          var b = s.b || {}, w = b.w, cont = w && prevKey === w.key;
-          row += '<span class="apo-tag">Booked</span>' + (b.preread ? '<span class="apo-tag apo-g">Live Pre-Read</span>' : '') + (b.beginner ? '<span class="apo-tag apo-g">True beginner</span>' : '') +
-            (b.no_show ? '<span class="apo-tag apo-g">Didn’t join</span>' : '') + (b.purpose === 'book2' ? '<span class="apo-tag">Second book</span>' : b.purpose === 'talk' ? '<span class="apo-tag">More time to talk</span>' : '');
-          if (cont) row += '<div class="apo-small apo-muted">Continues with ' + esc(w.name || 'the same writer') + '</div>';
-          else if (w) {
-            row += '<div class="apo-pkt"><h4>' + esc(w.name || 'Writer') + (w.title ? ' · <i>' + esc(w.title) + '</i>' : '') + '</h4>' +
-              ((w.genre || w.words || w.status === 'in_progress') ? '<p><span class="apo-k">Book</span>' + esc([w.genre, w.words ? Number(w.words).toLocaleString('en-US') + ' words' : '', w.status === 'in_progress' ? 'manuscript in progress' : ''].filter(Boolean).join(' · ')) + '</p>' : '') +
-              (w.logline ? '<p><span class="apo-k">Logline</span>' + esc(w.logline) + '</p>' : '') +
-              (w.comps ? '<p><span class="apo-k">Comps</span>' + esc(w.comps) + '</p>' : '') +
-              (w.bio ? '<p><span class="apo-k">Bio</span>' + esc(w.bio) + '</p>' : '') +
-              (b.preread ? '<p><span class="apo-k">Pre-Read</span>' + preFiles(w.files) + '</p>' : '') +
-              (!w.title && !w.logline ? '<p class="apo-muted">This writer hasn’t added their book details yet.</p>' : '') + '</div>';
-          }
-          prevKey = w ? w.key : null;
-          if (w && !b.no_show) { // one scorecard per writer; a second one when they had more than one time
-            var k = seen[b.wk] = (seen[b.wk] || 0) + 1;
-            if (k === 1) row += scoreHtml(ev, s.t, b, 1);
-            if (k === times[b.wk] && k > 1 && (cardOf(ev, b.wk, 1) || (books[b.wk] || []).length > 1)) row += scoreHtml(ev, s.t, b, 2, (books[b.wk] || []).length < 2);
-          }
-        } else {
-          prevKey = null;
-          row += s.s === 'break' ? '<span class="apo-st-break">Break</span>' : s.s === 'blocked' ? '<span class="apo-st-blocked">Not open to writers</span>' : '<span class="apo-st-open">Open</span>';
-        }
+          var b = s.b || {}, w = b.w, x = w && ent.filter(function (y) { return y.times.indexOf(s.ms) >= 0; })[0], c = x && cardOf(ev, x.wk, x.n);
+          if (w) row += '<b>' + esc(w.name || 'Writer') + '</b>' + (w.title ? ', <i>' + esc(w.title) + '</i>' : '') + ' <button type="button" class="apo-link" data-apo-pd="day" data-ev="' + esc(ev.id) + '" data-id="' + esc(x.id) + '" aria-label="Open the packet for ' + esc(w.name || 'this writer') + '">Open</button><br>';
+          row += (w ? '' : '<span class="apo-tag">Booked</span>') + (b.preread ? '<span class="apo-tag apo-g">Live Pre-Read</span>' : '') + (b.beginner ? '<span class="apo-tag apo-g">True beginner</span>' : '') +
+            (b.no_show ? '<span class="apo-tag apo-g">Didn’t join</span>' : '') + (b.purpose === 'book2' ? '<span class="apo-tag">Second book</span>' : b.purpose === 'talk' ? '<span class="apo-tag">More time to talk</span>' : '') + (c ? '<span class="apo-tag">Scored</span>' : '');
+        } else row += s.s === 'break' ? '<span class="apo-st-break">Break</span>' : s.s === 'blocked' ? '<span class="apo-st-blocked">Not open to writers</span>' : '<span class="apo-st-open">Open</span>';
         h += row + '</div></div>';
       });
       if (di.cap && di.cap < di.pitches) h += '<p class="apo-small apo-muted" style="margin-top:6px">Your cap is ' + di.cap + ' pitches, so once ' + di.cap + ' are booked the rest of the day closes.</p>';
     });
-    h += '<p class="apo-small apo-muted" style="margin-top:14px">Each writer gets a <b>Score this pitch</b> button when their time starts. It takes about a minute, and your answers go into their Pitch Report. Each day’s scorecards are due within 24 hours of your last pitch that day.</p>';
+    h += '<p class="apo-small apo-muted" style="margin-top:14px">You score each pitch in Pitch Day mode. It takes about a minute, and your answers go into the writer’s Pitch Report. Each day’s scorecards are due within 24 hours of your last pitch that day.</p>';
     return h + '</div>' + reportHtml(ev);
   }
 
@@ -687,7 +618,7 @@
   });
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-apo],[data-apo-tab],[data-apo-edit],[data-apo-sched],[data-apo-day],[data-apo-hr],[data-apo-cap],[data-apo-brk],[data-apo-g],[data-apo-rmsec],[data-apo-score],[data-apo-ans],[data-apo-fbfile],[data-apo-fbsend],[data-apo-fbsave]');
+    var t = e.target.closest('[data-apo],[data-apo-tab],[data-apo-edit],[data-apo-sched],[data-apo-day],[data-apo-hr],[data-apo-cap],[data-apo-brk],[data-apo-g],[data-apo-rmsec],[data-apo-pd],[data-apo-fbfile],[data-apo-fbsend],[data-apo-fbsave]');
     if (!t) return;
     if (t.hasAttribute('data-apo-fbsend')) return saveFeedback(t, t.getAttribute('data-apo-fbsend'), true);
     if (t.hasAttribute('data-apo-fbsave')) return saveFeedback(t, t.getAttribute('data-apo-fbsave'), false);
@@ -696,24 +627,12 @@
       api('feedback_file', { id: t.getAttribute('data-apo-fbfile') }, 'scorecards').then(function (d) { if (!d.ok) { if (w) w.close(); return toast(errText(d)); } if (w) w.location = d.url; else location.href = d.url; });
       return;
     }
+    if (t.hasAttribute('data-apo-pd')) return APOPitch.act(t.getAttribute('data-apo-pd'), t.getAttribute('data-ev'), t.getAttribute('data-id'));
     var a = t.getAttribute('data-apo');
     if (a === 'resend') { S.step = 'email'; renderSignIn(); sendCode(); return; }
     if (a === 'other-email') { S.step = 'email'; S.email = ''; renderSignIn(); return; }
     if (a === 'reload') { load(); return; }
     if (a === 'signout') { api('sign_out'); saveSession(null); S.session = null; S.data = null; S.edit = null; S.step = 'email'; renderSignIn('You’re signed out on this device.'); return; }
-    if (a === 'print') { window.print(); return; }
-    if (a === 'save-card') { saveCard(t); return; }
-    if (a === 'cancel-card') { S.card = null; renderDays(); return; }
-    if (t.hasAttribute('data-apo-score')) { openCard(t.getAttribute('data-apo-score'), t.getAttribute('data-t')); return; }
-    if (t.hasAttribute('data-apo-ans')) {
-      var qk = t.getAttribute('data-apo-ans'), qv = t.getAttribute('data-v'), ca = S.card.a;
-      if (qk === 'category') {
-        var cur = ca.category || [], at = cur.indexOf(qv);
-        ca.category = qv === 'fine' || qv === 'na' ? [qv] : at >= 0 ? cur.filter(function (x) { return x !== qv; }) : cur.filter(function (x) { return x !== 'fine' && x !== 'na'; }).concat(qv);
-      } else ca[qk] = qv;
-      [].forEach.call(t.parentNode.children, function (o) { var v = o.getAttribute('data-v'); o.setAttribute('aria-pressed', String(qk === 'category' ? ca.category.indexOf(v) >= 0 : ca[qk] === v)); });
-      msg('apo-m-card', ''); return;
-    }
     if (a === 'cancel-edit') { S.edit = null; renderDays(); return; }
     if (a === 'save-event') { saveEvent(false); return; }
     if (a === 'withdraw') { if (window.confirm('Withdraw from this Pitch Day? Your hours will be removed. You can sign up again until the schedule locks.')) saveEvent(true); return; }
@@ -756,7 +675,7 @@
   root.addEventListener('change', function (e) {
     var t = e.target;
     if (t.hasAttribute('data-apo-soc')) { t.value = SCSocials.clean(t.getAttribute('data-apo-soc'), t.value); renderPreview(); return; }
-    if (t.id === 'apo-tz') { if (S.card) keepCard(); S.tz = t.value; renderDays(); return; }
+    if (t.id === 'apo-tz') { S.tz = t.value; renderDays(); return; }
     if (t.id === 'apo-photo-in') { uploadPhoto(t.files && t.files[0]); t.value = ''; return; }
     if (t.hasAttribute('data-apo-opt')) { S.edit.opts[t.getAttribute('data-apo-opt')] = t.checked; return; }
     if (t.hasAttribute('data-apo-ex')) { S.edit.opts.extras[t.getAttribute('data-apo-ex')] = t.checked; return; }
@@ -771,11 +690,27 @@
   });
 
   // ---- start ----------------------------------------------------------------------------------
+  APOPitch.init({ S: S, Q: Q, lab: lab, cardOf: cardOf, api: api, esc: esc, toast: toast, errText: errText, fmt: fmt, tm: tm, tzName: tzName, dayOfPT: dayOfPT, dayLabel: dayLabel, slotsOf: slotsOf, plural: plural, first: first, setData: setData, render: render });
+  // Printing the portal page itself: leave out everything around it (Kajabi keeps a hidden pop-up in every page).
+  window.addEventListener('beforeprint', function () { for (var n = root; n && n !== document.body; n = n.parentNode) [].forEach.call(n.parentNode.children, function (c) { if (c !== n && !/^(STYLE|LINK|SCRIPT)$/.test(c.tagName)) c.classList.add('apo-np'); }); });
   S.session = loadSession();
   try { // just signed up on /pitch-days-agents: sign in as that agent, not one left over on this device
     var fresh = (sessionStorage.getItem('apo-email') || '').toLowerCase();
     sessionStorage.removeItem('apo-email');
     if (fresh) { S.email = fresh; if (S.session && String(S.session.email).toLowerCase() !== fresh) { saveSession(null); S.session = null; } }
   } catch (e) {}
-  if (S.session) { S.email = S.session.email; load(); } else renderSignIn();
+  var link = /^#link=([\w-]{40,100})$/.exec(location.hash);
+  if (link) { // opened from the QR code on their computer: sign this phone in, then go to Pitch Day mode
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    $('apo-main').innerHTML = '<p class="apo-muted"><span class="apo-spin"></span>Signing you in…</p>';
+    S.session = null;
+    api('link_use', { link: link[1] }).then(function (d) {
+      if (!d.ok) { S.session = loadSession(); if (S.session) { S.email = S.session.email; load(); toast(errText(d)); } else renderSignIn(errText(d)); return; }
+      S.session = { token: d.token, exp: d.expires_at, email: d.email };
+      saveSession(S.session); S.email = d.email;
+      S.paired = S.phone = true;
+      try { sessionStorage.setItem('apo-paired', '1'); history.replaceState(null, '', location.pathname + location.search + '#pitch-day'); } catch (e) {}
+      load();
+    });
+  } else if (S.session) { S.email = S.session.email; load(); } else renderSignIn();
 })();

@@ -32,7 +32,7 @@
     var t = title.toLowerCase();
     return !/pitch days?:/.test(t) ? '' : /pre-read/.test(t) ? 'preread' : /slam/.test(t) ? 'slam' : /written/.test(t) ? 'written' : /course/.test(t) ? 'course' : /practice/.test(t) ? 'practice' : /package/.test(t) ? 'package' : /pay it forward/.test(t) ? 'gift' : 'pitch';
   }
-  var NOTE = { preread: 'Your agent reads your query letter and first 5 pages ahead', written: 'Notes from an agent after Pitch Day', course: 'Yours to keep, at your own pace', practice: '30 minutes, one to one', package: 'The course plus a practice session', gift: 'Helps fund a free pitch for another writer' };
+  var NOTE = { preread: 'Your query letter and first 5 pages are due 7 days before Pitch Day. No late files, no refund if you miss it.', written: 'Notes from an agent after Pitch Day', course: 'Yours to keep, at your own pace', practice: '30 minutes, one to one', package: 'The course plus a practice session', gift: 'Helps fund a free pitch for another writer' };
 
   // ---- styles ---------------------------------------------------------------------------------------
   var R = '#cart-root .sage-modal.cart.checkout-step';

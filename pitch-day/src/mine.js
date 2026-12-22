@@ -112,6 +112,8 @@
     slam_already: 'You already have a page in that First Pages Slam.',
     slam_closed: 'That First Pages Slam isn’t taking pages anymore.',
     feedback_started: 'An agent already has this, so it can’t change now. Email pitch@storycraftacademy.org if something is wrong.',
+    preread_closed: 'The deadline for Live Pre-Read files has passed, so we can’t take this one. Your pitch time hasn’t changed.',
+    old_word: 'That’s an older Word file (.doc), which your agent’s page can’t show. In Word, choose Save As and pick .docx or PDF, then upload that.',
     upload_closed: 'Uploads for this have closed. Email pitch@storycraftacademy.org if you need to send a new version.',
     bad_file_type: 'Upload a PDF or a Word document (.docx or .doc).',
     file_too_large: 'That file is bigger than 5 MB. Save it smaller (a PDF of a few pages is usually well under 1 MB).',
@@ -376,14 +378,27 @@
   }
 
   function tags(b) {
-    return (b.scholarship ? '<span class="mpd-tag" title="Only you can see this. Your agent can’t.">Scholarship · only you see this</span>' : '') + (b.preread ? '<span class="mpd-tag mpd-g">Live Pre-Read</span>' : '') + (b.beginner ? '<span class="mpd-tag mpd-g">True beginner</span>' : '') +
+    return (b.scholarship ? '<span class="mpd-tag" title="Only you can see this. Your agent can’t.">Scholarship · only you see this</span>' : '') + (b.preread && !b.pre_missed ? '<span class="mpd-tag mpd-g">Live Pre-Read</span>' : '') + (b.beginner ? '<span class="mpd-tag mpd-g">True beginner</span>' : '') +
       (b.purpose === 'book2' ? '<span class="mpd-tag">Second book</span>' : b.purpose === 'talk' ? '<span class="mpd-tag">More time to talk</span>' : '');
   }
 
+  // Live Pre-Read files close when schedules lock, so the last minute is 11:59 PM Pacific the night before.
+  function preDue(e) { return '11:59 PM Pacific on ' + fmt(new Date(Date.parse(e.locks_at) - 6e4), 'America/Los_Angeles', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function preHtml(b) {
+    var e = ev(b.event) || {}, f = b.files || {}, n = (f.query ? 1 : 0) + (f.pages ? 1 : 0), rows;
+    if (b.pre_missed) return '<div class="mpd-msg mpd-show mpd-warn" style="margin:10px 0"><b>Your Live Pre-Read was dropped.</b> We didn’t have your query letter or first 5 pages by the deadline. Your pitch is still on at the same time, as a regular pitch. The $25 for the pre-read isn’t refunded or credited.</div>';
+    rows = fileRow('query', 'Query letter', b.id, f.query, b.can_upload) + fileRow('pages', 'First 5 pages', b.id, f.pages, b.can_upload);
+    if (!b.can_upload) return '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">Live Pre-Read: ' + (n === 2 ? 'both files are in, and your agent reads them before your time.' : 'one file is in, and your agent reads it before your time. The deadline for the other has passed.') + '</div>' + rows + '</div>';
+    return '<div class="mpd-files">' + (n < 2 ? '<div class="mpd-msg mpd-show mpd-warn" style="margin:0 0 8px"><b>Due by ' + esc(preDue(e)) + '.</b> Getting these in is your responsibility. If neither file is in by then, you keep your pitch, but the Live Pre-Read is dropped and the $25 isn’t refunded or credited. We can’t take late files.</div>'
+      : '<div class="mpd-small mpd-muted" style="margin-bottom:4px"><b>Both files are in.</b> You can replace them until ' + esc(preDue(e)) + '.</div>') +
+      '<div class="mpd-small mpd-muted" style="margin-bottom:4px">Your agent reads these before your time. PDF or Word (.docx), up to 5 MB each.</div>' + rows + '</div>';
+  }
+
   function fileRow(kind, label, target, f, canUp) {
+    var pre = kind === 'query' || kind === 'pages';
     return '<div class="mpd-file"><b>' + esc(label) + '</b>' +
       (f ? '<span class="mpd-ok">✓ ' + esc(f.name) + '</span><button type="button" class="mpd-link" data-mpd-view="' + kind + '" data-id="' + esc(target) + '">View</button>' : '<span class="mpd-miss">Not uploaded yet</span>') +
-      (canUp ? '<label class="mpd-link" style="cursor:pointer">' + (f ? 'Replace' : 'Upload') + '<input type="file" class="mpd-sr" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" data-mpd-up="' + kind + '" data-id="' + esc(target) + '"></label>' : '') +
+      (canUp ? '<label class="mpd-link" style="cursor:pointer">' + (f ? 'Replace' : 'Upload') + '<input type="file" class="mpd-sr" accept=".pdf,.docx,' + (pre ? '' : '.doc,application/msword,') + 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-mpd-up="' + kind + '" data-id="' + esc(target) + '"></label>' : '') +
       '</div>';
   }
 
@@ -432,9 +447,7 @@
         (!bk ? '<span class="mpd-miss mpd-small">Your agent sees this book’s details</span>' : '') + '</div>';
     }
     if (b.preread) {
-      h += '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">Live Pre-Read: your agent reads these before your time. PDF or Word, up to 5 MB each.</div>' +
-        fileRow('query', 'Query letter', b.id, b.files && b.files.query, b.can_upload && (!b.packets_open || !(b.files && b.files.query))) +
-        fileRow('pages', 'First 5 pages', b.id, b.files && b.files.pages, b.can_upload && (!b.packets_open || !(b.files && b.files.pages))) + '</div>';
+      h += preHtml(b);
     }
     if (b.can_change) h += '<div class="mpd-actions" style="margin-top:10px"><button type="button" class="mpd-btn mpd-line mpd-sm" data-mpd-move="' + esc(b.id) + '">Move</button><button type="button" class="mpd-link" data-mpd-release="' + esc(b.id) + '">' + (b.scholarship ? 'Give back this time' : 'Save as a credit') + '</button></div>';
     return h + '</div></div>';
@@ -667,7 +680,7 @@
     var a = p.slot.agent, ms = Date.parse(p.slot.t), cur = p.booking && byId(S.data.bookings, p.booking);
     var adj = adjacent(a.id, p.event, ms);
     var h = '<div class="mpd-confirm"><p style="margin:0 0 8px"><b>' + esc(a.name) + '</b> · ' + esc(when(p.slot.t)) + '</p><div class="mpd-opts" style="margin-top:0">';
-    if (p.mode !== 'move' && a.preread && credits('preread').length) h += '<label class="mpd-opt"><input type="checkbox" data-mpd-po="preread"' + (p.opts.preread ? ' checked' : '') + '><span><b>Make it a Live Pre-Read</b><span>Uses one of your Pre-Read credits. Upload your query and first 5 pages afterwards.</span></span></label>';
+    if (p.mode !== 'move' && a.preread && credits('preread').length) h += '<label class="mpd-opt"><input type="checkbox" data-mpd-po="preread"' + (p.opts.preread ? ' checked' : '') + '><span><b>Make it a Live Pre-Read</b><span>Uses one of your Pre-Read credits. Upload your query letter and first 5 pages by ' + esc(preDue(ev(p.event) || {})) + '. That’s your responsibility: if neither is in by then, the pre-read is dropped with no refund or credit.</span></span></label>';
     if (a.beginner && !p.beginnerOnly) h += '<label class="mpd-opt"><input type="checkbox" data-mpd-po="beginner"' + (p.opts.beginner ? ' checked' : '') + '><span><b>I’m a true beginner</b><span>New to pitching, or the manuscript isn’t finished yet.</span></span></label>';
     if (adj) h += '<div class="mpd-opt" style="display:block"><b>Next to your other time with ' + esc(a.name.split(' ')[0]) + '</b><br><label style="margin-right:14px"><input type="radio" name="mpd-pur" value="talk"' + (p.opts.purpose !== 'book2' ? ' checked' : '') + '> More time to talk</label><label><input type="radio" name="mpd-pur" value="book2"' + (p.opts.purpose === 'book2' ? ' checked' : '') + '> A second book</label></div>';
     h += '</div>';
