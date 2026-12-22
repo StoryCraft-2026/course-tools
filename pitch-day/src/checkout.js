@@ -45,7 +45,7 @@
     R + ' .sage-modal__header button,' + R + ' .sage-modal__header button *{color:#FFFDF7!important}' +
     R + ' .checkout-cart{max-width:1120px;margin:0 auto!important;gap:28px!important;align-items:flex-start!important;padding:22px 20px 60px!important;box-sizing:border-box;background:transparent!important}' +
     R + ' .checkout-cart>section{background:#FFFDF7!important;border:1px solid var(--c-line)!important;border-radius:18px!important;padding:26px 28px!important;box-shadow:0 6px 24px rgba(23,35,30,.07);box-sizing:border-box;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important}' +
-    R + ' .checkout-cart-form{flex:1 1 54%!important}' + R + ' .checkout-cart-summary{flex:1 1 46%!important;position:sticky;top:16px}' +
+    R + ' .checkout-cart-form-content{padding:0!important}' + R + ' .checkout-cart-form{flex:1 1 54%!important}' + R + ' .checkout-cart-summary{flex:1 1 46%!important;position:sticky;top:16px}' +
     R + ' h5.t-sage-heading-6:not([data-testid]),' + R + ' .spdc-h{font-family:"Libre Baskerville",Georgia,serif!important;font-weight:400!important;font-size:22px!important;line-height:1.3!important;color:var(--c-ink)!important;margin:0 0 8px}' +
     R + ' .sage-form-field{border-radius:10px!important;border-color:#cfc6ae!important;background:#fff!important}' +
     R + ' .sage-form-field:focus{border-color:var(--c-teal)!important;box-shadow:0 0 0 3px rgba(24,101,110,.18)!important}' +
@@ -62,12 +62,12 @@
     R + ' .cart-primary-btn[disabled]{background:#cdd8d3!important;border-color:#cdd8d3!important;color:#46544d!important}' +
     R + ' .form-submit-button{border-radius:999px!important}' +
     '.spdc-bar{max-width:1120px;margin:22px auto 0;padding:0 20px;box-sizing:border-box;color:#17231E;font-size:16px;line-height:1.5}' +
-    '.spdc-bar h1{font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:30px;line-height:1.25;margin:0 0 4px;color:#17231E}.spdc-bar p{margin:0;font-size:16px;color:#46544d}' +
+    '#cart-root .spdc-bar h1{font-family:"Libre Baskerville",Georgia,serif!important;font-weight:400!important;font-size:30px!important;line-height:1.3!important;letter-spacing:0!important;margin:0 0 6px!important;color:#17231E!important}.spdc-bar p{margin:0;font-size:16px;color:#46544d}' +
     '.spdc-time{font-variant-numeric:tabular-nums;font-weight:700;color:#18656E}' +
-    '.spdc-bad{margin-top:14px;background:#fbeaea;border-left:4px solid #9b2c2c;border-radius:0 12px 12px 0;padding:12px 16px;color:#5f1c1c}.spdc-bad a,.spdc-bar a{color:#18656E;font-weight:700}' +
+    '.spdc-bad{margin-top:14px;background:#fbeaea;border-left:4px solid #9b2c2c;border-radius:0 12px 12px 0;padding:12px 16px;color:#5f1c1c}#cart-root .spdc-bar a{color:#18656E!important;font-weight:700;text-decoration:underline}' +
     '.spdc-foot{margin-top:14px;font-size:14px;line-height:1.5;color:#5d6a64}' +
     '.spdc-page{text-align:center;font-size:16px}.spdc-page button,.spdc-page a.spdc-b{display:inline-block;margin:10px 6px 0;padding:13px 24px;border-radius:999px;border:0;background:#18656E;color:#fff;font:700 16px "Open Sans",sans-serif;cursor:pointer;text-decoration:none}.spdc-page a.spdc-b{background:none;color:#18656E;border:2px solid #18656E;padding:11px 22px}' +
-    '@media(max-width:820px){' + R + ' .checkout-cart{flex-direction:column!important;padding:16px 12px 40px!important;gap:16px!important}' + R + ' .checkout-cart>section{width:100%!important;flex:none!important;padding:20px 18px!important;position:static!important}.spdc-bar{padding:0 14px;margin-top:16px}.spdc-bar h1{font-size:25px}}';
+    '@media(max-width:820px){' + R + ' .checkout-cart{flex-direction:column!important;padding:16px 12px 40px!important;gap:16px!important}' + R + ' .checkout-cart>section{width:100%!important;flex:none!important;padding:20px 18px!important;position:static!important}.spdc-bar{padding:0 14px;margin-top:16px}#cart-root .spdc-bar h1{font-size:25px!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ---- the page behind the checkout --------------------------------------------------------------------
@@ -142,10 +142,9 @@
     var root = document.querySelector('#cart-root .checkout-step .checkout-cart'); if (!root) return;
     if (!document.getElementById('spdc-bar')) bar();
     [].forEach.call(root.querySelectorAll('.cart-item'), function (it) {
-      if (it.dataset.spdc) return;
-      var h = it.querySelector('h6'), m = it.querySelector('.cart-item__media'), k = h && kindOf(h.textContent); if (!k || !m) return;
-      it.dataset.spdc = 1;
-      if (!m.querySelector('img')) { var a = document.createElement('div'); a.className = 'spdc-art'; a.innerHTML = ART[k]; m.insertBefore(a, m.firstChild); m.classList.add('spdc-on'); }
+      var h = it.querySelector('h6'), m = it.querySelector('.cart-item__media'), k = h && kindOf(h.textContent); if (!k || !m) return; // Kajabi redraws these rows, so put back whatever is missing
+      if (!m.querySelector('img,.spdc-art')) { var a = document.createElement('div'); a.className = 'spdc-art'; a.innerHTML = ART[k]; m.insertBefore(a, m.firstChild); m.classList.add('spdc-on'); }
+      if (it.querySelector('.spdc-sub')) return;
       var lines = order && order.lines && order.lines[k] || [], sub = document.createElement('span');
       sub.className = 'spdc-sub';
       sub.innerHTML = lines.length ? lines.map(function (l) { return '<b>' + esc(l[0]) + '</b><br>' + esc(l[1]); }).join('<br>') : esc(NOTE[k] || '');
