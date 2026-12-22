@@ -1627,7 +1627,7 @@
    }
 
    function problem() {
-    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : words(V("exp")) < 10 ? err(PBE.experience_short, "exp") : !checked("cost") ? err(PBE.cost_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
+    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 30 ? err(PBE.perspective_short, "persp") : words(V("exp")) < 30 ? err(PBE.experience_short, "exp") : !checked("cost") ? err(PBE.cost_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
    }
 
    function form(on) {
