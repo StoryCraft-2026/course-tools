@@ -92,7 +92,7 @@
   function cur() { return S.data.events.filter(function (e) { return e.id === S.data.event; })[0]; }
 
   function render() {
-    var d = S.data, e = cur(), p = d.pool, a = d.accounts, left = Math.max(0, p.free - p.live);
+    var d = S.data, e = cur(), a = d.accounts, left = {}; d.pools.forEach(function (p) { left[p.day] = p.left_n; });
     $('pda-who').innerHTML = '<span>' + esc(d.who) + '</span><button type="button" class="pda-btn pda-ghost" data-a="signout">Sign out</button>'; $('pda-who').hidden = false;
     $('pda-test').hidden = !e.test;
     var by = function (s) { return d.apps.filter(function (x) { return x.status === s; }); };
@@ -107,34 +107,40 @@
     h += '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">' + (wait.length ? plural(wait.length, 'application') + ' to review' : 'All caught up') + '</h2>' +
       '<p class="pda-muted pda-small" style="margin:6px 0 0">' + (e.apps_open ? 'Applications close at the start of ' + esc(day(e.apps_close, { weekday: 'long', month: 'long', day: 'numeric' })) + '. ' : e.booking_open ? 'Applications have closed. ' : '') +
       (e.booking_open ? 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric' })) + '.' : e.over ? '' : 'Nothing can be awarded unless this Pitch Day is open for booking.') + '</p>' +
-      '<div class="pda-tiles"><div class="pda-tile"><b>' + left + '</b>scholarship ' + (left === 1 ? 'time' : 'times') + ' left to award, of ' + p.total + '</div><div class="pda-tile"><b>' + p.live + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + wl.length + '</b>on the waitlist</div></div></div>';
+      d.pools.map(function (p) {
+        var w = wl.filter(function (x) { return x.day === p.day; }).length;
+        return '<h3 style="font-size:20px;margin:16px 0 0">' + esc(dayOf(p.day)) + '</h3><div class="pda-tiles"><div class="pda-tile"><b>' + p.left_n + '</b>left to award, of ' + p.cap + '</div><div class="pda-tile"><b>' + p.live + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + w + '</b>on the waitlist</div></div>' +
+          (p.done || e.over ? '' : p.left_n < p.cap - p.booked - p.live ? '<p class="pda-small pda-muted">Agents have only ' + plural(p.free, 'time', 'times') + ' held for scholarships that day. More are held as agents confirm.</p>' : '');
+      }).join('') + '<p class="pda-small pda-muted" style="margin:10px 0 0!important">Once a day’s 10 are booked, or applications have closed and everyone approved has booked, held times left over go on regular sale.</p></div>';
 
-    if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, left); }).join('');
-    h += listHtml('Waitlist', 'In the order they applied. When a time comes back, the next writer gets it and an email, with no click from you.', by('waitlisted'));
+    if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, left[x.day]); }).join('');
+    h += listHtml('Waitlist', 'In the order they applied. These are writers you’ve approved. When a spot on their day comes back, the next one gets it and an email.', by('waitlisted'));
     h += listHtml('Approved', '', appr);
     h += listHtml('Declined', '', dec);
     h += moneyHtml(e, a, d) + totalsHtml(d.totals);
     $('pda-main').innerHTML = h;
   }
 
+  function dayOf(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); }
+
   function details(x) {
     var ident = x.identity || {}, ks = Object.keys(ident);
     return '<div class="pda-lab">Blurb</div><p>' + esc(x.blurb) + '</p><div class="pda-lab">Agents, first choice first</div><p>' + (x.agents.length ? x.agents.map(function (g, i) { return (i + 1) + '. ' + esc(g.name) + (g.beginner ? ' (takes true beginners)' : ''); }).join('\n') : 'None chosen') + '</p>' +
-      '<details><summary>How they identify</summary><div class="pda-small pda-muted" style="margin:4px 0">For StoryCraft only. Don’t share this with agents.</div>' + ks.map(function (k) { return '<div><b>' + esc(k === 'BIPOC' ? 'Race and ethnicity' : k) + ':</b> ' + esc(ident[k].join(', ')) + '</div>'; }).join('') + '</details>';
+      '<details><summary>How they identify</summary><div class="pda-small pda-muted" style="margin:4px 0">For StoryCraft only. Don’t share this with agents.</div>' + ks.map(function (k) { return '<div><b>' + esc(k === 'BIPOC' || k === 'Race' ? 'Race and ethnicity' : k) + ':</b> ' + esc(ident[k].join(', ')) + '</div>'; }).join('') + '</details>';
   }
 
   function appHtml(x, first, left) {
     var d = S.data, open = cur().booking_open, begAgents = x.agents.some(function (g) { return g.beginner; });
     var fundN = Math.floor(d.fund_left / (100 * d.rate));
-    return '<div class="pda-app' + (first ? ' pda-first' : '') + '" data-app="' + esc(x.id) + '"><div class="pda-apph"><h3>' + esc(x.book.title) + '</h3><span class="pda-small pda-muted">' + (first ? '<b>Next in line</b> · ' : '') + 'Sent ' + esc(stamp(x.at)) + '</span></div>' +
+    return '<div class="pda-app' + (first ? ' pda-first' : '') + '" data-app="' + esc(x.id) + '"><div class="pda-apph"><h3>' + esc(x.book.title) + '</h3><span class="pda-small pda-muted">' + (first ? '<b>First to arrive</b> · ' : '') + 'Sent ' + esc(stamp(x.at)) + '</span></div>' +
       '<div class="pda-small pda-muted">' + esc([x.book.genre, x.book.words ? x.book.words + ' words' : ''].filter(Boolean).join(' · ')) + '</div>' +
-      '<div style="margin:8px 0 0"><span class="pda-tag' + (x.manuscript === 'beginner' ? ' pda-g' : '') + '">' + (x.manuscript === 'beginner' ? 'Says: true beginner' : 'Says: manuscript complete') + '</span><span class="pda-tag">Asked for ' + plural(x.wanted, 'pitch', 'pitches') + '</span></div>' +
+      '<div style="margin:8px 0 0"><span class="pda-tag' + (x.manuscript === 'beginner' ? ' pda-g' : '') + '">' + (x.manuscript === 'beginner' ? 'Says: true beginner' : 'Says: manuscript complete') + '</span><span class="pda-tag">For ' + esc(dayOf(x.day)) + '</span></div>' +
       '<div class="pda-small" style="margin-top:6px">' + esc(x.name) + ' · <a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a></div>' +
       '<div class="pda-lab">The perspective their book brings</div><div class="pda-persp"><p>' + esc(x.perspective) + '</p></div>' + details(x) +
-      '<div class="pda-do"><div class="pda-actions" style="margin-bottom:12px"><label class="pda-inl">Pitches to give <select class="pda-in" data-n><option value="1"' + (x.wanted === 1 ? ' selected' : '') + '>1</option><option value="2"' + (x.wanted === 2 ? ' selected' : '') + '>2</option></select></label>' +
+      '<div class="pda-do"><div class="pda-actions" style="margin-bottom:12px">' +
       (fundN > 0 || cur().test ? '<label class="pda-inl"><input type="checkbox" data-fund> Pay from the extra fund, on a regular time (' + money(d.fund_left) + ' available)</label>' : '') +
       '</div><div class="pda-actions"><button type="button" class="pda-btn ' + (x.manuscript === 'beginner' ? 'pda-line' : 'pda-gold') + '" data-do="approve"' + (open ? '' : ' disabled') + '>Approve</button><button type="button" class="pda-btn ' + (x.manuscript === 'beginner' ? 'pda-gold' : 'pda-line') + '" data-do="approve_beginner"' + (open ? '' : ' disabled') + '>Approve as true beginner</button><button type="button" class="pda-link pda-danger" data-do="decline">Decline</button><button type="button" class="pda-link" data-do="decline_quiet">Decline, no email (spam or duplicate)</button></div>' +
-      '<p class="pda-small pda-muted" style="margin:10px 0 0!important">' + (left > 0 ? 'Approving emails the writer right away. They have up to 7 days to book.' : 'Every scholarship time is taken, so approving puts this writer on the waitlist and emails them that.') + (x.manuscript === 'beginner' && !begAgents && x.agents.length ? ' None of the agents they chose takes true beginners, so they’d choose from the ones who do.' : '') + '</p></div></div>';
+      '<p class="pda-small pda-muted" style="margin:10px 0 0!important">' + (left > 0 ? 'Approving emails the writer right away. They have up to 7 days to book.' : 'Every scholarship spot that day is taken, so approving puts this writer on the waitlist and emails them that.') + (x.manuscript === 'beginner' && !begAgents && x.agents.length ? ' None of the agents they chose takes true beginners, so they’d choose from the ones who do.' : '') + '</p></div></div>';
   }
 
   function state(x) {
@@ -142,14 +148,14 @@
     x.booked.forEach(function (b) { out.push('Booked with ' + b.agent + ', ' + new Date(b.t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT'); });
     if (x.live) out.push(plural(x.live, 'pitch', 'pitches') + ' to book by ' + stamp(x.use_by));
     if (x.lapsed && x.status === 'approved') out.push(plural(x.lapsed, 'pitch', 'pitches') + ' not used, returned to the pool');
-    if (x.approved > x.issued) out.push(x.issued ? 'On the waitlist for a second pitch' : 'Waiting for ' + plural(x.approved, 'pitch', 'pitches'));
+    if (x.approved > x.issued) out.push('Waiting for a spot that day');
     if (x.email_due) out.push('Email not sent yet; we retry every hour');
     return out;
   }
   function listHtml(title, note, list) {
     if (!list.length) return '';
     return '<div class="pda-card"><h2 style="font-size:28px">' + title + ' <span class="pda-muted" style="font-size:20px">' + list.length + '</span></h2>' + (note ? '<p class="pda-small pda-muted" style="margin:4px 0 0">' + note + '</p>' : '') + list.map(function (x) {
-      return '<div class="pda-row2" data-app="' + esc(x.id) + '"><div class="pda-app" style="border:0;padding:0;margin:0"><b>' + esc(x.name) + '</b> · ' + esc(x.book.title) + (x.as_beginner ? ' <span class="pda-tag pda-g">True beginner</span>' : '') + (x.fund ? ' <span class="pda-tag">Extra fund</span>' : '') +
+      return '<div class="pda-row2" data-app="' + esc(x.id) + '"><div class="pda-app" style="border:0;padding:0;margin:0"><b>' + esc(x.name) + '</b> · ' + esc(x.book.title) + ' <span class="pda-tag">' + esc(dayOf(x.day)) + '</span>' + (x.as_beginner ? ' <span class="pda-tag pda-g">True beginner</span>' : '') + (x.fund ? ' <span class="pda-tag">Extra fund</span>' : '') +
         '<div class="pda-small pda-muted">' + state(x).map(esc).join('<br>') + '</div><details><summary>Application</summary><div class="pda-small">' + esc(x.email) + '</div><div class="pda-lab">Perspective</div><p>' + esc(x.perspective) + '</p>' + details(x) + '</details></div>' +
         (x.booked.length ? '' : '<button type="button" class="pda-link" data-do="undo">Undo</button>') + '</div>';
     }).join('') + '</div>';
@@ -169,7 +175,7 @@
     if (!t.length) return '';
     var g = '';
     return '<div class="pda-card"><h2 style="font-size:28px">Who the scholarships reach</h2><details><summary>Show totals</summary><p class="pda-small pda-muted" style="margin:6px 0 0">Writers can choose more than one, so columns add up to more than the number of applications.</p><table class="pda-tbl"><tr><th></th><th>Applied</th><th>Awarded</th><th>Booked</th></tr>' + t.map(function (r) {
-      var h = r.grp !== g ? '<tr class="pda-g"><td colspan="4">' + esc((g = r.grp) === 'BIPOC' ? 'Race and ethnicity' : g === 'Race' ? 'Also chose' : g) + '</td></tr>' : '';
+      var h = r.grp !== g ? '<tr class="pda-g"><td colspan="4">' + esc((g = r.grp) === 'BIPOC' ? 'Race and ethnicity' : g === 'Race' ? 'Race and ethnicity: White' : g) + '</td></tr>' : '';
       return h + '<tr><td>' + esc(r.label) + '</td><td>' + r.applied + '</td><td>' + r.awarded + '</td><td>' + r.booked + '</td></tr>';
     }).join('') + '</table></details></div>';
   }
@@ -177,13 +183,13 @@
   // ---- clicks ---------------------------------------------------------------------------------
   function decide(btn, what) {
     var box = btn.closest('[data-app]'), id = box.getAttribute('data-app'), x = S.data.apps.filter(function (y) { return y.id === id; })[0];
-    var fund = box.querySelector('[data-fund]'), n = box.querySelector('[data-n]');
+    var fund = box.querySelector('[data-fund]');
     var ask = what === 'decline' ? 'Decline ' + x.name + ' and email them?' : what === 'undo' ? 'Undo this decision for ' + x.name + '? Any pitch they haven’t booked is taken back, and the application returns to your list. An email already sent can’t be recalled.' : '';
     if (S.busy || (ask && !window.confirm(ask))) return;
     S.busy = true;
     [].forEach.call(box.querySelectorAll('button'), function (b) { b.disabled = true; });
     var old = btn.textContent; btn.textContent = 'Saving…';
-    api('admin_decide', { event: S.event, app: id, do: what === 'decline_quiet' ? 'decline' : what, email: what !== 'decline_quiet', n: n ? +n.value : undefined, fund: !!(fund && fund.checked) }).then(function (d) {
+    api('admin_decide', { event: S.event, app: id, do: what === 'decline_quiet' ? 'decline' : what, email: what !== 'decline_quiet', fund: !!(fund && fund.checked) }).then(function (d) {
       S.busy = false;
       if (!d.ok) {
         toast(errText(d));
@@ -192,7 +198,7 @@
       }
       var r = d.result, first = x.name.split(' ')[0], y = window.scrollY;
       show(d); window.scrollTo(0, y); freshDesk();
-      toast((r.status === 'approved' ? first + ' has ' + plural(r.issued, 'pitch', 'pitches') + ' to book.' + (r.approved > r.issued ? ' Waitlisted for the second.' : '') : r.status === 'waitlisted' ? first + ' is on the waitlist.' : r.status === 'declined' ? 'Declined.' : 'Undone.') +
+      toast((r.status === 'approved' ? first + ' has ' + plural(r.issued, 'pitch', 'pitches') + ' to book.' : r.status === 'waitlisted' ? first + ' is on the waitlist.' : r.status === 'declined' ? 'Declined.' : 'Undone.') +
         (d.mail && d.mail.failed ? ' The email didn’t go out; we retry every hour.' : d.mail && d.mail.sent ? ' Email sent.' : ''));
     });
   }

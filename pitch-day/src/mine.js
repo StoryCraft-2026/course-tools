@@ -105,6 +105,7 @@
     no_scholarship: 'You don’t have a scholarship pitch to use here. It may have gone to the next writer after its book-by date. Reload the page, or email pitch@storycraftacademy.org.',
     kept_for_beginner: 'That time is being kept for a true beginner’s scholarship. Pick a different agent.',
     scholarship_event: 'A scholarship pitch stays in the Pitch Day it was awarded for. Pick another time in the same Pitch Day.',
+    scholarship_day: 'Your scholarship is for the day you applied for. Pick a time on that day.',
     no_preread_credit: 'You don’t have a Live Pre-Read credit to use. Untick the Pre-Read, or add one on the Pitch Days page.',
     same_time: 'That’s the time you already have.',
     slam_full: 'That First Pages Slam is full. Pick another Pitch Day’s Slam.',
@@ -325,16 +326,16 @@
     var h = '<div class="mpd-card"><div class="mpd-eyebrow">Scholarship pitches</div>';
     apps.forEach(function (a, i) {
       var e = ev(a.event) || {}, cs = schCredits(a.event), booked = mine().filter(function (b) { return b.scholarship && b.event === a.event; }).length;
+      var on = a.day ? dayLabel(a.day, { weekday: 'long', month: 'long', day: 'numeric' }) : 'this Pitch Day';
       var name = e.day1 ? 'Pitch Day · ' + evTitle(e) : a.event, t = '', btn = '';
-      if (a.status === 'submitted') t = 'We have your application, sent ' + esc(shortDate(a.at)) + '. We review them in the order they arrive and email you either way.';
+      if (a.status === 'submitted') t = 'We have your application for ' + esc(on) + ', sent ' + esc(shortDate(a.at)) + '. Our team reads every one and emails you either way.';
       else if (a.status === 'declined') t = 'We weren’t able to offer you a scholarship pitch for this Pitch Day. You’re welcome to apply again for a later one. If your draft isn’t finished, the <a href="https://www.storycraftacademy.org/novel-lab">Storymetrics Six-Month Novel Lab</a> takes you through writing it. If the book is done and the pitch needs work, try a <a href="/pitch-days#spd-addons">practice session with a story coach</a>.';
       else if (cs.length) {
-        t = '<b>You have ' + plural(cs.length, 'scholarship pitch', 'scholarship pitches') + ' to book.</b> Choose by ' + esc(untilTime(cs[0].expires_at)) + ', or ' + (cs.length > 1 ? 'they go' : 'it goes') + ' to the next writer waiting.';
+        t = '<b>You have a scholarship pitch to book on ' + esc(on) + '.</b> Choose by ' + esc(untilTime(cs[0].expires_at)) + ', or it goes to the next writer waiting.';
         if (e.booking_open) btn = '<button type="button" class="mpd-btn mpd-gold" data-mpd-sch="' + esc(cs[0].id) + '">Choose my time</button>';
-      } else if (booked) t = 'You’re booked. ' + (booked > 1 ? 'Your times are' : 'Your time is') + ' in your schedule below.';
-      else if (a.waiting) t = 'You’re on the waitlist. Every scholarship time is spoken for right now. If one opens before schedules lock, we’ll email you.';
+      } else if (booked) t = 'You’re booked. Your time is in your schedule below.';
+      else if (a.waiting) t = 'You’re on the waitlist for ' + esc(on) + '. Every scholarship spot that day is spoken for right now. If one opens before schedules lock, we’ll email you.';
       else t = 'Your scholarship pitch wasn’t booked by its date, so it went to another writer. Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> if something got in the way.';
-      if (a.waiting && (cs.length || booked)) t += ' You’re on the waitlist for your second pitch.';
       h += '<div' + (i ? ' style="border-top:1px solid #eee9dc;margin-top:16px;padding-top:16px"' : '') + '><h2 style="font-size:28px;margin-bottom:6px">' + esc(name) + (e.test ? ' <span class="mpd-pill mpd-p-pending">Test</span>' : '') + '</h2><p>' + t + '</p>' +
         (btn || a.can_withdraw ? '<div class="mpd-actions">' + btn + (a.can_withdraw ? '<button type="button" class="mpd-link" data-mpd-schwd="' + esc(a.event) + '">Withdraw my application</button>' : '') + '</div>' : '') + '</div>';
     });
@@ -576,13 +577,13 @@
   function closeModal() { var m = $('mpd-modal'); if (m) m.classList.remove('mpd-open'); document.body.style.overflow = ''; S.pick = null; }
 
   function startPick(mode, bookingId, credit, award) {
-    // award: a scholarship credit. Scholarship pitches use their own times and stay in their Pitch Day.
+    // award: a scholarship credit. Scholarship pitches use their own times and stay on the day they were awarded for.
     var mv = mode === 'move' && byId(S.data.bookings, bookingId), only = award ? award.event : mv && mv.scholarship ? mv.event : null;
     var evs = openEvents().filter(function (e) { return !only || e.id === only; });
     if (!evs.length) return toast('No Pitch Day is open for booking right now.');
     var b = bookingId ? byId(S.data.bookings, bookingId) : null;
     var first = b && b.status === 'confirmed' && ev(b.event) && ev(b.event).booking_open ? b.event : evs[0].id;
-    S.pick = { sch: !!only, regular: award ? !!award.regular : !!(mv && mv.regular), beginnerOnly: award ? !!award.beginner : !!(mv && mv.beginner_only), only: only, mode: mode, booking: mode === 'move' ? bookingId : null, credit: credit || null, event: first, slot: null, q: '', beg: false,
+    S.pick = { sch: !!only, day: award ? award.day : mv && mv.scholarship ? dayKey(Date.parse(mv.t), 'America/Los_Angeles') : null, regular: award ? !!award.regular : !!(mv && mv.regular), beginnerOnly: award ? !!award.beginner : !!(mv && mv.beginner_only), only: only, mode: mode, booking: mode === 'move' ? bookingId : null, credit: credit || null, event: first, slot: null, q: '', beg: false,
                opts: { preread: false, beginner: mode === 'move' && b ? !!b.beginner : !!(award && award.beginner), book: (b && b.book) || (books().length === 1 ? books()[0].id : ''), purpose: (b && b.purpose) || 'talk' } };
     renderPick();
     loadBoard(first);
@@ -613,6 +614,7 @@
 
   function renderPick() {
     var p = S.pick; if (!p) return;
+    var onDay = function (s) { return !p.day || dayKey(Date.parse(s.t), 'America/Los_Angeles') === p.day; }; // a scholarship is for one day
     var tz = S.tz, evs = openEvents().filter(function (e) { return !p.only || e.id === p.only; }), bd = S.boards[boardKey(p.event)];
     var h = '<h3 id="mpd-modal-title" style="font-size:28px;margin:0 30px 6px 0">' + esc(pickTitle()) + '</h3>' +
       '<p class="mpd-small mpd-muted" style="margin:0 0 10px">Times in ' + esc(tzName(new Date(ev(p.event) ? ev(p.event).day1 + 'T19:00:00Z' : Date.now()), tz)) + '. Each time is 15 minutes: 5 in the green room, then 10 with the agent.' + (p.mode !== 'place' ? '' : p.sch ? ' Your scholarship covers this pitch, and your agent won’t be told it’s a scholarship.' : ' No payment: this uses one of your pitch credits.') + (p.beginnerOnly ? ' These agents enjoy talking with true beginners.' : '') + '</p>';
@@ -624,6 +626,7 @@
     else if (bd.error) h += '<div class="mpd-msg mpd-show mpd-err">' + esc(bd.error) + '</div>';
     else {
       var q = p.q.toLowerCase(), agents = (bd.agents || []).filter(function (a) {
+        if (p.day && !(a.slots || []).some(onDay)) return false;
         if ((p.beg || p.beginnerOnly) && !a.beginner) return false;
         if (!q) return true;
         var w = a.wishlist || {};
@@ -636,9 +639,9 @@
       if (!agents.length && p.sch && !q) h += '<p class="mpd-muted">No scholarship times are open right now. One may come back, so check again, or email pitch@storycraftacademy.org.</p>';
       else if (!agents.length) h += '<p class="mpd-muted">' + ((bd.agents || []).length ? 'No agents match.' : 'Agents for this Pitch Day haven’t been announced yet.') + '</p>';
       agents.forEach(function (a) {
-        var w = a.wishlist || {}, open = (a.slots || []).filter(function (s) { return s.s === 'open'; });
+        var w = a.wishlist || {}, slots = (a.slots || []).filter(onDay), open = slots.filter(function (s) { return s.s === 'open'; });
         var days = {};
-        (a.slots || []).forEach(function (s) { var ms = Date.parse(s.t), k = dayKey(ms, tz); (days[k] = days[k] || []).push(s); });
+        slots.forEach(function (s) { var ms = Date.parse(s.t), k = dayKey(ms, tz); (days[k] = days[k] || []).push(s); });
         h += '<div class="mpd-ag"><div class="mpd-agh">' + (a.photo ? '<img class="mpd-av" style="width:48px;height:48px" src="' + esc(a.photo) + '" alt="">' : '<span class="mpd-av" style="width:48px;height:48px">' + esc(initials(a.name)) + '</span>') +
           '<div><h4>' + esc(a.name) + '</h4><div class="mpd-small mpd-muted">' + esc(a.agency || '') + '</div></div></div>' +
           '<div style="margin-top:6px">' + (w.tags || []).slice(0, 8).map(function (t) { return '<span class="mpd-tag">' + esc(t) + '</span>'; }).join('') +

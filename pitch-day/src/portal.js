@@ -394,7 +394,7 @@
     h += '<div class="apo-opts">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="beginners"' + (E.opts.beginners ? ' checked' : '') + '><span><b>Open to true beginners</b><span>Writers new to pitching, or with a manuscript not yet finished, can book a conversation with you.</span></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="preread"' + (E.opts.preread ? ' checked' : '') + '><span><b>Live Pre-Read sessions (+$' + ((S.data.rates || {}).preread || 15) + ' each)</b><span>Writers send their query and first 5 pages ahead; you give feedback live.</span></span></label>' +
-      '<label class="apo-opt"><input type="checkbox" data-apo-opt="donate"' + (E.opts.donate ? ' checked' : '') + '><span><b>Donate my scholarship pitch fees</b><span>Up to 2 of your times go to scholarship writers. Your fee for those goes to the scholarship fund.</span></span></label>' +
+      '<label class="apo-opt"><input type="checkbox" data-apo-opt="donate"' + (E.opts.donate ? ' checked' : '') + '><span><b>Donate my fee if I have a scholarship pitch</b><span>You might have a scholarship writer on your schedule, and never more than 2 each Pitch Day. We pay your usual rate for them unless you tick this to give that fee to the scholarship fund.</span></span></label>' +
       '</div>' +
       '<div class="apo-sub" style="margin-top:16px">Also interested in (paid extras)</div><div class="apo-opts" style="margin-top:0">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-ex="slam"' + (E.opts.extras.slam ? ' checked' : '') + '><span><b>First Pages Slam panel</b><span>Saturday, 9:00 AM Pacific</span></span></label>' +

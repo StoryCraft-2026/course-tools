@@ -331,7 +331,7 @@
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days and add your book details: title, genre, word count, logline, two comps and a short bio. Every agent you meet sees them before your time, so they come in prepared. If you choose a Live Pre-Read session, you upload your query letter and first 5 pages there too. If the draft isn't there yet, start with the Storymetrics Six-Month Novel Lab. If the book is ready and the pitch isn't, add a practice session with a story coach."],
      ["What is My Pitch Days?", "Your Pitch Days page inside your StoryCraft account. Sign in on any device to see your upcoming times, change your schedule, update your book details and watch the welcome video, which walks you through the day and how to pitch well."],
      ["What is the First Pages Slam?", "A live panel on Saturdays at 9:00 AM Pacific. A moderator reads submitted first pages aloud to three agents, and each agent says where they'd stop reading and why. Watching is free with any Pitch Day booking. Submitting your first page is $24, and only 10 pages are read at each Slam. No pitches run from 8:45 to 10:15 AM Pacific on Saturdays, so everyone can watch."],
-     ["Do you offer free pitch times?", "Yes. Every agent takes up to 2 free scholarship pitches for writers from underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers. Apply on this page for up to 2, with any agents you choose. You'll tell us how you identify when you apply so we can track who our scholarships reach. We never share it, and agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day. We review them in the order they arrive and email you either way. Approved writers choose their times in My Pitch Days, first come, first served."],
+     ["Do you offer free pitch times?", "Yes. Each day of a Pitch Day weekend has 10 scholarship spots for writers from underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers. Apply on this page for the Friday or the Saturday. Each scholarship is one free pitch. Our team reads every complete application, decides who receives a spot and emails you either way. You'll tell us how you identify when you apply so we can track who our scholarships reach. We never share it, and agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day. If you're approved, you choose your agent and time in My Pitch Days, first come, first served."],
      ["How does the Pitch Report work?", "After each meeting, the agent completes a short scorecard: hook, stakes, comps, genre and word count, one thing that works, one thing to change, and their next step. You get one combined report within 48 hours."],
      ["Can I get feedback instead of pitching?", "Yes. Hate having to perform on the spot? Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report."],
      ["Can I pitch on more than one weekend?", "Yes. StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and November 12-13. Switch weekends at the top of the agent board. Each one has its own agents and times, and everything goes in one cart."],
@@ -339,8 +339,8 @@
      ["Will an agent request my manuscript?", "Maybe, but no one can promise that. Either way, you get a Pitch Report with the agent's notes."],
      ["What if an agent passes?", "Agents' decisions are final. Please don't email an agent asking them to reconsider. It isn't welcome in the industry. Take their notes from your Pitch Report into your next draft. If the book needs work, the report points you to the Storymetrics Six-Month Novel Lab. If the pitch does, it points you to a practice session with a story coach."],
      ["Can I reschedule?", "Yes, if other times are open, until your schedule locks 7 days before Pitch Day. Sign in to My Pitch Days and pick another open time, another agent or another Pitch Day."],
-     ["What is your cancellation policy?", "If you cancel, pitch times aren't refundable, but your credit isn't lost. Until your schedule locks 7 days before Pitch Day, move it to a different agent or the next Pitch Day from My Pitch Days. If your agent cancels, you can get a full refund."],
-     ["What if an agent cancels?", "We email you right away. In My Pitch Days, choose first pick of open times with another agent, credit toward the next Pitch Day, or a full refund for that time."],
+     ["What is your cancellation policy?", "If you cancel, pitch times aren't refundable, but your credit isn't lost. Until your schedule locks 7 days before Pitch Day, move it to a different agent or the next Pitch Day from My Pitch Days. If your agent cancels at any time, you get a full refund for that time."],
+     ["What if an agent cancels?", "If your agent cancels at any time, even on the day, you get a full refund for that time. We email you right away, and you ask for the refund in My Pitch Days. If you'd rather keep your pitch, you can use it as credit for another agent or Pitch Day instead."],
      ["Who will I meet besides the agents?", "Every booking includes the StoryCraft Writers Collective, with dedicated Pitch Day forums and group pitching hours. Practice your pitch with other writers before the day, compare notes after and post your requests."],
      ["Is there a code of conduct?", "Yes. It covers writers, agents and our team, and everyone agrees to it before they take part. You can read it in the Straight Answers section of this page."],
      ["What time zone are the times in?", "Times on this page are shown in your own time zone, set by your device. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days. The First Pages Slam starts at 9:00 AM Pacific on Saturdays."]
@@ -1304,7 +1304,7 @@
     var sc = LV.on && LV.events[l.date];
     if (sc && sc.scholarship_open) t.textContent = "Applications for " + ER(l.date) + " are open until " + PBD(l.date) + ".";
     else if (sc && a) t.textContent = "Applications for " + ER(l.date) + " have closed.";
-    else t.textContent = a ? 2 * a + " scholarship pitches for " + ER(l.date) + ": up to 2 with each of " + a + (1 === a ? " agent." : " agents.") : "Scholarship pitches for " + ER(l.date) + " open as agents confirm."
+    else t.textContent = "Applications for " + ER(l.date) + " open when its agents are announced."
    }
   }
 
@@ -1325,13 +1325,14 @@
    too_many_tries: "Too many tries with that code. Send yourself a new one.",
    applications_closed: "Applications for this Pitch Day have closed.",
    already_decided: "We've already reviewed your application for this Pitch Day. Sign in to My Pitch Days to see it.",
+   day_required: "Choose the Friday or the Saturday.",
    name_required: "Add your name.",
    book_required: "Add your book's title and genre.",
    agents_required: "Choose at least one agent you'd like to pitch.",
    blurb_short: "Your blurb needs at least 15 words.",
    manuscript_required: "Tell us where your manuscript is.",
    perspective_short: "This answer needs at least 10 words. A few sentences is best.",
-   identity_required: "Choose at least one way you identify, or describe it in your own words. These scholarships are for underrepresented writers, so if you chose White, add what else applies to you.",
+   identity_required: "Choose at least one way you identify, or describe it in your own words.",
    no_ai_required: "Check the box about your own writing."
   };
 
@@ -1406,7 +1407,7 @@
     picks = [],
     busy = !1;
    if (h("spd-pb-form") && evs.length) return B("spd-m-pb"); // keep what they've typed
-   var intro = '<p>Writers from historically underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers, can apply for up to 2 free scholarship pitches per Pitch Day.</p>';
+   var intro = '<p>Writers from historically underrepresented communities, for example BIPOC, LGBTQ+ or disabled writers, can apply for a free scholarship pitch. There are 10 spots each day, one per writer.</p>';
    if (!evs.length) {
     box.innerHTML = intro + '<p><b>Applications aren\'t open right now.</b> They open when a Pitch Day\'s agents are announced and close 14 days before it. Questions? Write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>.</p>';
     return B("spd-m-pb")
@@ -1423,12 +1424,12 @@
     return '<label class="spd-ql" for="spd-pb-' + id + '">' + label + '</label><input id="spd-pb-' + id + '" class="spd-field" ' + (attrs || "") + ">"
    };
    var sess = PBS();
-   box.innerHTML = '<div id="spd-pb-form">' + intro + '<p>We review applications in the order they arrive and email you either way. If you\'re approved, you choose your agents and times in My Pitch Days, first come, first served. We ask how you identify so we know who our scholarships reach, and we won\'t share it with anyone else.</p>' +
+   box.innerHTML = '<div id="spd-pb-form">' + intro + '<p>Our team reads every complete application, decides who receives a spot and emails you either way. If you\'re approved, you choose your agent and time in My Pitch Days, first come, first served. We ask how you identify so we know who our scholarships reach, and we won\'t share it with anyone else.</p>' +
     f("name", "Name", 'autocomplete="name" maxlength="120"') +
     f("email", "Email", 'type="email" autocomplete="email" placeholder="you@example.com" value="' + T(sess && sess.email || "") + '"') +
     '<label class="spd-ql" for="spd-pb-ev">Pitch Day</label><select id="spd-pb-ev" class="spd-field">' + evs.map(function(e) {
      return '<option value="' + e.id + '"' + (e.id === start ? " selected" : "") + ">" + T(ER(e.id)) + ", " + D(e.days[0]).getUTCFullYear() + "</option>"
-    }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p><fieldset class="spd-pbf"><legend>How many scholarship pitches would you like?</legend><div class="spd-idgrid"><label><input type="radio" name="spd-pb-n" value="1" checked><span>One</span></label><label><input type="radio" name="spd-pb-n" value="2"><span>Two</span></label></div></fieldset>' +
+    }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p><fieldset class="spd-pbf"><legend>Which day would you like to pitch?</legend><div class="spd-idgrid" id="spd-pb-days"></div></fieldset>' +
     '<fieldset class="spd-pbf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Tap them in order, first choice first. Tap again to remove one.</p><div id="spd-pb-ags"></div></fieldset>' +
     f("title", "Your book's title", 'maxlength="200"') + f("genre", "Genre and age category", 'maxlength="120" placeholder="Adult romantic fantasy"') + f("words", "Word count, or your best guess so far", 'inputmode="numeric" maxlength="12"') +
     '<label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><p class="spd-hint" id="spd-pb-blurb-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences. This is what we review applications on."></textarea><p class="spd-hint" id="spd-pb-persp-c" aria-live="polite"></p><div class="spd-pbopt"><b>How you identify</b>Choose at least one, or describe it in your own words. We need this to track who our scholarships reach. Your answers stay with the StoryCraft team and are <b style="display:inline">never shared with agents or anyone else</b>.</div>' + PBI.map(group).join("") +
@@ -1482,24 +1483,40 @@
    }
    count(), h("spd-pb-blurb").oninput = h("spd-pb-persp").oninput = count;
 
+   function days() { // the days of this weekend that have agents
+    var was = checked("day"),
+     ds = GE(h("spd-pb-ev").value).days.filter(function(d) {
+      return a.some(function(x) {
+       return x.date === d
+      })
+     });
+    h("spd-pb-days").innerHTML = ds.map(function(d) {
+     return '<label><input type="radio" name="spd-pb-day" value="' + d + '"' + (d === was || 1 === ds.length ? " checked" : "") + "><span>" + T(KU(d)) + "</span></label>"
+    }).join("")
+   }
+
    function agents() {
+    var day = checked("day");
     h("spd-pb-by").textContent = "Apply by " + PBD(h("spd-pb-ev").value) + ".";
     var seen = {},
      list = q(h("spd-pb-ev").value).filter(function(x) {
       var k = x.slug || x.id;
-      return !seen[k] && (seen[k] = 1)
+      return x.date === day && !seen[k] && (seen[k] = 1)
      });
     picks = picks.filter(function(p) {
      return seen[p]
     });
-    h("spd-pb-ags").innerHTML = '<div class="spd-pbag">' + list.map(function(x) {
+    h("spd-pb-ags").innerHTML = !day ? '<p class="spd-hint">Choose a day first to see who\'s taking pitches.</p>' : '<div class="spd-pbag">' + list.map(function(x) {
      var k = x.slug || x.id,
       n = picks.indexOf(k);
      return '<button type="button" class="spd-pbpick" data-spd-pbag="' + T(k) + '" aria-pressed="' + (n > -1) + '"><i>' + (n > -1 ? n + 1 : "") + "</i><span>" + T(x.name) + "<small>" + T(x.agency) + (x.beginner ? " · enjoys true beginners" : "") + "</small></span></button>"
     }).join("") + "</div>"
    }
-   agents();
-   h("spd-pb-ev").onchange = agents;
+   days(), agents();
+   h("spd-pb-ev").onchange = function() {
+    days(), agents()
+   };
+   h("spd-pb-days").onchange = agents;
    h("spd-pb-ags").onclick = function(e) {
     var b = e.target.closest("[data-spd-pbag]");
     if (!b) return;
@@ -1526,9 +1543,7 @@
    }
 
    function problem() {
-    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : !Object.keys(who()).filter(function(k) {
-     return "BIPOC" !== k || "White" !== who().BIPOC.join()
-    }).length ? err(PBE.identity_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
+    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : !checked("day") ? err(PBE.day_required) : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : !Object.keys(who()).length ? err(PBE.identity_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
    }
 
    function form(on) {
@@ -1547,7 +1562,7 @@
       manuscript: checked("ms"),
       blurb: V("blurb"),
       perspective: V("persp"),
-      wanted: "2" === checked("n") ? 2 : 1,
+      day: checked("day"),
       agents: picks,
       no_ai: h("spd-pb-ai").checked
      },
@@ -1556,7 +1571,7 @@
      if ("signed_out" === d.error) return done(), code();
      if (!d.ok) return done(), form(!0), err(text(d));
      var to = V("email");
-     box.innerHTML = '<p class="spd-serif" style="font-size:26px">' + (d.updated ? "Application updated." : "Application received.") + "</p><p>We review applications in the order they arrive, and we'll email <b>" + T(to) + '</b> either way. You can see where yours stands any time in <a href="/my-pitch-days' + LTQ("?") + '">My Pitch Days</a>. Need to change something before we review it? Send the form again and it replaces this one, with your place in line kept.</p>'
+     box.innerHTML = '<p class="spd-serif" style="font-size:26px">' + (d.updated ? "Application updated." : "Application received.") + "</p><p>Our team reads every application, and we'll email <b>" + T(to) + '</b> either way. You can see where yours stands any time in <a href="/my-pitch-days' + LTQ("?") + '">My Pitch Days</a>. Need to change something before we review it? Send the form again and it replaces this one.</p>'
     })
    }
 
