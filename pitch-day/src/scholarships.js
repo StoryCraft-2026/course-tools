@@ -24,7 +24,7 @@
     bad_email: 'Enter a valid email address.', too_many_codes: 'Too many codes in the last hour. Wait a little, then try again.',
     email_failed: "The email couldn't be sent. Try again in a minute.", code_expired: 'That code has expired. Send a new one.',
     too_many_tries: 'Too many tries with that code. Send a new one.', wrong_code: "That code doesn't match.",
-    already_decided: 'This application was already decided. The list is refreshed.', locked: 'Schedules are locked for this Pitch Day, or it isn’t open, so nothing can be awarded.',
+    not_open_yet: 'The extra fund can be used once booking is open.', already_decided: 'This application was already decided. The list is refreshed.', locked: 'Schedules are locked for this Pitch Day, so nothing can be awarded.',
     fund_short: 'The extra fund doesn’t cover this.', already_booked: 'This writer has already booked a time, so the award can’t be undone here.',
     too_early: 'The books close the day after the Pitch Day ends.', already_closed: 'The books for this Pitch Day are already closed.',
     not_found: 'We couldn’t find that. It may have just changed, so reload the page.', bad_link: 'Paste the full Zoom link, starting with https://', no_agents: 'Confirm at least one agent before you open booking.', too_late: 'Schedules have already locked for this Pitch Day, so booking can’t open.',
@@ -92,7 +92,7 @@
   function cur() { return S.data.events.filter(function (e) { return e.id === S.data.event; })[0]; }
 
   function render() {
-    var d = S.data, e = cur(), a = d.accounts, left = {}; d.pools.forEach(function (p) { left[p.day] = p.left_n; });
+    var d = S.data, e = cur(), a = d.accounts, p = d.pool, live = e.booking_open && !e.test;
     $('pda-who').innerHTML = '<span>' + esc(d.who) + '</span><button type="button" class="pda-btn pda-ghost" data-a="signout">Sign out</button>'; $('pda-who').hidden = false;
     $('pda-test').hidden = !e.test;
     var by = function (s) { return d.apps.filter(function (x) { return x.status === s; }); };
@@ -106,40 +106,36 @@
 
     h += '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">' + (wait.length ? plural(wait.length, 'application') + ' to review' : 'All caught up') + '</h2>' +
       '<p class="pda-muted pda-small" style="margin:6px 0 0">' + (e.apps_open ? 'Applications close at the start of ' + esc(day(e.apps_close, { weekday: 'long', month: 'long', day: 'numeric' })) + '. ' : e.booking_open ? 'Applications have closed. ' : '') +
-      (e.booking_open ? 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric' })) + '.' : e.over ? '' : 'Nothing can be awarded unless this Pitch Day is open for booking.') + '</p>' +
-      d.pools.map(function (p) {
-        var w = wl.filter(function (x) { return x.day === p.day; }).length;
-        return '<h3 style="font-size:20px;margin:16px 0 0">' + esc(dayOf(p.day)) + '</h3><div class="pda-tiles"><div class="pda-tile"><b>' + p.left_n + '</b>left to award, of ' + p.cap + '</div><div class="pda-tile"><b>' + p.live + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + w + '</b>on the waitlist</div></div>' +
-          (p.done || e.over ? '' : p.left_n < p.cap - p.booked - p.live ? '<p class="pda-small pda-muted">Agents have only ' + plural(p.free, 'time', 'times') + ' held for scholarships that day. More are held as agents confirm.</p>' : '');
-      }).join('') + '<p class="pda-small pda-muted" style="margin:10px 0 0!important">Once a day’s 10 are booked, or applications have closed and everyone approved has booked, held times left over go on regular sale.</p></div>';
+      (e.can_award ? (live ? '' : 'You can approve writers now. Their credit goes out when you open booking. ') + 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric' })) + '.' : '') + '</p>' +
+      '<div class="pda-tiles"><div class="pda-tile"><b>' + Math.max(0, p.cap - p.booked - p.live - p.promised) + '</b>left to award, of ' + p.cap + ' this weekend</div><div class="pda-tile"><b>' + (p.live + p.promised) + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + by('waitlisted').length + '</b>on the waitlist</div></div>' +
+      (p.done || e.over || p.free >= p.cap - p.booked ? '' : '<p class="pda-small pda-muted">Agents have ' + plural(p.free, 'time') + ' held for scholarships so far, up to 2 each. Credits go out only when there’s a time held for them, so all 10 need at least 5 agents.</p>') +
+      '<p class="pda-small pda-muted" style="margin:10px 0 0!important">A credit works with any agent’s open time, Friday or Saturday. Once all 10 are booked, or applications have closed and everyone approved has booked, held times left over go on regular sale.</p></div>';
 
     if (wait.length) h += '<div class="pda-card"><h2 style="font-size:28px">How to decide</h2><p class="pda-small" style="margin:6px 0 0">Weigh every application the same way: the perspective and experience behind the book (40%), the writing and blurb (25%), whether cost would keep them from pitching (20%), and how ready they are to pitch (15%).</p><p class="pda-small pda-muted" style="margin:8px 0 0!important">Writers may mention their identity in an answer. Weigh what their experience brings to the book, not the identity itself. Optional identity answers aren’t shown here. You’ll see totals once applications close and all are decided.</p></div>';
-    if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, left[x.day]); }).join('');
-    h += listHtml('Waitlist', 'In the order they applied. These are writers you’ve approved. When a spot on their day comes back, the next one gets it and an email.', by('waitlisted'));
+    if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, p.cap - p.booked - p.live - p.promised); }).join('');
+    h += listHtml('Waitlist', 'In the order they applied. These are writers you’ve approved. When a spot comes back, the next one gets it and an email.', by('waitlisted'));
     h += listHtml('Approved', '', appr);
     h += listHtml('Declined', '', dec);
     h += moneyHtml(e, a, d) + totalsHtml(d);
     $('pda-main').innerHTML = h;
   }
 
-  function dayOf(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); }
-
   function details(x) {
     return '<div class="pda-lab">Blurb</div><p>' + esc(x.blurb) + '</p><div class="pda-lab">Agents, first choice first</div><p>' + (x.agents.length ? x.agents.map(function (g, i) { return (i + 1) + '. ' + esc(g.name) + (g.beginner ? ' (takes true beginners)' : ''); }).join('\n') : 'None chosen') + '</p>';
   }
 
   function appHtml(x, first, left) {
-    var d = S.data, open = cur().booking_open, begAgents = x.agents.some(function (g) { return g.beginner; });
+    var d = S.data, open = cur().can_award, bookable = cur().booking_open, live = bookable && !cur().test, begAgents = x.agents.some(function (g) { return g.beginner; });
     var fundN = Math.floor(d.fund_left / (100 * d.rate));
     return '<div class="pda-app' + (first ? ' pda-first' : '') + '" data-app="' + esc(x.id) + '"><div class="pda-apph"><h3>' + esc(x.book.title) + '</h3><span class="pda-small pda-muted">' + (first ? '<b>First to arrive</b> · ' : '') + 'Sent ' + esc(stamp(x.at)) + '</span></div>' +
       '<div class="pda-small pda-muted">' + esc([x.book.genre, x.book.words ? x.book.words + ' words' : ''].filter(Boolean).join(' · ')) + '</div>' +
-      '<div style="margin:8px 0 0"><span class="pda-tag' + (x.manuscript === 'beginner' ? ' pda-g' : '') + '">' + (x.manuscript === 'beginner' ? 'Says: true beginner' : 'Says: manuscript complete') + '</span><span class="pda-tag">For ' + esc(dayOf(x.day)) + '</span></div>' +
+      '<div style="margin:8px 0 0"><span class="pda-tag' + (x.manuscript === 'beginner' ? ' pda-g' : '') + '">' + (x.manuscript === 'beginner' ? 'Says: true beginner' : 'Says: manuscript complete') + '</span></div>' +
       '<div class="pda-small" style="margin-top:6px">' + esc(x.name) + ' · <a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a></div>' +
       '<div class="pda-lab">The perspective their book brings</div><div class="pda-persp"><p>' + esc(x.perspective) + '</p></div>' + '<div class="pda-lab">The experience they bring to it</div><p>' + esc(x.experience || 'Not asked') + '</p><div class="pda-lab">Would the cost keep them from pitching?</div><p>' + ({ yes: 'Yes, they couldn’t pitch without a scholarship', stretch: 'It would be a stretch', no: 'No, they could pay' }[x.cost] || 'Not asked') + '</p>' + details(x) +
       '<div class="pda-do"><div class="pda-actions" style="margin-bottom:12px">' +
-      (fundN > 0 || cur().test ? '<label class="pda-inl"><input type="checkbox" data-fund> Pay from the extra fund, on a regular time (' + money(d.fund_left) + ' available)</label>' : '') +
+      (bookable && (fundN > 0 || cur().test) ? '<label class="pda-inl"><input type="checkbox" data-fund> Pay from the extra fund, on a regular time (' + money(d.fund_left) + ' available)</label>' : '') +
       '</div><div class="pda-actions"><button type="button" class="pda-btn ' + (x.manuscript === 'beginner' ? 'pda-line' : 'pda-gold') + '" data-do="approve"' + (open ? '' : ' disabled') + '>Approve</button><button type="button" class="pda-btn ' + (x.manuscript === 'beginner' ? 'pda-gold' : 'pda-line') + '" data-do="approve_beginner"' + (open ? '' : ' disabled') + '>Approve as true beginner</button><button type="button" class="pda-link pda-danger" data-do="decline">Decline</button><button type="button" class="pda-link" data-do="decline_quiet">Decline, no email (spam or duplicate)</button></div>' +
-      '<p class="pda-small pda-muted" style="margin:10px 0 0!important">' + (left > 0 ? 'Approving emails the writer right away. They have up to 7 days to book.' : 'Every scholarship spot that day is taken, so approving puts this writer on the waitlist and emails them that.') + (x.manuscript === 'beginner' && !begAgents && x.agents.length ? ' None of the agents they chose takes true beginners, so they’d choose from the ones who do.' : '') + '</p></div></div>';
+      '<p class="pda-small pda-muted" style="margin:10px 0 0!important">' + (left > 0 ? (live || x.test ? 'Approving emails the writer right away. They have up to 7 days to book.' : 'Approving emails the writer that a free pitch credit is theirs. When you open booking, they’re emailed again and have 7 days to book.') : 'All 10 spots this weekend are taken, so approving puts this writer on the waitlist and emails them that.') + (x.manuscript === 'beginner' && !begAgents && x.agents.length ? ' None of the agents they chose takes true beginners, so they’d choose from the ones who do.' : '') + '</p></div></div>';
   }
 
   function state(x) {
@@ -147,14 +143,14 @@
     x.booked.forEach(function (b) { out.push('Booked with ' + b.agent + ', ' + new Date(b.t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT'); });
     if (x.live) out.push(plural(x.live, 'pitch', 'pitches') + ' to book by ' + stamp(x.use_by));
     if (x.lapsed && x.status === 'approved') out.push(plural(x.lapsed, 'pitch', 'pitches') + ' not used, returned to the pool');
-    if (x.approved > x.issued) out.push('Waiting for a spot that day');
+    if (x.approved > x.issued) out.push(x.status === 'approved' ? 'Credit goes out when booking is open and an agent has a time held' : 'Waiting for a spot');
     if (x.email_due) out.push('Email not sent yet; we retry every hour');
     return out;
   }
   function listHtml(title, note, list) {
     if (!list.length) return '';
     return '<div class="pda-card"><h2 style="font-size:28px">' + title + ' <span class="pda-muted" style="font-size:20px">' + list.length + '</span></h2>' + (note ? '<p class="pda-small pda-muted" style="margin:4px 0 0">' + note + '</p>' : '') + list.map(function (x) {
-      return '<div class="pda-row2" data-app="' + esc(x.id) + '"><div class="pda-app" style="border:0;padding:0;margin:0"><b>' + esc(x.name) + '</b> · ' + esc(x.book.title) + ' <span class="pda-tag">' + esc(dayOf(x.day)) + '</span>' + (x.as_beginner ? ' <span class="pda-tag pda-g">True beginner</span>' : '') + (x.fund ? ' <span class="pda-tag">Extra fund</span>' : '') +
+      return '<div class="pda-row2" data-app="' + esc(x.id) + '"><div class="pda-app" style="border:0;padding:0;margin:0"><b>' + esc(x.name) + '</b> · ' + esc(x.book.title) + '' + (x.as_beginner ? ' <span class="pda-tag pda-g">True beginner</span>' : '') + (x.fund ? ' <span class="pda-tag">Extra fund</span>' : '') +
         '<div class="pda-small pda-muted">' + state(x).map(esc).join('<br>') + '</div><details><summary>Application</summary><div class="pda-small">' + esc(x.email) + '</div><div class="pda-lab">Perspective</div><p>' + esc(x.perspective) + '</p>' + '<div class="pda-lab">The experience they bring to it</div><p>' + esc(x.experience || 'Not asked') + '</p><div class="pda-lab">Would the cost keep them from pitching?</div><p>' + ({ yes: 'Yes, they couldn’t pitch without a scholarship', stretch: 'It would be a stretch', no: 'No, they could pay' }[x.cost] || 'Not asked') + '</p>' + details(x) + '</details></div>' +
         (x.booked.length ? '' : '<button type="button" class="pda-link" data-do="undo">Undo</button>') + '</div>';
     }).join('') + '</div>';
@@ -199,7 +195,7 @@
       }
       var r = d.result, first = x.name.split(' ')[0], y = window.scrollY;
       show(d); window.scrollTo(0, y); freshDesk();
-      toast((r.status === 'approved' ? first + ' has ' + plural(r.issued, 'pitch', 'pitches') + ' to book.' : r.status === 'waitlisted' ? first + ' is on the waitlist.' : r.status === 'declined' ? 'Declined.' : 'Undone.') +
+      toast((r.status === 'approved' && !r.issued ? first + ' has a free pitch credit, sent when booking opens.' : r.status === 'approved' ? first + ' has ' + plural(r.issued, 'pitch', 'pitches') + ' to book.' : r.status === 'waitlisted' ? first + ' is on the waitlist.' : r.status === 'declined' ? 'Declined.' : 'Undone.') +
         (d.mail && d.mail.failed ? ' The email didn’t go out; we retry every hour.' : d.mail && d.mail.sent ? ' Email sent.' : ''));
     });
   }

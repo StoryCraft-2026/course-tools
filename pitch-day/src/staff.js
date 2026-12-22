@@ -114,7 +114,7 @@ var SCDesk = (function () {
   function mover(b) {
     var by = {};
     D().free.forEach(function (s) { (by[s.agent] = by[s.agent] || []).push(s); });
-    var opts = Object.keys(by).sort(function (x, y) { return x === b.agent ? -1 : y === b.agent ? 1 : 0; }).map(function (k) { return '<optgroup label="' + esc((agent(k) || {}).name) + '">' + by[k].slice().sort(function (x, y) { return x.sch - y.sch; }).map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(when(s.t)) + (s.sch ? ' (kept for scholarships)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+    var opts = Object.keys(by).sort(function (x, y) { return x === b.agent ? -1 : y === b.agent ? 1 : 0; }).map(function (k) { return '<optgroup label="' + esc((agent(k) || {}).name) + '">' + by[k].slice().sort(function (x, y) { return x.sch - y.sch; }).map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(when(s.t)) + (s.sch ? ' (held for scholarships)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
     return '<div class="pda-files pda-noprint">' + (opts ? '<label class="pda-lbl" for="sk-slot">New time</label><select class="pda-in" id="sk-slot"><option value="">Choose a time…</option>' + opts + '</select><div class="pda-actions" style="margin-top:10px">' + btn('move', 'Move this pitch', id(b.id), 'pda-btn pda-gold pda-sm') + '</div><p class="pda-small pda-muted" style="margin:8px 0 0">We email the writer their new schedule. If their packet is already with the old agent, the new agent sees it right away.</p>' : 'No open times left at this Pitch Day.') + '</div>';
   }
   function schedule() {
@@ -254,7 +254,7 @@ var SCDesk = (function () {
       var n = d.interest.filter(function (x) { return !x.agent && !x.notified_at; }).length, tests = d.schedule.filter(function (x) { return x.test; }).length, warn = [];
       if (tests) warn.push('There ' + (tests === 1 ? 'is a test booking' : 'are ' + tests + ' test bookings') + ' still on the schedule. Clear test data first.');
       if (!e.zoom_url) warn.push('No Zoom link is saved yet. You can add it later.');
-      if (window.confirm('Open booking for ' + X.evName(e) + '?\n\n' + pl(d.agents.filter(function (x) { return x.status === 'confirmed'; }).length, 'confirmed agent') + ' will show to everyone, and writers can pay for times. Scholarship applications open too.' + (n ? '\n\n' + pl(n, 'person', 'people') + ' who asked will be emailed that the agents are announced.' : '') + (warn.length ? '\n\nBefore you do:\n• ' + warn.join('\n• ') : ''))) send(t, 'status', { status: 'open' }, 'Booking is open.');
+      if (window.confirm('Open booking for ' + X.evName(e) + '?\n\n' + pl(d.agents.filter(function (x) { return x.status === 'confirmed'; }).length, 'confirmed agent') + ' will show to everyone, and writers can pay for times.' + (n ? '\n\n' + pl(n, 'person', 'people') + ' who asked will be emailed that the agents are announced.' : '') + (warn.length ? '\n\nBefore you do:\n• ' + warn.join('\n• ') : ''))) send(t, 'status', { status: 'open' }, 'Booking is open.');
     }
     else if (a === 'pause') { if (window.confirm('Pause booking for ' + X.evName(e) + '? Bookings already made aren’t affected.')) send(t, 'status', { status: 'locked' }, 'Booking is paused.'); }
     else if (a === 'zoom') send(t, 'zoom', { url: val('sk-zoom').trim(), info: val('sk-info').trim() }, 'Zoom link saved.');
