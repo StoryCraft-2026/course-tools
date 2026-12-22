@@ -427,8 +427,9 @@ var APOPitch = (function () {
       });
     }).catch(function (err) { delete files[key]; throw err; });
   }
-  // Pre-reads are a query letter and 5 pages. My Pitch Days refuses longer files; anything longer that's already in stops at the limit.
-  var LIMIT = { query: { pages: 2, words: 800 }, pages: { pages: 5, words: 1750 } };
+  // Writers are asked for a one-page letter and 5 pages. These allow for formatting that runs over, and match LIMIT in mine.js,
+  // which refuses anything longer. A longer file that's already in stops here.
+  var LIMIT = { query: { pages: 3, words: 1000 }, pages: { pages: 7, words: 2200 } };
   function shorten(html, k) { // {html, cut}
     var d = document.createElement('div'), words = 0, cut = false;
     d.innerHTML = html;

@@ -264,6 +264,8 @@
     return p;
   }
 
+  var BOOKED = 'Hours with booked writers cannot be removed in the portal. Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> for further assistance. The writer will be offered a refund or to move spots.';
+
   function renderDays() {
     var evs = S.data.events || [];
     var tz = S.tz, next = evs.filter(function (e) { return e.signup && e.signup.status !== 'cancelled' && Date.parse(e.day2 + 'T23:59:59Z') > Date.now() + (S.skew || 0); })[0];
@@ -286,7 +288,7 @@
           var rs = ranges(di.slots.map(function (s) { return s.ms; }));
           return '<div class="apo-day"><b>' + esc(dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' })) + '</b>' +
             esc(rangeText(rs, tz)) + ' ' + esc(tzName(new Date(rs[0][0]), tz)) + bookedHtml(ev, day, di) + '</div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' + (booked ? '<p class="apo-small apo-muted" style="margin:0 0 12px">' + BOOKED + '</p>' : '');
         var p = su.pay, pay = p ? p.cents / 100 : booked * rates.pitch + pre * rates.preread;
         h += '<div class="apo-stats"><span><b>' + plural(booked, 'pitch', 'pitches') + '</b> booked</span>' +
           (pre ? '<span><b>' + plural(pre, 'Live Pre-Read') + '</b></span>' : '') +
@@ -388,7 +390,7 @@
       return '<button type="button" class="apo-dtab" role="tab" data-apo-day="' + day + '" aria-selected="' + (day === E.cur) + '">' + esc(dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' })) +
         '<small>' + (dd.hours.length ? plural(dd.hours.length, 'hour') + ' · up to ' + dd.cap + ' pitches' : 'Not taking pitches') + '</small></button>';
     }).join('') + '</div>';
-    h += '<p class="apo-small apo-muted">Tap the hours you can take pitches on ' + esc(dayLabel(E.cur, { weekday: 'long' })) + '. Each hour fits 4 fifteen-minute meetings. Hours with booked writers can’t be removed.</p>';
+    h += '<p class="apo-small apo-muted">Tap the hours you can take pitches on ' + esc(dayLabel(E.cur, { weekday: 'long' })) + '. Each hour fits 4 fifteen-minute meetings. ' + BOOKED + '</p>';
     h += '<div class="apo-hours">' + HOURS.map(function (hr) {
       var s = new Date(ptHour(E.cur, hr)), e = new Date(ptHour(E.cur, hr) + 36e5), sl = slamState(ev, E.cur, hr);
       var on = d.hours.indexOf(hr) >= 0, bk = d.booked[hr] || 0;
@@ -471,15 +473,15 @@
       if (l && b.wk && l.b.wk === b.wk && l.end === s.ms && b.purpose !== 'book2') { l.end += 9e5; return; }
       rows.push({ ms: s.ms, end: s.ms + 9e5, b: b, x: ent.filter(function (y) { return y.times.indexOf(s.ms) >= 0; })[0] });
     });
-    var h = '<div class="apo-bk-h"><span>' + (rows.length ? di.booked.length + ' of ' + plural(max, 'pitch', 'pitches') + ' booked' : 'No pitches booked yet') + '</span>' + (rows.length ? '' : '<span class="apo-muted">Up to ' + max + '</span>') + '</div>';
+    var h = '<div class="apo-bl-h"><span>' + (rows.length ? di.booked.length + ' of ' + plural(max, 'pitch', 'pitches') + ' booked' : 'No pitches booked yet') + '</span>' + (rows.length ? '' : '<span class="apo-muted">Up to ' + max + '</span>') + '</div>';
     var all = S.all && S.all[ev.id + day], show = all || rows.length <= 7 ? rows : rows.slice(0, 6);
     h += show.map(function (r) {
       var b = r.b, x = r.x, c = x && cardOf(ev, x.wk, x.n), mins = Math.round((r.end - r.ms) / 6e4);
       var tags = [b.preread ? 'Live Pre-Read' : '', b.beginner ? 'True beginner' : '', b.purpose === 'book2' ? 'Second book' : '', mins > 15 ? mins + ' minutes' : '', b.no_show ? 'Didn’t join' : '', c ? 'Scored' : ''].filter(Boolean).join(' · ');
-      var who = '<span class="apo-bk-t">' + esc(tm(new Date(r.ms), tz)) + '</span><span class="apo-bk-w"><strong>' + esc(x ? x.w.name || 'Writer' : 'Booked') + '</strong>' + (x && x.w.title ? '<em>' + esc(x.w.title) + '</em>' : '') + (tags ? '<small>' + esc(tags) + '</small>' : '') + '</span>';
-      return x ? '<button type="button" class="apo-bk" data-apo-pd="day" data-ev="' + esc(ev.id) + '" data-id="' + esc(x.id) + '">' + who + '<span class="apo-bk-o">Open</span></button>' : '<div class="apo-bk">' + who + '</div>';
+      var who = '<span class="apo-bl-t">' + esc(tm(new Date(r.ms), tz)) + '</span><span class="apo-bl-w"><strong>' + esc(x ? x.w.name || 'Writer' : 'Booked') + '</strong>' + (x && x.w.title ? '<em>' + esc(x.w.title) + '</em>' : '') + (tags ? '<small>' + esc(tags) + '</small>' : '') + '</span>';
+      return x ? '<button type="button" class="apo-bl" data-apo-pd="day" data-ev="' + esc(ev.id) + '" data-id="' + esc(x.id) + '">' + who + '<span class="apo-bl-o">Open</span></button>' : '<div class="apo-bl">' + who + '</div>';
     }).join('');
-    if (rows.length > show.length) h += '<button type="button" class="apo-link apo-bk-all" data-apo-all="' + esc(ev.id + day) + '">Show all ' + rows.length + '</button>';
+    if (rows.length > show.length) h += '<button type="button" class="apo-link apo-bl-all" data-apo-all="' + esc(ev.id + day) + '">Show all ' + rows.length + '</button>';
     return h;
   }
 
@@ -642,7 +644,7 @@
     if (t.hasAttribute('data-apo-hr')) {
       var d = S.edit.days[S.edit.cur], hr = +t.getAttribute('data-apo-hr'), i = d.hours.indexOf(hr);
       if (i >= 0) {
-        if (t.getAttribute('data-locked')) { msg('apo-m-edit', 'A writer has booked this hour, so it has to stay. Email pitch@storycraftacademy.org if you need to move them.'); return; }
+        if (t.getAttribute('data-locked')) { msg('apo-m-edit', 'Hours with booked writers cannot be removed in the portal. Email pitch@storycraftacademy.org for further assistance. The writer will be offered a refund or to move spots.'); return; }
         d.hours.splice(i, 1);
       } else { d.hours.push(hr); d.hours.sort(function (x, y) { return x - y; }); }
       if (d.auto) { var evA = S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0]; d.cap = Math.max(1, Math.min(12, fits(evA, S.edit.cur, d.hours, S.edit.opts.break_every))); }

@@ -114,7 +114,7 @@
     slam_closed: 'That First Pages Slam isn’t taking pages anymore.',
     feedback_started: 'An agent already has this, so it can’t change now. Email pitch@storycraftacademy.org if something is wrong.',
     preread_closed: 'The deadline for Live Pre-Read files has passed, so we can’t take this one. Your pitch time hasn’t changed.',
-    old_word: 'That’s an older Word file (.doc), which your agent’s page can’t show. In Word, choose Save As and pick .docx or PDF, then upload that.',
+    old_word: 'That’s an older Word file (.doc), which we can’t open. In Word, choose Save As and pick .docx or PDF, then upload that.',
     upload_closed: 'Uploads for this have closed. Email pitch@storycraftacademy.org if you need to send a new version.',
     bad_file_type: 'Upload a PDF or a Word document (.docx or .doc).',
     file_too_large: 'That file is bigger than 5 MB. Save it smaller (a PDF of a few pages is usually well under 1 MB).',
@@ -392,14 +392,13 @@
     if (!b.can_upload) return '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">Live Pre-Read: ' + (n === 2 ? 'both files are in, and your agent reads them before your time.' : 'one file is in, and your agent reads it before your time. The deadline for the other has passed.') + '</div>' + rows + '</div>';
     return '<div class="mpd-files">' + (n < 2 ? '<div class="mpd-msg mpd-show mpd-warn" style="margin:0 0 8px"><b>Due by ' + esc(preDue(e)) + '.</b> Getting these in is your responsibility. If neither file is in by then, you keep your pitch, but the Live Pre-Read is dropped and the $25 isn’t refunded or credited. We can’t take late files.</div>'
       : '<div class="mpd-small mpd-muted" style="margin-bottom:4px"><b>Both files are in.</b> You can replace them until ' + esc(preDue(e)) + '.</div>') +
-      '<div class="mpd-small mpd-muted" style="margin-bottom:4px">Your agent reads these before your time. PDF or Word (.docx). Send a query letter of up to 2 pages, and only the first 5 pages of your manuscript. Longer files won’t upload.</div>' + rows + '</div>';
+      '<div class="mpd-small mpd-muted" style="margin-bottom:4px">Your agent reads these before your time. PDF or Word (.docx). Files that are too long won’t upload.</div>' + guide('query') + guide('pages') + rows + '</div>';
   }
 
   function fileRow(kind, label, target, f, canUp) {
-    var pre = kind === 'query' || kind === 'pages';
     return '<div class="mpd-file"><b>' + esc(label) + '</b>' +
       (f ? '<span class="mpd-ok">✓ ' + esc(f.name) + '</span><button type="button" class="mpd-link" data-mpd-view="' + kind + '" data-id="' + esc(target) + '">View</button>' : '<span class="mpd-miss">Not uploaded yet</span>') +
-      (canUp ? '<label class="mpd-link" style="cursor:pointer">' + (f ? 'Replace' : 'Upload') + '<input type="file" class="mpd-sr" accept=".pdf,.docx,' + (pre ? '' : '.doc,application/msword,') + 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-mpd-up="' + kind + '" data-id="' + esc(target) + '"></label>' : '') +
+      (canUp ? '<label class="mpd-link" style="cursor:pointer">' + (f ? 'Replace' : 'Upload') + '<input type="file" class="mpd-sr" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-mpd-up="' + kind + '" data-id="' + esc(target) + '"></label>' : '') +
       '</div>' + (S.upErr && S.upErr.key === kind + target ? '<div class="mpd-msg mpd-show mpd-err" role="alert" style="margin:4px 0 10px"><b>Not uploaded.</b> ' + esc(S.upErr.text) + '</div>' : '');
   }
 
@@ -429,7 +428,7 @@
       '<p class="mpd-muted">Upload your file when it’s ready. Many writers revise after their pitches first. Then we match you with an agent and email you when their notes are in.</p>' + l.map(function (x) {
       var q = x.kind === 'written_query', name = q ? 'Query letter' : 'First 5 pages', bk = x.book && byId(S.data.books, x.book), h = '<div class="mpd-book"><h3>' + name + '</h3>';
       if (x.status === 'done') return h + '<p><b>' + esc(x.agent || 'Your agent') + '</b>' + (x.agency ? ', ' + esc(x.agency) : '') + (bk ? ' on <i>' + esc(bk.title) + '</i>' : '') + '</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(x.notes) + '</p><div class="mpd-files">' + fileRow('feedback', 'What you sent', x.credit, x.file, false) + '</div></div>';
-      h += '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">PDF or Word, up to 5 MB.' + (x.status === 'collect' ? ' Use this by ' + esc(shortDate(x.expires_at)) + '.' : '') + '</div>' + fileRow('feedback', name, x.credit, x.file, x.status !== 'assigned') + '</div>';
+      h += '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">PDF or Word (.docx). Files that are too long won’t upload.' + (x.status === 'collect' ? ' Use this by ' + esc(shortDate(x.expires_at)) + '.' : '') + '</div>' + (x.status === 'assigned' ? '' : guide(q ? 'query' : 'pages')) + fileRow('feedback', name, x.credit, x.file, x.status !== 'assigned') + '</div>';
       if (x.status === 'submitted') h += '<div class="mpd-sel"><label class="mpd-k" for="mpd-fb-' + esc(x.credit) + '">Book</label><select class="mpd-in" id="mpd-fb-' + esc(x.credit) + '" data-mpd-fbbook="' + esc(x.credit) + '">' + bookOpts(x.book, true) + '</select></div><p class="mpd-small mpd-muted">We have it, and we’re choosing an agent. You can replace the file until we do.</p>';
       if (x.status === 'assigned') h += '<p class="mpd-small mpd-muted">' + (bk ? 'For <i>' + esc(bk.title) + '</i>. ' : '') + 'An agent is reading it. We’ll email you when their notes are ready.</p>';
       return h + '</div>';
@@ -460,7 +459,7 @@
       '<div class="mpd-small mpd-muted">A moderator reads up to ' + esc(e.slam_limit || 10) + ' first pages to a panel of three agents. Your page is one of them.</div>';
     h += '<div class="mpd-sel"><label class="mpd-k" for="mpd-ss-' + esc(x.id) + '">Book</label>' +
       (x.can_upload && (!e.packets_at || new Date(e.packets_at) > new Date()) ? '<select class="mpd-in" id="mpd-ss-' + esc(x.id) + '" data-mpd-slambook="' + esc(x.id) + '">' + bookOpts(x.book, true) + '</select>' : (bk ? '<b>' + esc(bk.title) + '</b>' : '<span class="mpd-muted">No book chosen</span>')) + '</div>';
-    h += '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">Your first page, as it would start your manuscript (one page, double spaced). PDF or Word.</div>' +
+    h += '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">PDF or Word (.docx). Files that are too long won’t upload.</div>' + (x.can_upload ? guide('slam') : '') +
       fileRow('slam', 'First page', x.id, x.file, x.can_upload) + '</div>';
     if (x.can_change) h += '<div class="mpd-actions" style="margin-top:10px"><button type="button" class="mpd-link" data-mpd-slamrel="' + esc(x.id) + '">Give back my Slam spot (keeps the credit)</button></div>';
     return h + '</div></div>';
@@ -562,30 +561,45 @@
     api('set_book', { bookings: blockOf(bookingId), book: bookId }).then(function (d) { sel.disabled = false; after(d, 'Book updated'); });
   }
 
-  // Live Pre-Reads are short on purpose, so a file that's too long is turned away before it uploads. Resolves to what's wrong, or ''.
-  function tooLong(file, kind, type) {
-    if (kind !== 'query' && kind !== 'pages') return Promise.resolve('');
-    var q = kind === 'query', fix = q ? ' A query letter can be up to 2 pages. Save the letter on its own and upload it again.' : ' Save only your first 5 pages (about 1,500 words, no cover page) and upload them again.';
+  // What to send. The same guidelines everywhere, for Live Pre-Reads, the First Pages Slam and written feedback.
+  var STD = 'Standard manuscript format: 12-point Times New Roman or similar, double-spaced, 1-inch margins, left-aligned, half-inch paragraph indents, black text on letter-size pages';
+  var GUIDE = {
+    query: ['Your query letter should fit on one page', ['Single-spaced, with a blank line between paragraphs', '12-point Times New Roman or similar, 1-inch margins', 'The letter only: no synopsis, pages or cover sheet']],
+    pages: ['Your first 5 pages', [STD, 'Your last name, the title and a page number at the top of each page', 'Start where the book starts: chapter one, or the prologue if you have one', 'No cover letter, title page, table of contents or synopsis']],
+    slam: ['Your first page', [STD, 'Your last name and the title at the top', 'Start where the book starts: chapter one, or the prologue if you have one', 'One page only. No cover letter, title page, table of contents or synopsis']]
+  };
+  function guide(k) { return '<div class="mpd-guide"><b>' + GUIDE[k][0] + '</b><ul>' + GUIDE[k][1].map(function (x) { return '<li>' + x + '.</li>'; }).join('') + '</ul></div>'; }
+  // Files can run a little over, since formatting varies. Past these they're turned away. pitchday.js has the same numbers.
+  var LIMIT = { query: { pages: 3, words: 1000, fix: 'A query letter should fit on one page. Save the letter on its own and upload it again.' },
+    pages: { pages: 7, words: 2200, fix: 'Save only your first 5 pages, double-spaced with no cover letter or title page, and upload them again.' },
+    slam: { pages: 2, words: 600, fix: 'Save only your first page, double-spaced with no cover letter or title page, and upload it again.' } };
+  function lengthOf(kind, id) { // which limit a file falls under
+    if (kind !== 'feedback') return LIMIT[kind];
+    var x = (S.data.feedback || []).filter(function (f) { return f.credit === id; })[0];
+    return LIMIT[x && x.kind === 'written_query' ? 'query' : 'pages'];
+  }
+  // A file that's too long is turned away before it uploads. Resolves to what's wrong, or ''.
+  function tooLong(file, lim, type) {
     return file.arrayBuffer().then(function (buf) {
       if (type === 'application/pdf') return import(BASE + 'vendor/pdf.min.mjs').then(function (m) {
         m.GlobalWorkerOptions.workerSrc = BASE + 'vendor/pdf.worker.min.mjs';
         return m.getDocument({ data: buf, isEvalSupported: false, enableXfa: false }).promise;
-      }).then(function (pdf) { return pdf.numPages > (q ? 2 : 5) ? 'That file is ' + pdf.numPages + ' pages.' + fix : ''; }, function (e) { if (e && e.name === 'PasswordException') return 'That PDF is locked with a password, so your agent couldn’t open it. Save a copy without the password and upload that.'; throw e; });
+      }).then(function (pdf) { return pdf.numPages > lim.pages ? 'That file is ' + pdf.numPages + ' pages. ' + lim.fix : ''; }, function (e) { if (e && e.name === 'PasswordException') return 'That PDF is locked with a password, so we can’t open it. Save a copy without the password and upload that.'; throw e; });
       return new Promise(function (ok, no) { if (window.mammoth) return ok(); var s = document.createElement('script'); s.src = BASE + 'vendor/mammoth.browser.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
         .then(function () { return window.mammoth.extractRawText({ arrayBuffer: buf }); })
-        .then(function (r) { var n = (r.value.match(/\S+/g) || []).length; return n > (q ? 800 : 1750) ? 'That file is about ' + Number(Math.round(n / 50) * 50).toLocaleString('en-US') + ' words.' + fix : ''; });
-    }).catch(function () { return ''; }); // if we can't count it, let it through: the agent's page stops at the limit anyway
+        .then(function (r) { var n = (r.value.match(/\S+/g) || []).length; return n > lim.words ? 'That file is about ' + Number(Math.round(n / 50) * 50).toLocaleString('en-US') + ' words. ' + lim.fix : ''; });
+    }).catch(function () { return ''; }); // if we can't count it, let it through: the agent's pre-read page stops at the limit anyway
   }
 
   function upload(input) {
     var file = input.files && input.files[0], kind = input.getAttribute('data-mpd-up'), id = input.getAttribute('data-id');
     input.value = '';
     if (!file) return;
-    if (!/\.(pdf|docx?|DOCX?|PDF)$/.test(file.name)) return toast(ERR.bad_file_type);
-    if (file.size > MAX_FILE && kind !== 'query' && kind !== 'pages') return toast(ERR.file_too_large);
-    var type = /\.pdf$/i.test(file.name) ? 'application/pdf' : /\.docx$/i.test(file.name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/msword';
+    if (/\.doc$/i.test(file.name)) return toast(ERR.old_word);
+    if (!/\.(pdf|docx)$/i.test(file.name)) return toast(ERR.bad_file_type);
+    var type = /\.pdf$/i.test(file.name) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     toast('Uploading ' + file.name + '…');
-    tooLong(file, kind, type).then(function (why) {
+    tooLong(file, lengthOf(kind, id), type).then(function (why) {
       if (!why && file.size > MAX_FILE) why = ERR.file_too_large;
       if (why) { S.upErr = { key: kind + id, text: why }; toast('That file wasn’t uploaded'); return render(); }
       S.upErr = null;
