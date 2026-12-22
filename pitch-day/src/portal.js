@@ -289,7 +289,14 @@
           (p && p.slam ? '<span><b>First Pages Slam panel</b></span>' : '') + (p && p.written ? '<span><b>' + plural(p.written, 'set of written notes', 'sets of written notes') + '</b></span>' : '') + (p && p.donated ? '<span><b>' + plural(p.donated, 'scholarship fee') + '</b> donated, thank you</span>' : '') +
           '<span>Pay so far: <b>$' + pay + '</b>' + (p && p.paid ? ' ($' + p.paid / 100 + ' paid)' : '') + '</span>' +
           '<span class="apo-muted">Writer packets: ' + (ev.packets_open ? '<b>open</b>' : esc(longDate(ev.packets_at, tz))) + '</span></div>';
-        if (ev.zoom) h += '<div class="apo-pkt" style="margin-bottom:12px"><a class="apo-btn apo-gold apo-sm" href="' + esc(ev.zoom.url) + '" target="_blank" rel="noopener">Join on Zoom</a>' + (ev.zoom.info ? '<p style="margin-top:8px">' + esc(ev.zoom.info) + '</p>' : '') + '<p class="apo-small apo-muted" style="margin-top:6px">Join 15 minutes before your first time. A producer brings each writer to you.</p></div>';
+        var zl = (ev.rooms || []).filter(function (r) { return r.url; }).map(function (r) {
+          return { url: r.url, info: r.info, t: r.from, head: dayLabel(dayOfPT(Date.parse(r.from)), { weekday: 'long', month: 'short', day: 'numeric' }) + ', ' + tm(new Date(r.from), tz) + ' to ' + tm(new Date(r.to), tz) + ' ' + tzName(new Date(r.from), tz), sub: 'Your producer is ' + r.producer + '.' };
+        });
+        if (ev.zoom) zl.push({ url: ev.zoom.url, info: ev.zoom.info, t: ev.slam_block_start, head: 'First Pages Slam panel', sub: 'Join at ' + tm(new Date(ev.slam_block_start), tz) + ' ' + tzName(new Date(ev.slam_block_start), tz) + ' on ' + dayLabel(ev.day2, { weekday: 'long' }) + ', 15 minutes before it starts.' });
+        zl.sort(function (a, b) { return Date.parse(a.t) - Date.parse(b.t); });
+        if (zl.length) h += '<div class="apo-pkt" style="margin-bottom:12px"><p class="apo-small" style="margin:0 0 8px"><b>Your Zoom links.</b> Join 15 minutes before your first time. A producer brings each writer to you.' + (zl.length > 1 ? ' Check the time on each link, because the room can change.' : '') + '</p>' + zl.map(function (z) {
+          return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + esc(z.head) + '</b><div class="apo-small apo-muted">' + esc(z.sub) + (z.info ? ' ' + esc(z.info) : '') + '</div><a class="apo-btn apo-gold apo-sm" style="margin-top:8px" href="' + esc(z.url) + '" target="_blank" rel="noopener">Join on Zoom</a></div>';
+        }).join('') + '</div>';
         if (su.status === 'pending') h += '<p class="apo-small apo-muted">We’ll confirm your spot after your contract is signed. Writers see your card and times once you’re confirmed and the Pitch Day opens.</p>';
         h += '<div class="apo-actions">' +
           (ev.editable && su.status !== 'cancelled' ? '<button type="button" class="apo-btn apo-gold apo-sm" data-apo-edit="' + esc(ev.id) + '">Change hours & options</button>' : '') +

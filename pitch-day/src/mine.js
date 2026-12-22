@@ -398,7 +398,7 @@
       var e = ev(id) || { id: id, name: id };
       h += '<h3 style="font-size:24px;margin:18px 0 2px">' + esc(e.day1 ? 'Pitch Day · ' + evTitle(e) : e.name) + (e.test ? ' <span class="mpd-pill mpd-p-pending">Test</span>' : '') + '</h3>';
       if (e.locks_at) h += '<p class="mpd-small mpd-muted" style="margin:0 0 4px">' + (new Date(e.locks_at) > new Date() ? 'You can move times and change books until ' + esc(longDate(e.locks_at)) + '. Your agents get your book details on ' + esc(longDate(e.packets_at)) + '.' : 'Schedule locked. Your agents have your book details.') + '</p>';
-      if (e.zoom) h += '<div class="mpd-files" style="margin:8px 0"><a class="mpd-btn mpd-gold mpd-sm" href="' + esc(e.zoom.url) + '" target="_blank" rel="noopener">Join on Zoom</a>' + (e.zoom.info ? '<div class="mpd-small" style="margin-top:8px">' + esc(e.zoom.info) + '</div>' : '') + '<div class="mpd-small mpd-muted" style="margin-top:6px">Join at your start time. A producer checks your camera and mic, then moves you into your agent’s room.</div></div>';
+      if (e.zoom) h += '<div class="mpd-files" style="margin:8px 0"><a class="mpd-btn mpd-gold mpd-sm" href="' + esc(e.zoom.url) + '" target="_blank" rel="noopener">Join the First Pages Slam on Zoom</a>' + (e.zoom.info ? '<div class="mpd-small" style="margin-top:8px">' + esc(e.zoom.info) + '</div>' : '') + '<div class="mpd-small mpd-muted" style="margin-top:6px">' + (e.slam_start ? esc(new Date(e.slam_start).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })) + '. ' : '') + 'Your pitch times each have their own link below.</div></div>';
       bs.filter(function (b) { return b.event === id; }).forEach(function (b) { h += bookingHtml(b); });
       slam.filter(function (x) { return x.event === id; }).forEach(function (x) { h += slamHtml(x); });
     });
@@ -424,6 +424,7 @@
     var a = b.agent, bk = b.book && byId(S.data.books, b.book);
     var h = '<div class="mpd-bk">' + (a.photo ? '<img class="mpd-av" src="' + esc(a.photo) + '" alt="">' : '<span class="mpd-av">' + esc(initials(a.name)) + '</span>') +
       '<div><div class="mpd-when">' + esc(when(b.t)) + '</div><h3>' + esc(a.name) + '</h3><div class="mpd-small mpd-muted">' + esc(a.agency || '') + '</div><div style="margin-top:4px">' + tags(b) + '</div>';
+    if (b.zoom && b.zoom.url) h += '<div class="mpd-files" style="margin:8px 0"><a class="mpd-btn mpd-gold mpd-sm" href="' + esc(b.zoom.url) + '" target="_blank" rel="noopener">Join on Zoom</a><div class="mpd-small" style="margin-top:8px">Your producer is ' + esc(b.zoom.producer) + '.' + (b.zoom.info ? ' ' + esc(b.zoom.info) : '') + '</div><div class="mpd-small mpd-muted" style="margin-top:4px">This link is for this time only. Join at your start time. Your producer checks your camera and mic, then moves you into your agent’s room.</div></div>';
     if (b.packets_open) {
       h += '<div class="mpd-sel"><span class="mpd-k">Book</span>' + (bk ? '<b>' + esc(bk.title) + '</b>' : '<span class="mpd-muted">No book chosen</span>') + '<span class="mpd-small mpd-muted">Your agent has your packet.</span></div>';
     } else {
