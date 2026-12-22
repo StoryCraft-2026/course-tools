@@ -229,6 +229,8 @@
         return t.agent !== e && Math.abs(t.time - n.getTime()) < 9e5
        })[0];
        if (o) return void A("You have " + N(o.agent).name + " at " + w(new Date(o.time)) + ". Pick a different time.");
+       var od = OD(s);
+       if (od) return void A("You already have " + s.name + " on " + R(new Date(od.time)) + " that weekend. Book back-to-back times on that day, or pick " + s.name.split(" ")[0] + " again on a different weekend.");
        if (mine.length) {
         var sl = v(s),
          ix = mine.map(function(a) {
@@ -236,7 +238,7 @@
          }),
          mn = Math.min.apply(null, ix),
          mx = Math.max.apply(null, ix);
-        if (!(t === mx + 1 && sl[t] - sl[mx] == 9e5 || t === mn - 1 && sl[mn] - sl[t] == 9e5)) return void A("More time with " + s.name.split(" ")[0] + " has to be back-to-back. Pick the time right before or after the one you have.");
+        if (!(t === mx + 1 && sl[t] - sl[mx] == 9e5 || t === mn - 1 && sl[mn] - sl[t] == 9e5)) return void A("More time with " + s.name.split(" ")[0] + " has to be back-to-back. Pick the time right before or after the one you have, or book a different weekend.");
         A("Added " + R(n) + ": " + (mine.length + 1) + " back-to-back times with " + s.name)
        } else A("Added " + R(n) + " with " + s.name);
        l.pitches.push({
@@ -338,7 +340,7 @@
     }(), t = h("spd-faq"), [
      ["What am I paying for?", "You pay $49 per pitch ($39 for Academy members) and add only the prep you want. There's no registration fee and no conference ticket. Every pitch includes ten minutes with the agent, their answer on the call about whether they want pages, and a Pitch Report, whatever they decide. Every agent works at an established agency with a public submission page and a track record of sales."],
      ["Will an agent request my manuscript?", "Maybe, but no one can promise that. The agent tells you yes or no on the call, and their decision is final, so please don't email asking them to reconsider. Take the notes from your Pitch Report into your next draft. If the book needs work, the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> takes you through it. If the pitch does, book a <a href=\"#spd-addons\">practice session with a story coach</a>."],
-     ["How does a pitch time work?", "Each time is 15 minutes. Join the StoryCraft Zoom at your start time: a producer checks your camera and mic in the green room, then moves you into your agent's room for 10 minutes. Keep your pitch to 5 minutes or less and use the rest for questions and feedback. To pitch a second book or talk longer, book back-to-back times with the same agent. Each time is $49 ($39 for members)."],
+     ["How does a pitch time work?", "Each time is 15 minutes. Join the StoryCraft Zoom at your start time: a producer checks your camera and mic in the green room, then moves you into your agent's room for 10 minutes. Keep your pitch to 5 minutes or less and use the rest for questions and feedback. To pitch a second book or talk longer, book back-to-back times with the same agent, or book them again on a different weekend. Each time is $49 ($39 for members)."],
      ["Can I get feedback instead of pitching?", "Yes. Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report."],
      ["I'm brand new to this. Are StoryCraft Pitch Days for me?", "Yes. If you've never pitched an agent, or your manuscript isn't finished yet, you're a true beginner. Turn on \"Only show agents open to true beginners\" above the agent board, then tick \"I'm a true beginner\" in your cart. The agent will treat your time as practice or a conversation instead of a full pitch. You can also try your pitch out first in a <a href=\"#spd-addons\">practice session with a story coach</a>. Want to rewrite your draft so it's stronger than ever? The <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> is a diagnostic program that shows you what the story needs."],
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days on any device and add your title, genre, word count, logline, two comps and a short bio. Your agents see them before you meet. My Pitch Days is also where you change times, upload pages for a Live Pre-Read or the First Pages Slam, and watch the welcome video. If the draft isn't there yet, start with the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a>. If the book is ready and the pitch isn't, add a <a href=\"#spd-addons\">practice session</a>."],
@@ -441,7 +443,7 @@
    var t = h("spd-toast");
    t.textContent = e, t.classList.add("spd-show"), clearTimeout(t._h), t._h = setTimeout(function() {
     t.classList.remove("spd-show")
-   }, 2800)
+   }, Math.max(2800, 55 * String(e).length))
   }
 
   function T(e) {
@@ -589,23 +591,53 @@
     dl.length && e.appendChild(DH(dy, dl.length, di)), dl.forEach(function(t) {
     var a = v(t),
      s = I(t),
+     bb = BB(t, a),
      i = 0 === s,
      o = document.createElement("article");
     o.className = "spd-agent" + (i ? " spd-sold" : ""), o.id = "spd-ag-" + t.id;
     var r = '<div class="spd-agent-top">' + (t.photo ? '<div class="spd-mono spd-photo" role="img" aria-label="' + T(t.name) + '" style="background-image:url(' + t.photo + ");background-size:" + (t.photoSize || "cover") + ";background-position:" + (t.photoPos || "50% 50%") + '"></div>' : '<div class="spd-mono" aria-hidden="true">' + t.initials + "</div>") + "<div><h3>" + T(t.name) + '</h3><div class="spd-agency">' + T(t.agency) + "</div></div></div>";
     r += '<div class="spd-agent-body"><div class="spd-tags">' + (t.beginner ? '<span class="spd-tag spd-tag-beg">Open to true beginners</span>' : "") + t.tags.map(function(e) {
      return '<span class="spd-tag">' + T(e) + "</span>"
-    }).join("") + "</div>", r += '<p class="spd-wish">' + T(t.short) + '</p><button type="button" class="spd-linkbtn" data-spd-agent="' + t.id + '">Read full wishlist</button>', r += '<div class="spd-left"><span>' + (i ? "Sold out" : s + " of " + t.cap + " left") + "</span>" + (s > 0 && s <= 3 ? '<span class="spd-low">Almost gone</span>' : "") + '</div><div class="spd-slots">' + (i ? '<div class="spd-stamp" aria-hidden="true">Sold out</div>' : ""), a.forEach(function(e, a) {
+    }).join("") + "</div>", r += '<p class="spd-wish">' + T(t.short) + '</p><button type="button" class="spd-linkbtn" data-spd-agent="' + t.id + '">Read full wishlist</button>', r += '<div class="spd-left"><span>' + (i ? "Sold out" : s + " of " + t.cap + " left") + "</span>" + (s > 0 && s <= 3 ? '<span class="spd-low">Almost gone</span>' : "") + '</div>' + (bb && !i ? '<p class="spd-bbnote">' + bb.note + "</p>" : "") + '<div class="spd-slots">' + (i ? '<div class="spd-stamp" aria-hidden="true">Sold out</div>' : ""), a.forEach(function(e, a) {
      var s = t.booked.indexOf(a) > -1,
       n = l.pitches.some(function(e) {
        return e.agent === t.id && e.idx === a
-      });
-     r += '<button type="button" class="spd-slot' + (n ? " spd-in" : "") + '" ' + (s ? 'disabled aria-label="' + w(e) + ' booked"' : 'aria-pressed="' + n + '" aria-label="' + w(e) + " with " + T(t.name) + '"') + ' data-spd-slot="' + t.id + "|" + a + '">' + w(e) + "</button>"
+      }),
+      no = !s && !n && bb && !bb.ok(a);
+     r += '<button type="button" class="spd-slot' + (n ? " spd-in" : no ? " spd-no" : "") + '" ' + (no ? 'aria-disabled="true" ' : "") + (s ? 'disabled aria-label="' + w(e) + ' booked"' : 'aria-pressed="' + n + '" aria-label="' + w(e) + " with " + T(t.name) + '"') + ' data-spd-slot="' + t.id + "|" + a + '">' + w(e) + "</button>"
     }), r += "</div>" + (i ? '<button type="button" class="spd-btn spd-btn-line spd-wait" data-spd-wait="' + t.id + '">Join ' + T(t.name.split(" ")[0]) + "'s waitlist</button>" : "") + (i ? "" : function(e) {
      return '<div class="spd-review"><p><b>Hate having to perform on the spot?</b> Book any open time, then make it a Live Pre-Read session in your cart. Send your letter and first 5 pages ahead and use your ten minutes with ' + T(e.name.split(" ")[0]) + " for feedback and a request decision. +" + y(n) + ".</p></div>"
     }(t)) + "</div>", o.innerHTML = r, e.appendChild(o)
    })
    }), P()) : e.innerHTML = '<div class="spd-soon" style="text-align:center"><p class="spd-serif" style="max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center">Agents for ' + T(ER(l.date)) + ' are confirming now.</p><p style="max-width:none!important;margin-left:auto!important;margin-right:auto!important;text-align:center">Leave your email and we\'ll tell you when times open.</p><button type="button" class="spd-btn spd-btn-gold" data-spd-notify="' + l.date + '">Tell me when agents are announced</button></div>'
+  }
+
+  // A pitch in the cart with the same agent on the other day of this weekend.
+  function OD(c) {
+   return l.pitches.filter(function(p) {
+    var g = N(p.agent);
+    return g && g.id !== c.id && (g.slug || g.name) === (c.slug || c.name) && EVO(g.date) === EVO(c.date)
+   })[0]
+  }
+
+  // With a time already in the cart, only the ones right before and after it can be added for this agent.
+  function BB(c, sl) {
+   var ix = l.pitches.filter(function(p) {
+     return p.agent === c.id
+    }).map(function(p) {
+     return p.idx
+    }),
+    od = OD(c);
+   if (!ix.length && !od) return null;
+   var mn = Math.min.apply(null, ix),
+    mx = Math.max.apply(null, ix),
+    f = T(c.name.split(" ")[0]);
+   return {
+    ok: function(k) {
+     return !od && (ix.indexOf(k) > -1 || k === mx + 1 && sl[k] - sl[mx] == 9e5 || k === mn - 1 && sl[mn] - sl[k] == 9e5)
+    },
+    note: od ? "<b>You have " + f + " on " + T(R(new Date(od.time))) + ".</b> For more time, book back-to-back times on that day, or book " + f + " again on a different weekend." : "<b>Want more time with " + f + "?</b> Add the time right before or after yours, or book " + f + " again on a different weekend."
+   }
   }
 
   function O(e) {
@@ -1143,6 +1175,10 @@
    })
   }
 
+  function KI(c) {
+   return c && c.data && c.data.items || []
+  }
+
   function KC(lines) {
    return KF("GET", "/api/cart").then(function(c) {
     var old = (c.data && c.data.items || []).filter(function(i) {
@@ -1157,17 +1193,43 @@
      })
     }, Promise.resolve())
    }).then(function() {
+    // Kajabi ignores the quantity when an item is added (always 1), so set it afterwards and check it stuck.
     return lines.reduce(function(p, x) {
-     return p.then(function() {
+     return p.then(function(seen) {
       return KF("POST", "/api/cart/add_item", {
        quantity: x.quantity,
        item: {
         type: "offer",
         token: x.token
        }
+      }).then(function(c) {
+       var it = KI(c).filter(function(i) {
+        return seen.indexOf(i.id) < 0
+       })[0];
+       if (!it) throw {
+        cart: !0,
+        code: "cart_mismatch"
+       };
+       if (it.quantity === x.quantity) return seen.concat(it.id);
+       return KF("PATCH", "/api/cart/update_item", {
+        cart_item_id: it.id,
+        quantity: x.quantity
+       }).then(function(c) {
+        if (!KI(c).some(function(i) {
+          return i.id === it.id && i.quantity === x.quantity
+         })) throw {
+         cart: !0,
+         code: "cart_mismatch"
+        };
+        return seen.concat(it.id)
+       })
       })
      })
-    }, Promise.resolve())
+    }, KF("GET", "/api/cart").then(function(c) {
+     return KI(c).map(function(i) {
+      return i.id
+     })
+    }))
    })
   }
 
@@ -1252,6 +1314,14 @@
      n: items.length + slam.length,
      who: names.length ? names.length < 3 ? names.join(" and ") : names.length + " agents" : slam.length ? "the First Pages Slam" : "",
      lines: COL(),
+     q: {
+      pitch: items.length,
+      preread: items.filter(function(i) {
+       return i.preread
+      }).length,
+      slam: slam.length
+     },
+     each: PX(),
      test: LV.test || ""
     });
     return KC(lines)
@@ -1275,7 +1345,7 @@
       not_member: 'That email isn\'t on an active Academy membership. Use the email on your membership, or check out at regular prices. <button type="button" class="spd-linkbtn" id="spd-co-reg">Use regular prices</button>',
       member_check_unavailable: 'We couldn\'t confirm your membership just now. Try again in a minute, or check out at regular prices. <button type="button" class="spd-linkbtn" id="spd-co-reg">Use regular prices</button>',
       overlap: "Two of your times are at the same moment with different agents. Remove one and try again.",
-      not_back_to_back: "More time with the same agent has to be back-to-back. Adjust your times and try again.",
+      not_back_to_back: "More time with the same agent in one weekend has to be back-to-back. Choose times right next to each other, or book the agent again on a different weekend.",
       not_bookable: "Booking for that Pitch Day has closed. Schedules lock 7 days before Pitch Day.",
       beginner_not_offered: "One of your agents isn't taking true beginners. Untick \"I'm a true beginner\" for that time.",
       preread_not_offered: "One of your agents isn't taking Live Pre-Reads this time. Switch that time back to a live pitch and try again.",

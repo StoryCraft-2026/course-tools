@@ -94,8 +94,9 @@
   function email() { var e = emailEl(); return e ? String(e.value || '').trim().toLowerCase() : ''; }
   var MSG = {
     overlap: 'You already have a pitch with another agent at one of these times. <a href="@">Change your order</a>, then come back.',
-    not_back_to_back: 'You already have a time with one of these agents, and extra time with the same agent has to be back-to-back. <a href="@">Change your order</a>, then come back.',
+    not_back_to_back: 'You already have a time with one of these agents, and extra time with the same agent in one weekend has to be back-to-back. <a href="@">Change your order</a>, then come back.',
     slam_already: 'You already have a page in this First Pages Slam. <a href="@">Take it out of your order</a>, then come back.',
+    quantity: 'The number of items in your cart doesn’t match the times you chose, so we’ve paused your payment. You haven’t been charged. <a href="@">Go back to your order</a> and continue to checkout again.',
     no_hold: 'Your hold ran out and one of your times is gone. You haven’t been charged. <a href="@">Choose another time</a>.'
   };
   function claim(em) {
@@ -115,11 +116,22 @@
     var b = e.target.closest && e.target.closest('#cart-root [data-testid="checkout-submit-button"]');
     if (!b || passing || !order || !order.cart) { if (b && order) paying(); return; }
     e.preventDefault(); e.stopImmediatePropagation();
-    claim(email()).then(function () {
+    claim(email()).then(matches).then(function (ok) {
+      if (!ok && !bad) { bad = { em: email(), code: 'quantity' }; claimed = ''; bar(); }
       if (bad) { var x = document.querySelector('.spdc-bad'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       passing = true; paying(); b.click(); passing = false;
     });
   }, true);
+  // Every held time has to be paid for: the cart's quantities must match what was chosen on /pitch-days.
+  function matches() {
+    if (bad && bad.code === 'quantity') bad = null;
+    if (!order.q) return true;
+    return fetch('/api/cart', { headers: { Accept: 'application/json' }, credentials: 'include', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+      var n = { pitch: 0, preread: 0, slam: 0 };
+      c.data.items.forEach(function (i) { var k = kindOf(i.title || ''); if (k in n) n[k] += i.quantity; });
+      return n.pitch === order.q.pitch && n.preread === order.q.preread && n.slam === order.q.slam;
+    }).catch(function () { return true; });
+  }
   function paying() { try { sessionStorage.setItem('spd-paying', String(Date.now())); } catch (e) {} }
 
   // ---- dress the checkout: heading, timer, pictures, details -------------------------------------------------
@@ -147,7 +159,7 @@
       if (it.querySelector('.spdc-sub')) return;
       var lines = order && order.lines && order.lines[k] || [], sub = document.createElement('span');
       sub.className = 'spdc-sub';
-      sub.innerHTML = lines.length ? lines.map(function (l) { return '<b>' + esc(l[0]) + '</b><br>' + esc(l[1]); }).join('<br>') : esc(NOTE[k] || '');
+      sub.innerHTML = lines.length ? (k === 'pitch' && order.q && order.q.pitch > 1 ? esc(order.q.pitch + ' pitch times at $' + order.each + ' each') + '<br>' : '') + lines.map(function (l) { return '<b>' + esc(l[0]) + '</b><br>' + esc(l[1]); }).join('<br>') : esc(NOTE[k] || '');
       if (sub.innerHTML) h.parentNode.insertBefore(sub, h.nextSibling);
     });
     var pay = root.querySelector('[data-testid="checkout-submit-button"]');
