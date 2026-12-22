@@ -10,13 +10,53 @@ var APOPitch = (function () {
 
   function esc(s) { return X.esc(s); }
   function el(id) { return document.getElementById(id); }
-  function ev() { return (X.S.data.events || []).filter(function (e) { return e.id === P.ev; })[0]; }
+  function ev() { return evById(P.ev); }
+  function evById(id) { return id === 'practice' ? sample || practice() : (X.S.data.events || []).filter(function (e) { return e.id === id; })[0]; }
   function clockNow() { return Date.now() + (X.S.skew || 0); }
   function tm(ms) { return X.tm(new Date(ms), X.S.tz); }
   function short(ms) { return tm(ms).replace(/\s?[AP]M$/i, ''); }
   function wday(day) { return X.dayLabel(day, { weekday: 'long' }); }
   function longDay(day) { return X.dayLabel(day, { weekday: 'long', month: 'long', day: 'numeric' }); }
   function words(w) { return [w.genre, w.words ? Number(w.words).toLocaleString('en-US') + ' words' : '', w.status === 'in_progress' ? 'manuscript in progress' : ''].filter(Boolean).join(', '); }
+
+  // ---- practice: made-up writers, so an agent can try all of this before their packets open ------
+  // Nothing in it reaches the server; api() answers for it here.
+  var sample = null;
+  var PEOPLE = [
+    ['Maren Oakes', 'The Salt Ledger', 'Historical mystery', 88000, 'In 1911 Halifax, a harbor bookkeeper finds eleven drowned men still drawing wages, and the only person who will talk about it is the diver paid to keep quiet.', 'The Lost Apothecary, The Frozen River', 'Maren keeps the books for a boatyard in Nova Scotia. Her short stories have appeared in two regional anthologies.'],
+    ['Theo Vance', 'Hollow Tide', 'Young Adult fantasy', 94000, 'When the sea leaves her island and doesn’t come back, a fifteen-year-old net mender walks out across the seabed to bargain for its return.', 'The Girl Who Fell Beneath the Sea, Bone Gap', 'Theo teaches eighth-grade science in Tacoma.', { pre: 1 }],
+    ['Priscilla Dunn', 'A House for Wasps', 'Gothic horror', 81000, 'A widow rents out the east wing of her failing estate to an insect collector, then begins to recognize the voices in his specimen drawers.', 'Mexican Gothic, The Spite House', 'Priscilla is a retired pest inspector.', { pre: 1 }],
+    ['Jonah Pell', 'Underfoot', 'Narrative Nonfiction', 70000, 'The story of the four men who still inspect Chicago’s freight tunnels by hand, and what the city would lose if they stopped.', 'The Library Book, Underland', 'Jonah is a former transit reporter.', { slots: 2 }],
+    0,
+    ['Lucille Marsh', 'Small Weather', 'Upmarket', 0, 'Two sisters who haven’t spoken in nine years inherit a rural weather station and the logbook their mother kept there.', '', 'Lucille has never pitched before and is halfway through her first draft.', { beginner: 1 }],
+    ['Samir Holt', 'Glass Country', 'Science Fiction', 104000, 'A border surveyor on a tidally locked planet discovers the line she’s spent her career drawing has been moving toward the dark side.', 'Station Eleven, The Space Between Worlds', 'Samir maps wetlands for the state of Maine.'],
+    ['Bea Thornton', 'The Orchard Clause', 'Contemporary Romance', 82000, 'A contracts lawyer has one harvest to break her grandmother’s will, and the cider maker named in it has no plans to help.', 'Beach Read, Book Lovers', 'Bea practices family law in Asheville.']
+  ];
+  function practice() {
+    var base = (X.S.data.events || []).filter(function (e) { return e.signup; })[0] || (X.S.data.events || [])[0], day = base ? base.day1 : '2027-05-14';
+    var t = Date.parse(day + 'T16:00:00Z'), slots = [];
+    PEOPLE.forEach(function (p, i) {
+      var o = p[7] || {}, n = p ? o.slots || 1 : 1;
+      for (var k = 0; k < n; k++, t += 9e5) slots.push({ t: new Date(t).toISOString(), s: p ? 'booked' : 'break', b: p ? { wk: 'sample' + i, preread: !!o.pre, beginner: !!o.beginner, purpose: k ? 'talk' : null,
+        w: { key: 'b' + i, name: p[0], title: p[1], genre: p[2], words: p[3], logline: p[4], comps: p[5], bio: p[6], status: o.beginner ? 'in_progress' : 'complete', files: o.pre ? { query: {}, pages: {} } : {} } } : null });
+    });
+    return sample = { id: 'practice', name: 'Practice', day1: day, day2: base ? base.day2 : '2027-05-15', test: true, packets_open: true, cards: [], rooms: [], signup: { status: 'confirmed', slots: slots } };
+  }
+  function samplePages(x, k) {
+    var w = x.w, q = function (a) { return a.map(function (y) { return '<p>' + esc(y) + '</p>'; }).join(''); };
+    return k === 'query' ? q(['Dear ' + X.first(X.S.data.agent.name || 'Agent') + ',', w.logline, w.title + ' is a ' + w.genre.toLowerCase() + ' novel, complete at ' + Number(w.words).toLocaleString('en-US') + ' words. It will appeal to readers of ' + w.comps.replace(', ', ' and ') + '.', w.bio, 'Thank you for your time. I look forward to talking with you at StoryCraft Pitch Days.', w.name])
+      : '<h3>Chapter One</h3>' + q(['This is a sample file. A writer’s real first five pages open here, in the same place, whether they sent a PDF or a Word document.', 'You can read on this screen, keep notes on the right and mark each one as read. Your notes show beside the writer’s packet when they pitch.']);
+  }
+  function api(action, body, fn) {
+    if (body.event !== 'practice') return X.api(action, body, fn);
+    var d = { ok: true, items: [], now_t: null, server: 'practice' };
+    if (action === 'save_score') {
+      var x = entries(sample).filter(function (y) { return y.t === body.t; })[0], a = {}, k;
+      for (k in body.answers) a[k] = body.answers[k];
+      sample.cards = sample.cards.filter(function (c) { return !(c.wk === x.wk && c.n === body.n); }).concat({ wk: x.wk, n: body.n, a: a, title: a.title || x.w.title, name: x.w.name });
+    }
+    return Promise.resolve(d);
+  }
 
   // ---- the schedule, one entry per writer and book ----------------------------------------------
   function entries(e, day) {
@@ -105,7 +145,7 @@ var APOPitch = (function () {
     flying = flying.then(function () {
       return Promise.all(ids.map(function (id) {
         var p = id.split('|');
-        return X.api('save_item', { event: evId, wk: p[0], n: +p[1], patch: send[id] }).then(function (d) {
+        return api('save_item', { event: evId, wk: p[0], n: +p[1], patch: send[id] }).then(function (d) {
           if (d.ok) return true;
           if (d.error === 'not_found' || d.error === 'bad_request' || d.error === 'signed_out') { X.toast(X.errText(d)); return true; }
           var q = queue[id] = queue[id] || {}; // keep it and try again, without undoing anything newer
@@ -128,7 +168,7 @@ var APOPitch = (function () {
     var own = entries(ev()).filter(function (y) { return y.id === id; })[0] || x;
     item(id).sending = true;
     flying = flying.then(function () {
-      return X.api('save_score', { event: evId, t: own.t, n: n, answers: a }, 'scorecards').then(function (d) {
+      return api('save_score', { event: evId, t: own.t, n: n, answers: a }, 'scorecards').then(function (d) {
         if (!P) return;
         item(id).sending = false;
         if (!d.ok) {
@@ -142,7 +182,7 @@ var APOPitch = (function () {
     });
     return flying;
   }
-  function refresh() { return X.api('me').then(function (d) { if (d.ok && P) { X.setData(d); paint(true); } }); }
+  function refresh() { if (P.ev === 'practice') { paint(true); return Promise.resolve(); } return X.api('me').then(function (d) { if (d.ok && P) { X.setData(d); paint(true); } }); }
 
   // ---- keeping two screens together -------------------------------------------------------------
   function busyIn(id) { var a = document.activeElement; return a && a.id === id; }
@@ -154,7 +194,7 @@ var APOPitch = (function () {
   }
   function pull() {
     var evId = P.ev;
-    return X.api('day_state', { event: evId, since: P.since || undefined }).then(function (d) {
+    return api('day_state', { event: evId, since: P.since || undefined }).then(function (d) {
       if (!d.ok || !P || P.ev !== evId) return d;
       var firstTime = !P.since, was = nowOf(P.day), changed = firstTime;
       P.since = d.server;
@@ -180,7 +220,7 @@ var APOPitch = (function () {
   }
   function goNow(x) {
     P.now = x.t; P.sel = x.id; P.card = x.n; P.tab = 'packet'; P.moving = true;
-    X.api('set_now', { event: P.ev, t: x.t }).then(function () { if (P) P.moving = false; });
+    api('set_now', { event: P.ev, t: x.t }).then(function () { if (P) P.moving = false; });
     paint(); top_();
   }
   function top_() { ['pd-main', 'pd-score'].forEach(function (i) { var e = el(i); if (e) e.scrollTop = 0; }); }
@@ -188,9 +228,10 @@ var APOPitch = (function () {
   // ---- open and close ---------------------------------------------------------------------------
   function start(evId, view, o) {
     o = o || {};
-    var e = (X.S.data.events || []).filter(function (y) { return y.id === evId; })[0];
+    var e = evById(evId);
     if (!e || !e.packets_open || !e.signup || !days(e).length) return false;
     var same = P && P.ev === evId, keep = P;
+    if (evId === 'practice' && !same) e = practice();
     P = same ? keep : { ev: evId, items: {}, now: null, since: null, extra: {}, paired: !!X.S.paired, tab: 'packet', file: 'query' };
     P.view = view || 'day';
     var ds = days(e), t = today();
@@ -245,7 +286,8 @@ var APOPitch = (function () {
     var seen = l.map(function (y) { return y.id; }).indexOf(now.id), sub = tzText(P.day) + '. ' + (on ? seen + ' of ' + l.length + ' writers seen' + (left ? ', ' + left + ' still to score' : '') + '.' : X.plural(l.length, 'writer') + '.');
     var pre = entries(e).filter(function (y) { return y.pre; }), unread = pre.filter(function (y) { return !item(y.id).read; }).length;
     var h = head(esc(longDay(P.day)), esc(sub), (ds.length > 1 ? '<span class="pd-seg" role="group" aria-label="Day">' + ds.map(function (d) { return btn('day', esc(wday(d)), 'pd-segb', ' data-v="' + d + '" aria-pressed="' + (d === P.day) + '"'); }).join('') + '</span>' : '') +
-      (pre.length ? btn('reads', 'Pre-reads' + (unread ? ' (' + unread + ')' : '')) : '') + (P.paired || X.S.phone ? '' : btn('phone', 'Use my phone', 'pd-ghost pd-big')) + btn('print', 'Print packet', 'pd-ghost pd-big') + room(e));
+      (pre.length ? btn('reads', 'Pre-reads' + (unread ? ' (' + unread + ')' : '')) : '') + (P.paired || X.S.phone || P.ev === 'practice' ? '' : btn('phone', 'Use my phone', 'pd-ghost pd-big')) + btn('print', 'Print packet', 'pd-ghost pd-big') + room(e));
+    if (P.ev === 'practice') h += '<div class="pd-prac"><b>Practice.</b> These writers are made up. Tap anything: nothing is saved or sent.</div>';
     if (on) {
       var off = x.id !== now.id;
       h += '<div class="pd-strip"><span><i>Now</i> <b>' + esc(short(now.ms) + ' ' + now.w.name) + '</b></span>' + (nx ? '<span><i>Next</i> <b>' + esc(short(nx.ms) + ' ' + nx.w.name) + '</b></span>' : '<span><i>Next</i> <b>That’s everyone today</b></span>') +
@@ -313,7 +355,7 @@ var APOPitch = (function () {
     var full = can && count(a) === X.Q.length && (!c || dirty(item(id).draft)), nx = nextOf(x), away = on && x.id !== now.id;
     var to = away ? 'go back to ' + now.w.name : nx ? 'go to ' + nx.w.name : 'finish the day', plain = away ? 'Back to ' + now.w.name : nx ? 'Next writer: ' + nx.w.name : on ? 'Finish the day' : 'Done looking';
     var h = full ? btn('finish', 'Send scorecard and ' + esc(to), 'pd-go') + '<p>' + btn('next', 'Finish it later and ' + esc(to), 'pd-link') + '</p>' : btn('next', esc(plain), 'pd-go');
-    return h + '<p class="pd-hint">' + (full ? 'It goes into ' + esc(X.first(x.w.name)) + '’s Pitch Report.' : c && !dirty(item(id).draft) ? 'This scorecard is finished.' : can ? 'Saved as you go. Scorecards are due within 24 hours of your last pitch today.' : '') + '</p>';
+    return h + '<p class="pd-hint">' + (full ? P.ev === 'practice' ? 'On the day, it goes into the writer’s Pitch Report.' : 'It goes into ' + esc(X.first(x.w.name)) + '’s Pitch Report.' : c && !dirty(item(id).draft) ? 'This scorecard is finished.' : P.ev === 'practice' ? 'On the day, your answers save as you go.' : can ? 'Saved as you go. Scorecards are due within 24 hours of your last pitch today.' : '') + '</p>';
   }
 
   function wrapHtml() {
@@ -335,7 +377,8 @@ var APOPitch = (function () {
   function docKey() { return P.read + '|' + P.file; }
   function readsHtml() {
     var e = ev(), l = reads(), x = l.filter(function (y) { return y.id === P.read; })[0], left = l.filter(function (y) { return !item(y.id).read; }).length, none = entries(e).filter(function (y) { return y.missed; });
-    var h = head(clockNow() < Date.parse(e.day1 + 'T14:00:00Z') ? 'Read before ' + esc(longDay(days(e)[0])) : 'Pre-reads', (l.length ? left ? left + ' of ' + X.plural(l.length, 'pre-read') + ' left, about ' + left * 10 + ' minutes. ' : 'All done. ' : '') + 'Writers can’t add or change files now, so this is everything.', btn('day', 'Full schedule', 'pd-ghost', ' data-v="' + P.day + '"'));
+    var h = head(P.ev !== 'practice' && clockNow() < Date.parse(e.day1 + 'T14:00:00Z') ? 'Read before ' + esc(longDay(days(e)[0])) : 'Pre-reads', (l.length ? left ? left + ' of ' + X.plural(l.length, 'pre-read') + ' left, about ' + left * 10 + ' minutes. ' : 'All done. ' : '') + 'Writers can’t add or change files now, so this is everything.', btn('day', 'Full schedule', 'pd-ghost', ' data-v="' + P.day + '"'));
+    if (P.ev === 'practice') h += '<div class="pd-prac"><b>Practice.</b> These writers and files are made up. Nothing is saved or sent.</div>';
     if (!x) return h + '<div class="pd-wrap"><h2 class="pd-title">Nothing to read</h2><p class="pd-by">' + (none.length ? 'The writers who booked a Live Pre-Read didn’t send files by the deadline, so those are regular pitches. You’re still paid the Pre-Read fee.' : 'No one booked a Live Pre-Read with you this time.') + '</p></div>';
     var up = l.filter(function (y) { return !item(y.id).read && y.id !== x.id; })[0], it = item(x.id);
     P.sel = x.id;
@@ -374,7 +417,8 @@ var APOPitch = (function () {
   }
   function loadFile(e, x, k) { // {pdf} or {html}; kept for this visit
     var key = e.id + '|' + x.preT + '|' + k;
-    return files[key] = files[key] || X.api('packet_file', { event: e.id, t: x.preT, k: k }).then(function (d) {
+    if (e.id === 'practice') return Promise.resolve({ html: samplePages(x, k) });
+    return files[key] = files[key] || api('packet_file', { event: e.id, t: x.preT, k: k }).then(function (d) {
       if (!d.ok) throw new Error('file');
       return fetch(d.url).then(function (r) { if (!r.ok) throw new Error('file'); return r.arrayBuffer(); }).then(function (buf) {
         if (d.ext === 'pdf') return pdfLib().then(function (m) { return m.getDocument({ data: buf, isEvalSupported: false, enableXfa: false }).promise; }).then(function (pdf) { return { pdf: pdf }; });
@@ -411,7 +455,7 @@ var APOPitch = (function () {
       if (here()) into.innerHTML = '<p>We couldn’t open this one here.</p><p>' + btn('retry', 'Try again', 'pd-line') + ' ' + btn('orig', 'Open the original file', 'pd-link') + '</p>';
     });
   }
-  function orig(into) { var p = document.createElement('p'); p.className = 'pd-orig'; p.innerHTML = btn('orig', 'Open the original file', 'pd-link'); into.appendChild(p); }
+  function orig(into) { if (P.ev === 'practice') return; var p = document.createElement('p'); p.className = 'pd-orig'; p.innerHTML = btn('orig', 'Open the original file', 'pd-link'); into.appendChild(p); }
 
   // ---- dialogs ----------------------------------------------------------------------------------
   var dlg = null;
@@ -451,7 +495,7 @@ var APOPitch = (function () {
   function qr(text) { var q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); }
 
   function askPrint(evId) {
-    var e = (X.S.data.events || []).filter(function (y) { return y.id === evId; })[0], ds = days(e), pre = entries(e).some(function (x) { return x.pre; });
+    var e = evById(evId), ds = days(e), pre = entries(e).some(function (x) { return x.pre; });
     dialog('<h2>Print packet</h2><p>One page per writer, with room for notes and a paper scorecard. A one-page schedule goes on top of each day.</p><div class="pd-pick" role="radiogroup" aria-label="Which day">' +
       (ds.length > 1 ? [['both', 'Both days']] : []).concat(ds.map(function (d) { return [d, longDay(d)]; })).map(function (o, i) { return '<label><input type="radio" name="pd-pd" value="' + o[0] + '"' + (i ? '' : ' checked') + '> ' + esc(o[1]) + '</label>'; }).join('') + '</div>' +
       (pre ? '<label class="pd-chk"><input type="checkbox" id="pd-pr" checked> Include the pre-reads, behind each writer’s page</label>' : '') +
@@ -475,7 +519,7 @@ var APOPitch = (function () {
     var win = window.open('', '_blank');
     if (!win) { X.toast('Your browser blocked the packet window. Allow pop-ups for this page and try again.'); return; }
     closeDialog();
-    var e = (X.S.data.events || []).filter(function (y) { return y.id === evId; })[0], a = X.S.data.agent, d = win.document, tz = X.S.tz, ds = which === 'both' ? days(e) : [which];
+    var e = evById(evId), a = X.S.data.agent, d = win.document, tz = X.S.tz, ds = which === 'both' ? days(e) : [which];
     d.open();
     d.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=816"><title>Pitch Day packet, ' + esc(a.name) + '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Lato:wght@400;700;900&display=swap"><style>' + CSS + '</style></head><body><div class="bar"><span id="st">Making your packet…</span><button id="go" disabled>Print or save as PDF</button></div><div id="pp"></div></body></html>');
     d.close();
@@ -622,7 +666,7 @@ var APOPitch = (function () {
     if (a === 'retry') return drawDoc();
     if (a === 'orig') {
       var w = window.open('', '_blank'); x = find(P.read);
-      return X.api('packet_file', { event: P.ev, t: x.preT, k: P.file }).then(function (d) { if (!d.ok) { if (w) w.close(); return X.toast(X.errText(d)); } if (w) w.location = d.url; else location.href = d.url; });
+      return api('packet_file', { event: P.ev, t: x.preT, k: P.file }).then(function (d) { if (!d.ok) { if (w) w.close(); return X.toast(X.errText(d)); } if (w) w.location = d.url; else location.href = d.url; });
     }
     if (a === 'markread') {
       var it = item(P.read), was = it.read;
@@ -671,16 +715,16 @@ var APOPitch = (function () {
       window.addEventListener('popstate', function () { if (P && !/^#(pitch-day|pre-reads)=/.test(location.hash)) close(true); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlg) closeDialog(); });
     },
-    // the panel on the portal's Pitch Day card, once packets are open
-    panel: function (e) {
-      var l = entries(e), pre = l.filter(function (x) { return x.pre; }).length;
-      if (!e.packets_open || !l.length) return '';
-      return '<div class="apo-ready"><h3>Your writer packets are ready</h3><p>Pitch Day mode shows one writer at a time, with their packet, your scorecard and who’s next.</p><div class="apo-actions">' +
-        '<button type="button" class="apo-btn apo-gold" data-apo-pd="day" data-ev="' + esc(e.id) + '">Open Pitch Day mode</button>' +
-        (pre ? '<button type="button" class="apo-btn apo-line" data-apo-pd="reads" data-ev="' + esc(e.id) + '">Read ' + (pre === 1 ? 'your pre-read' : 'your ' + pre + ' pre-reads') + '</button>' : '') +
-        '<button type="button" class="apo-btn apo-line" data-apo-pd="print" data-ev="' + esc(e.id) + '">Print packet</button>' + (X.S.phone ? '' : '<button type="button" class="apo-btn apo-line apo-pdbig" data-apo-pd="phone">Use my phone</button>') + '</div></div>';
+    // the panel on the portal's Pitch Day card. Before packets open it says when they will, on the agent's next Pitch Day only.
+    panel: function (e, main) {
+      var l = entries(e), pre = l.filter(function (x) { return x.pre; }).length, B = function (a, t, c) { return '<button type="button" class="apo-btn ' + (c || 'apo-line') + '" data-apo-pd="' + a + '" data-ev="' + esc(e.id) + '">' + t + '</button>'; };
+      if (e.signup.status === 'cancelled') return '';
+      if (!e.packets_open || !l.length) return !main ? '' : '<div class="apo-ready"><h3>Pitch Day mode</h3><p>On Pitch Day you’ll see one writer at a time: their packet, your scorecard and who’s next. ' + (e.packets_open ? 'It opens here as soon as a writer books you.' : 'It opens here with your writer packets on <b>' + esc(X.longDate(e.packets_at, X.S.tz)) + '</b>.') + '</p><p>Want to see how it works? Try it now with sample writers.</p><div class="apo-actions">' + B('practice', 'Try Pitch Day mode', 'apo-gold') + B('practice-reads', 'See the pre-read list') + B('practice-print', 'Print a sample packet') + '</div></div>';
+      return '<div class="apo-ready"><h3>Your writer packets are ready</h3><p>Pitch Day mode shows one writer at a time, with their packet, your scorecard and who’s next. Each day’s scorecards are due within 24 hours of your last pitch that day.</p><div class="apo-actions">' +
+        B('day', 'Open Pitch Day mode', 'apo-gold') + (pre ? B('reads', 'Read ' + (pre === 1 ? 'your pre-read' : 'your ' + pre + ' pre-reads')) : '') + B('print', 'Print packet') + (X.S.phone ? '' : B('phone', 'Use my phone', 'apo-line apo-pdbig')) + '</div>' +
+        '<p><button type="button" class="apo-link" data-apo-pd="practice">Practice with sample writers first</button></p></div>';
     },
-    act: function (a, evId, id) { if (a === 'phone') phone(); else if (a === 'print') askPrint(evId); else start(evId, a, id ? { sel: id } : {}); },
+    act: function (a, evId, id) { if (a === 'phone') phone(); else if (a === 'print') askPrint(evId); else if (a === 'practice') start('practice', 'day'); else if (a === 'practice-reads') start('practice', 'reads'); else if (a === 'practice-print') { practice(); askPrint('practice'); } else start(evId, a, id ? { sel: id } : {}); },
     entries: entries, close: close,
     isOpen: function () { return !!P; },
     fromHash: function () {
