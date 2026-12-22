@@ -35,9 +35,9 @@
     libraryLink: { label: 'Back to the Library', short: 'Library', href: '/library' },
     nav: [
       { label: 'Offerings', items: [
-        { label: 'Personalized Coaching', href: '/coaching-options' },
+        { label: 'Six-Month Novel Lab', href: '/novel-lab' },
+        { label: 'Course Library', href: '/library-browse' },
         { label: 'Writing Workshops', href: '/writing-workshops' },
-        { label: 'Courses', href: '/courses' },
         { label: 'Author Resources', href: '/resources' },
         { label: 'Retreats', href: '/retreats' },
         { label: 'Free Tools', href: '/free-tools' }
