@@ -266,7 +266,7 @@
     var h = '<div class="apo-tzbar"><label for="apo-tz"><b>Times shown in</b></label>' + tzSelect('apo-tz') + '</div>';
     if (!evs.length) h += '<div class="apo-card"><p>No Pitch Days are open for agent sign-ups right now. We’ll email you when the next dates are announced.</p></div>';
     evs.forEach(function (ev) {
-      var su = ev.signup, rates = S.data.rates || { pitch: 20, preread: 15 };
+      var su = ev.signup, rates = S.data.rates || { pitch: 18, preread: 15 };
       h += '<div class="apo-card" id="apo-ev-' + esc(ev.id) + '"><div class="apo-ev-h"><div><div class="apo-eyebrow">' + esc(ev.name) + '</div><h2>' + esc(evTitle(ev)) + '</h2></div><div>' + statusPill(ev) + '</div></div>';
       if (!su) {
         h += '<p class="apo-muted">You’re not taking pitches at this Pitch Day yet. Pick your hours on Friday, Saturday or both.</p>' +
@@ -394,7 +394,7 @@
     h += '<div class="apo-opts">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="beginners"' + (E.opts.beginners ? ' checked' : '') + '><span><b>Open to true beginners</b><span>Writers new to pitching, or with a manuscript not yet finished, can book a conversation with you.</span></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="preread"' + (E.opts.preread ? ' checked' : '') + '><span><b>Live Pre-Read sessions (+$' + ((S.data.rates || {}).preread || 15) + ' each)</b><span>Writers send their query and first 5 pages ahead; you give feedback live.</span></span></label>' +
-      '<label class="apo-opt"><input type="checkbox" data-apo-opt="donate"' + (E.opts.donate ? ' checked' : '') + '><span><b>Donate my fee if I have a scholarship pitch</b><span>You might have a scholarship writer on your schedule, and never more than 2 each Pitch Day. We pay $18 for each one, the same as a pitch from an Academy member, unless you tick this to give that fee to the scholarship fund.</span></span></label>' +
+      '<label class="apo-opt"><input type="checkbox" data-apo-opt="donate"' + (E.opts.donate ? ' checked' : '') + '><span><b>Donate my fee if I have a scholarship pitch</b><span>You might have a scholarship writer on your schedule, and never more than 2 each Pitch Day. We pay $18 for each one, the same as any other pitch, unless you tick this to give that fee to the scholarship fund.</span></span></label>' +
       '</div>' +
       '<div class="apo-sub" style="margin-top:16px">Also interested in (paid extras)</div><div class="apo-opts" style="margin-top:0">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-ex="slam"' + (E.opts.extras.slam ? ' checked' : '') + '><span><b>First Pages Slam panel</b><span>Saturday, 9:00 AM Pacific</span></span></label>' +

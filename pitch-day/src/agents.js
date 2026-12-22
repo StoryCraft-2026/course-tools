@@ -3,10 +3,10 @@
   var e = document.getElementById("apd-root");
   if (e) {
    var t = {
-     pitch: 20,
+     pitch: 18,
      feedback: 15,
-     qletter: 75,
-     pages: 85,
+     qletter: 70,
+     pages: 80,
      panel: 50
     },
     a = "2149787572",
@@ -59,7 +59,7 @@
      ["What do I get before Pitch Day?", "Five days before the event, your schedule and a one-page packet for each writer appear in your Agent Portal: logline, comps, genre and word count. For Live Pre-Read sessions, you also get the query letter and first 5 pages ahead of time."],
      ["How does the scorecard work?", "Your packet opens on your phone or computer from your Agent Portal. Under each writer's one-page is a Score this pitch button. Tap it when the call ends: the writer's name and time are already filled in, and it takes about a minute. If you fall behind, finish each day's scorecards within 24 hours of your last pitch that day, so writers get their Pitch Reports within 48 hours."],
      ["What are true beginners?", "Writers who want practice or a conversation instead of a full pitch. If you tick the box on the form, writers can filter for you, and those meetings are marked in your packet."],
-     ["What are scholarship pitches?", "Free pitches that any writer can apply for. We especially encourage applications from underrepresented writers, such as BIPOC, LGBTQ+ and disabled writers. Our team chooses who receives them based on their application answers. You might have one on your schedule, and never more than 2 each Pitch Day. StoryCraft pays you $18 for each one, the same as a pitch from an Academy member, from our income and a scholarship fund. If you'd be willing to donate your fee for those pitches to the fund, tick \"Donate my fee if I have a scholarship pitch\" on the form. Scholarship writers look the same as every other writer in your packet."],
+     ["What are scholarship pitches?", "Free pitches that any writer can apply for. We especially encourage applications from underrepresented writers, such as BIPOC, LGBTQ+ and disabled writers. Our team chooses who receives them based on their application answers. You might have one on your schedule, and never more than 2 each Pitch Day. StoryCraft pays you $18 for each one, the same as any other pitch, from our income and a scholarship fund. If you'd be willing to donate your fee for those pitches to the fund, tick \"Donate my fee if I have a scholarship pitch\" on the form. Scholarship writers look the same as every other writer in your packet."],
      ["What is the First Pages Slam?", "A paid panel on Saturdays at 9:00 AM Pacific. A moderator reads writers' first pages aloud to three agents, and each agent says where they'd stop reading and why. Opt in on the form if you'd like to sit on the panel. No one pitches from 8:45 to 10:15 AM Pacific on Saturdays, so the whole event can watch."],
      ["What do I get after Pitch Day?", "Your Pitch Day Report, the evening of the event. It's built from your scorecards and lists every writer you asked for a full, a partial or a query with pages, with their title, logline, genre, word count, contact email and your own note, plus the writers you passed on. Requested pages come in marked Pitch Day, so you can match them to the report."],
      ["What is the AI commitment?", "Every StoryCraft Pitch Days agent agrees not to put writers' query letters, pages, pitches or packets into any AI tool. We tell writers this on the booking page, and it's in your contract. Writers also confirm that the work they share is their own, not AI-generated."],
@@ -118,7 +118,22 @@
    }), T(p.tz) || (p.tz = "America/New_York");
    var f = 36e5,
     m = q("d1");
-   e.querySelectorAll("[data-apd-rate]").forEach(function(e) {
+   var LV = o("apd-lv"),
+    play = function() {
+     LV.classList.remove("apd-play"), void LV.offsetWidth, LV.classList.add("apd-play")
+    };
+   LV.addEventListener("click", function(ev) {
+    var b = ev.target.closest("[data-apd-lv]");
+    b && (LV.querySelectorAll("[data-apd-lv]").forEach(function(x) {
+     x.setAttribute("aria-pressed", String(x === b))
+    }), LV.querySelectorAll("[data-apd-lvp]").forEach(function(x) {
+     x.hidden = x.getAttribute("data-apd-lvp") !== b.getAttribute("data-apd-lv")
+    }), play())
+   }), window.IntersectionObserver && new IntersectionObserver(function(r, w) {
+    r[0].isIntersecting && (w.disconnect(), play())
+   }, {
+    threshold: .4
+   }).observe(LV), e.querySelectorAll("[data-apd-rate]").forEach(function(e) {
     e.textContent = k(t[e.getAttribute("data-apd-rate")])
    }), e.querySelectorAll("[data-apd-call]").forEach(function(e) {
     e.href = "https://calendly.com/d/cs9n-2zd-tjf/half-hour-discovery-call"
