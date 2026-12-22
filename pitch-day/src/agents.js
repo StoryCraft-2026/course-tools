@@ -6,7 +6,7 @@
      pitch: 20,
      feedback: 15,
      qletter: 75,
-     pages: 75,
+     pages: 85,
      panel: 50
     },
     a = "2149787572",

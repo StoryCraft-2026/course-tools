@@ -249,8 +249,8 @@
   function dots(n) { if (n === 'na') return '<span class="mpd-rp mpd-rp-n">Not covered</span>'; var h = '<span class="mpd-dots" role="img" aria-label="' + n + ' of 4">'; for (var i = 1; i <= 4; i++) h += '<i' + (i <= +n ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
   function nextStep(r) {
     var x = {
-      novel_lab: ['Your next step: the Storymetrics Six-Month Novel Lab', 'The book is the thing to work on now. The Novel Lab takes you through the draft with a small group and a story coach, so it’s ready when you pitch again.', 'https://www.storycraftacademy.org/novel-lab', 'See the Novel Lab'],
-      practice: ['Your next step: a pitch practice session', 'The book is coming through, and the pitch needs work. Take these notes to a StoryCraft story coach and practice for 30 minutes before you send pages or pitch again.', '/pitch-days#spd-addons', 'See practice sessions'],
+      novel_lab: ['Your next step: the Storymetrics Six-Month Novel Lab', 'The Novel Lab is a diagnostic program for writers who want to rewrite their draft so it’s stronger than ever. Find out what the story needs, then revise it with a small group and a story coach before you pitch again.', 'https://www.storycraftacademy.org/novel-lab', 'See the Novel Lab'],
+      practice: ['Your next step: a 30-minute practice session', 'The book is coming through, and the pitch needs work. Take these notes to a StoryCraft story coach and practice for 30 minutes before you try again next time.', '/pitch-days#spd-addons', 'See practice sessions'],
       next_day: ['Your next step: book your next Pitch Day', 'The book and the pitch are both ready. Meet more agents who are looking for what you write.', '/pitch-days', 'See agents and open times']
     }[r.next];
     return x ? '<div class="mpd-next"><h3>' + x[0] + '</h3><p>' + x[1] + '</p><a class="mpd-btn mpd-gold" href="' + x[2] + '">' + x[3] + '</a></div>' : '';
@@ -328,7 +328,7 @@
       var e = ev(a.event) || {}, cs = schCredits(a.event), booked = mine().filter(function (b) { return b.scholarship && b.event === a.event; }).length;
       var name = e.day1 ? 'Pitch Day · ' + evTitle(e) : a.event, t = '', btn = '';
       if (a.status === 'submitted') t = 'We have your application, sent ' + esc(shortDate(a.at)) + '. Our team reads every one and emails you either way.';
-      else if (a.status === 'declined') t = 'We weren’t able to offer you a scholarship pitch for this Pitch Day. You’re welcome to apply again for a later one. If your draft isn’t finished, the <a href="https://www.storycraftacademy.org/novel-lab">Storymetrics Six-Month Novel Lab</a> takes you through writing it. If the book is done and the pitch needs work, try a <a href="/pitch-days#spd-addons">practice session with a story coach</a>.';
+      else if (a.status === 'declined') t = 'We weren’t able to offer you a scholarship pitch for this Pitch Day. You’re welcome to apply again for a later one. If you want to rewrite your draft so it’s stronger than ever, the <a href="https://www.storycraftacademy.org/novel-lab">Storymetrics Six-Month Novel Lab</a> shows you what the story needs. If the book is done and the pitch needs work, try a <a href="/pitch-days#spd-addons">practice session with a story coach</a>.';
       else if (cs.length) {
         t = '<b>You have a free pitch credit.</b> Use it with any open agent, on either day, first come, first served. Book by ' + esc(untilTime(cs[0].expires_at)) + ', or it goes to the next writer waiting.';
         if (e.booking_open) btn = '<button type="button" class="mpd-btn mpd-gold" data-mpd-sch="' + esc(cs[0].id) + '">Choose my time</button>';
