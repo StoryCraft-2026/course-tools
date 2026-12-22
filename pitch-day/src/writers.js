@@ -48,7 +48,7 @@
     SL = 24,
     PP = 49,
     PM = 44,
-    GR = "https://zoom.us/j/STORYCRAFT-PITCH-DAY",
+    GR = "Zoom (we email you the link 2 days before)",
     EV = [{
      id: "2027-05",
      days: ["2027-05-14", "2027-05-15"],
@@ -1276,7 +1276,7 @@
    var s = new Date(e.time),
     n = new Date(e.time + 9e5 * a),
     o = "StoryCraft Pitch Days: " + t.name,
-    r = "Your Pitch Day time with " + t.name + " (" + t.agency + "), " + DUR(a) + ". Join the StoryCraft Zoom at your start time: " + GR + " . A producer checks your camera and mic in the green room, then moves you into " + t.name.split(" ")[0] + "'s room. Pitch in 5 minutes or less, then use the rest for questions and feedback. Change your times in My Pitch Days until your schedule locks 7 days before.",
+    r = "Your Pitch Day time with " + t.name + " (" + t.agency + "), " + DUR(a) + ". Join the StoryCraft Zoom at your start time. We email you the link 2 days before, and it's in My Pitch Days. A producer checks your camera and mic in the green room, then moves you into " + t.name.split(" ")[0] + "'s room. Pitch in 5 minutes or less, then use the rest for questions and feedback. Change your times in My Pitch Days until your schedule locks 7 days before.",
     d = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(o) + "&dates=" + i(s) + "/" + i(n) + "&details=" + encodeURIComponent(r) + "&location=" + encodeURIComponent(GR),
     c = "https://outlook.live.com/calendar/0/deeplink/compose?subject=" + encodeURIComponent(o) + "&startdt=" + s.toISOString() + "&enddt=" + n.toISOString() + "&body=" + encodeURIComponent(r) + "&location=" + encodeURIComponent(GR),
     p2 = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//StoryCraft Academy//Pitch Days//EN", "BEGIN:VEVENT", "UID:spd-" + t.id + "-" + e.time + "@storycraftacademy.org", "DTSTAMP:" + i(new Date), "DTSTART:" + i(s), "DTEND:" + i(n), "SUMMARY:" + o, "DESCRIPTION:" + r.replace(/,/g, "\\,"), "LOCATION:" + GR, "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:Pitch Day in 15 minutes", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");

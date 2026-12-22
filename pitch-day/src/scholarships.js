@@ -1,5 +1,5 @@
-// StoryCraft Pitch Days staff review page (/pitch-staff-review): for StoryCraft only. Two tabs: Agents (confirm
-// sign-ups) and Scholarships. ?view=agents&event=2027-05 opens one directly (the new-agent email links there).
+// StoryCraft Pitch Days staff review page (/pitch-staff-review): for StoryCraft only. This file has sign-in, the
+// tab bar and the Scholarships tab; every other tab is in staff.js. ?view=schedule&event=2027-05 opens one directly.
 // Sign in with a code sent to an address in app_settings.admin_emails. Applications are listed in the
 // order they arrived. Approve, Approve as true beginner, or Decline; the writer is emailed at once.
 (function () {
@@ -7,8 +7,8 @@
   var root = document.getElementById('pda-root');
   if (!root) return;
   var API = 'https://npvnnwusawhymxxznvrw.supabase.co/functions/v1/scholarships', KEY = 'pda-session-v1';
-  var S = { session: null, data: null, email: '', step: 'email', event: null, view: '', busy: false };
-  try { var q = new URLSearchParams(location.search); S.event = q.get('event') || null; S.view = /^(agents|scholarships)$/.test(q.get('view')) ? q.get('view') : ''; } catch (e) {}
+  var S = { session: null, data: null, desk: null, move: null, email: '', step: 'email', event: null, view: 'overview', busy: false };
+  try { var q = new URLSearchParams(location.search); S.event = q.get('event') || null; S.view = SCDesk.tabs.some(function (t) { return t[0] === q.get('view'); }) ? q.get('view') : 'overview'; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -27,14 +27,16 @@
     already_decided: 'This application was already decided. The list is refreshed.', locked: 'Schedules are locked for this Pitch Day, or it isn’t open, so nothing can be awarded.',
     fund_short: 'The extra fund doesn’t cover this.', already_booked: 'This writer has already booked a time, so the award can’t be undone here.',
     too_early: 'The books close the day after the Pitch Day ends.', already_closed: 'The books for this Pitch Day are already closed.',
-    not_found: 'That application is gone. The list is refreshed.', bad_request: 'That didn’t work. Reload the page and try again.'
+    not_found: 'We couldn’t find that. It may have just changed, so reload the page.', bad_link: 'Paste the full Zoom link, starting with https://', no_agents: 'Confirm at least one agent before you open booking.', too_late: 'Schedules have already locked for this Pitch Day, so booking can’t open.',
+    started: 'That pitch has already started.', middle_of_block: 'This time is in the middle of back-to-back times with this agent. Take off the first or last one instead.', not_bookable: 'That time isn’t open anymore. Pick another.', taken: 'Someone just took that time. Pick another.', beginner_not_offered: 'That agent isn’t taking true beginners.',
+    overlap: 'This writer already has a pitch at that time.', not_back_to_back: 'This writer’s other times with the same agent have to stay back-to-back. Pick a time next to them, or another agent.', bad_amount: 'Enter the amount you paid.', bad_request: 'That didn’t work. Reload the page and try again.'
   };
   function errText(d) { return ERR[d && d.error] || ERR.server; }
-  function api(action, body) {
+  function api(action, body, fn) {
     body = body || {}; body.action = action;
     if (S.session && !body.email_only) body.token = S.session.token;
     delete body.email_only;
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    return fetch(fn ? API.replace(/[^\/]+$/, fn) : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); })
       .catch(function () { return { ok: false, error: 'network' }; })
       .then(function (d) { if (d.error === 'signed_out') { S.session = null; S.data = null; ls(null); S.step = 'email'; signIn('Your sign-in ran out. Sign in again.'); } return d; });
@@ -77,19 +79,17 @@
   function load(ev, keep) {
     if (!keep) $('pda-main').innerHTML = '<p class="pda-muted"><span class="pda-spin"></span>Loading…</p>';
     return api('admin_data', { event: ev || S.event }).then(function (d) {
+      return d.ok ? api('data', { event: d.event }, 'staff').then(function (k) { if (k.ok) S.desk = k.desk; return k.ok ? d : k; }) : d;
+    }).then(function (d) {
       if (d.ok) return show(d);
       if (S.session) $('pda-main').innerHTML = '<div class="pda-card"><div class="pda-msg pda-show pda-err">' + esc(errText(d)) + '</div><button type="button" class="pda-btn pda-line" data-a="reload">Try again</button></div>';
     });
   }
   function show(d) { S.data = d; S.event = d.event; render(); }
+  // After a decision or a confirmation, the other tabs' numbers are refreshed too.
+  function freshDesk() { return api('data', { event: S.event }, 'staff').then(function (k) { if (k.ok && k.desk.event.id === S.event) { S.desk = k.desk; if (!S.busy) render(); } }); }
+  var ctx = { S: S, api: api, toast: toast, errText: errText, evName: evName, render: function () { var y = window.scrollY; render(); window.scrollTo(0, y); } };
   function cur() { return S.data.events.filter(function (e) { return e.id === S.data.event; })[0]; }
-
-  // Opens on Agents when only agents are waiting; after that it stays where you left it.
-  function defaultView() {
-    var ag = 0, ap = 0;
-    S.data.events.forEach(function (x) { ag += x.agents_waiting || 0; ap += x.waiting; });
-    return ag && !ap ? 'agents' : 'scholarships';
-  }
 
   function render() {
     var d = S.data, e = cur(), p = d.pool, a = d.accounts, left = Math.max(0, p.free - p.live);
@@ -97,13 +97,12 @@
     $('pda-test').hidden = !e.test;
     var by = function (s) { return d.apps.filter(function (x) { return x.status === s; }); };
     var wait = by('submitted'), appr = by('approved'), wl = d.apps.filter(function (x) { return x.approved > x.issued; }), dec = by('declined');
-    if (!S.view) S.view = defaultView();
-    var agv = S.view === 'agents', sum = function (k) { return d.events.reduce(function (n, x) { return n + (x[k] || 0); }, 0); };
-    var tab = function (v, name, n) { return '<button type="button" role="tab" data-view="' + v + '" aria-selected="' + (S.view === v) + '">' + name + (n ? ' <span class="pda-pill pda-p-pending">' + n + '</span>' : '') + '</button>'; };
-    var h = '<div class="pda-views" role="tablist">' + tab('agents', 'Agents', sum('agents_waiting')) + tab('scholarships', 'Scholarships', sum('waiting')) + '</div><div class="pda-evs" role="tablist">' + d.events.map(function (x) {
-      return '<button type="button" class="pda-dtab" role="tab" aria-selected="' + (x.id === d.event) + '" data-ev="' + esc(x.id) + '">' + esc(evName(x)) + '<small>' + (agv ? (x.agents_waiting ? x.agents_waiting + ' to confirm' : 'No one waiting') : x.waiting ? x.waiting + ' to review' : x.apps_open ? 'Applications open' : x.over ? 'Finished' : 'Nothing to review') + (x.test ? ' · Test' : '') + '</small></button>';
+    var K = S.desk, n = { agents: e.agents_waiting, scholarships: e.waiting, feedback: K.feedback.filter(function (x) { return x.status === 'submitted'; }).length, orders: K.refunds.length + K.review.length };
+    var h = '<div class="pda-views pda-noprint" role="tablist">' + SCDesk.tabs.map(function (t) { return '<button type="button" role="tab" data-view="' + t[0] + '" aria-selected="' + (S.view === t[0]) + '">' + t[1] + (n[t[0]] ? ' <span class="pda-pill pda-p-pending">' + n[t[0]] + '</span>' : '') + '</button>'; }).join('') + '</div><div class="pda-evs pda-noprint" role="tablist">' + d.events.map(function (x) {
+      var todo = (x.agents_waiting || 0) + (x.waiting || 0);
+      return '<button type="button" class="pda-dtab" role="tab" aria-selected="' + (x.id === d.event) + '" data-ev="' + esc(x.id) + '">' + esc(evName(x)) + '<small>' + (todo ? todo + ' waiting for you' : x.over ? 'Finished' : x.booking_open && !x.test ? 'Booking open' : 'Nothing waiting') + (x.test ? ' · Test' : '') + '</small></button>';
     }).join('') + '</div>';
-    if (agv) { $('pda-main').innerHTML = h + agentsHtml(e, d.day) + interestHtml(d.day.interest); return; }
+    if (S.view !== 'scholarships') { $('pda-main').innerHTML = h + SCDesk.html(S.view, ctx); return; }
 
     h += '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">' + (wait.length ? plural(wait.length, 'application') + ' to review' : 'All caught up') + '</h2>' +
       '<p class="pda-muted pda-small" style="margin:6px 0 0">' + (e.apps_open ? 'Applications close at the start of ' + esc(day(e.apps_close, { weekday: 'long', month: 'long', day: 'numeric' })) + '. ' : e.booking_open ? 'Applications have closed. ' : '') +
@@ -116,21 +115,6 @@
     h += listHtml('Declined', '', dec);
     h += moneyHtml(e, a, d) + totalsHtml(d.totals);
     $('pda-main').innerHTML = h;
-  }
-
-  function agentsHtml(e, day) {
-    var pend = day.agents.filter(function (g) { return g.status === 'pending'; }).length, word = { pending: 'Waiting', confirmed: 'Confirmed', cancelled: 'Cancelled' };
-    return '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">Agents' + (pend ? ' <span class="pda-pill pda-p-pending">' + pend + ' to confirm</span>' : '') + '</h2>' +
-      (day.agents.length ? '<p class="pda-small pda-muted" style="margin:4px 0 0">Confirming emails the agent. Writers see an agent only after you confirm them' + (e.test ? ' <b>and this Pitch Day opens</b>. Until then, confirmed agents show only on the ' + (S.data.test_url ? '<a href="' + esc(S.data.test_url) + '" target="_blank" rel="noopener">test version of the Pitch Days page</a>' : 'test version of the Pitch Days page') : '') + '. An agent you’ve confirmed once is confirmed automatically for Pitch Days they add later.</p>' + day.agents.map(function (g) {
-        return '<div class="pda-row2"><div><b>' + esc(g.name) + '</b>' + (g.agency ? ' · ' + esc(g.agency) : '') + ' <span class="pda-pill pda-p-' + esc(g.status) + '">' + (word[g.status] || esc(g.status)) + '</span><div class="pda-small pda-muted">' + esc(g.email) + '<br>' + plural(g.times, 'time') + ' · ' + g.booked + ' booked' + (day.packets_open && g.writers ? ' · ' + g.scored + ' of ' + plural(g.writers, 'writer') + ' scored' : '') + (g.beginners ? ' · takes true beginners' : '') + (g.preread ? ' · takes Live Pre-Reads' : '') + '</div></div>' +
-          (g.status === 'pending' ? '<button type="button" class="pda-btn pda-gold pda-sm" data-agent="' + esc(g.id) + '">Confirm</button>' : '') + '</div>';
-      }).join('') : '<p class="pda-muted" style="margin:6px 0 0">No agents have signed up for this Pitch Day yet.</p>') +
-      (e.test ? '<div class="pda-do"><div class="pda-actions"><button type="button" class="pda-btn pda-line pda-sm" data-a="packets">' + (day.packets_early ? 'Close packets again' : 'Open writer packets now') + '</button><span class="pda-small pda-muted">' + (day.packets_early ? 'Test only. Agents see packets and can score pitches now, and writers can’t change the book on a pitch. A Pitch Report goes out a minute or two after every agent has scored that writer.' : 'Test only. Packets normally open 5 days before. This lets you check packets, scorecards and Pitch Reports.') + '</span></div></div>' : '') + '</div>';
-  }
-
-  function interestHtml(list) {
-    if (!list.length) return '';
-    return '<div class="pda-card"><h2 style="font-size:28px">Waiting to hear from you <span class="pda-muted" style="font-size:20px">' + list.length + '</span></h2><p class="pda-small pda-muted" style="margin:4px 0 0">People who asked for an email when agents are announced or a time opens. These emails aren’t automatic yet, so copy the addresses into your own message.</p><details><summary>Show emails</summary>' + list.map(function (i) { return '<div class="pda-small">' + esc(i.email) + ' <span class="pda-muted">· ' + (i.agent ? 'waitlist for ' + esc(i.agent) : 'agents announced') + ' · ' + esc(day(i.at)) + '</span></div>'; }).join('') + '</details></div>';
   }
 
   function details(x) {
@@ -207,7 +191,7 @@
         [].forEach.call(box.querySelectorAll('button'), function (b) { b.disabled = false; }); btn.textContent = old; return;
       }
       var r = d.result, first = x.name.split(' ')[0], y = window.scrollY;
-      show(d); window.scrollTo(0, y);
+      show(d); window.scrollTo(0, y); freshDesk();
       toast((r.status === 'approved' ? first + ' has ' + plural(r.issued, 'pitch', 'pitches') + ' to book.' + (r.approved > r.issued ? ' Waitlisted for the second.' : '') : r.status === 'waitlisted' ? first + ' is on the waitlist.' : r.status === 'declined' ? 'Declined.' : 'Undone.') +
         (d.mail && d.mail.failed ? ' The email didn’t go out; we retry every hour.' : d.mail && d.mail.sent ? ' Email sent.' : ''));
     });
@@ -218,14 +202,15 @@
     api(action, body).then(function (d) {
       S.busy = false;
       if (!d.ok) { btn.disabled = false; return toast(errText(d)); }
-      var y = window.scrollY; show(d); window.scrollTo(0, y); toast(typeof done === 'function' ? done(d) : done);
+      var y = window.scrollY; show(d); window.scrollTo(0, y); freshDesk(); toast(typeof done === 'function' ? done(d) : done);
     });
   }
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-view],[data-a],[data-ev],[data-do],[data-agent]'), v;
+    var t = e.target.closest('[data-view],[data-a],[data-ev],[data-do],[data-agent],[data-sk]'), v;
     if (!t) return;
-    if ((v = t.getAttribute('data-view'))) { S.view = v; render(); return; }
-    if ((v = t.getAttribute('data-ev'))) { if (!S.busy) load(v); return; }
+    if (t.hasAttribute('data-sk')) return SCDesk.click(t, ctx);
+    if ((v = t.getAttribute('data-view'))) { S.view = v; S.move = null; render(); if (window.scrollY > 300) window.scrollTo(0, 0); return; }
+    if ((v = t.getAttribute('data-ev'))) { if (!S.busy) { S.move = null; load(v); } return; }
     if ((v = t.getAttribute('data-do'))) return decide(t, v);
     if ((v = t.getAttribute('data-agent'))) return act(t, 'admin_confirm_agent', { agent: v }, function (d) { return 'Confirmed.' + (d.mail && d.mail.sent ? ' We emailed the agent.' : ' The email to the agent didn’t go out, so let them know yourself.') + (cur().booking_open && !cur().test ? ' Writers can see them now.' : ' Writers see them once this Pitch Day opens.'); });
     v = t.getAttribute('data-a');
@@ -238,6 +223,16 @@
       api('admin_close', { event: S.event }).then(function (d) { if (!d.ok) { t.disabled = false; return toast(errText(d)); } show(d); toast(d.result.moved_to_fund ? money(d.result.moved_to_fund) + ' moved to the extra fund.' : 'Books closed.'); });
     }
   });
+
+  root.addEventListener('change', function (e) { if (e.target.hasAttribute('data-skf')) SCDesk.change(e.target, ctx); });
+  root.addEventListener('input', function (e) { if (e.target.hasAttribute('data-skf')) SCDesk.input(e.target, ctx); });
+  // On Pitch Day the overview and schedule keep themselves current, unless someone is typing or choosing.
+  setInterval(function () {
+    var a = document.activeElement;
+    if (S.session && S.data && S.desk && !S.busy && !S.move && !document.hidden && /^(overview|schedule)$/.test(S.view) && !(a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) api('data', { event: S.event }, 'staff').then(function (k) {
+      var b = document.activeElement; if (k.ok && !S.busy && !S.move && k.desk.event.id === S.event && !(b && root.contains(b) && /^(INPUT|SELECT|TEXTAREA)$/.test(b.tagName))) { S.desk = k.desk; ctx.render(); }
+    });
+  }, 60000);
 
   var s = ls();
   if (s && s.token && new Date(s.exp) > new Date()) { S.session = s; load(); } else signIn();

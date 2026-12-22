@@ -110,6 +110,7 @@
     slam_full: 'That First Pages Slam is full. Pick another Pitch Day’s Slam.',
     slam_already: 'You already have a page in that First Pages Slam.',
     slam_closed: 'That First Pages Slam isn’t taking pages anymore.',
+    feedback_started: 'An agent already has this, so it can’t change now. Email pitch@storycraftacademy.org if something is wrong.',
     upload_closed: 'Uploads for this have closed. Email pitch@storycraftacademy.org if you need to send a new version.',
     bad_file_type: 'Upload a PDF or a Word document (.docx or .doc).',
     file_too_large: 'That file is bigger than 5 MB. Save it smaller (a PDF of a few pages is usually well under 1 MB).',
@@ -228,9 +229,10 @@
 
   function render() {
     renderWho();
-    var h = tzBar() + noticesHtml() + reportsHtml() + scholarshipHtml() + creditsHtml() + scheduleHtml() + booksHtml() + aboutHtml();
+    var h = tzBar() + noticesHtml() + reportsHtml() + scholarshipHtml() + creditsHtml() + scheduleHtml() + feedbackHtml() + booksHtml() + aboutHtml();
     $('mpd-main').innerHTML = h;
-    if (!S.jumped && location.hash === '#reports' && $('reports')) { S.jumped = true; $('reports').scrollIntoView(); }
+    var jump = /^#(reports|feedback)$/.test(location.hash) && $(location.hash.slice(1));
+    if (!S.jumped && jump) { S.jumped = true; jump.scrollIntoView(); }
   }
 
   // ---- Pitch Reports --------------------------------------------------------------------------
@@ -358,7 +360,7 @@
       (pitches ? (open ? '<button type="button" class="mpd-btn mpd-gold" data-mpd="place">Place a pitch</button>' : '<span class="mpd-muted mpd-small">Pitch times open here when the next Pitch Day’s agents are announced.</span>') : '') +
       (slam ? (open ? '<button type="button" class="mpd-btn mpd-line" data-mpd="slam">Add my page to a First Pages Slam</button>' : '') : '') + '</div>';
     if (pre && !pitches) h += '<p class="mpd-small mpd-muted" style="margin-top:10px">To use a Live Pre-Read credit on a pitch you’ve already booked, move that pitch (pick the same or another time) and tick Live Pre-Read, or email pitch@storycraftacademy.org.</p>';
-    if (credits('written_query', true).length || credits('written_pages', true).length) h += '<p class="mpd-small mpd-muted" style="margin-top:10px">Written feedback: StoryCraft emails you after Pitch Day to collect your query letter or pages and match you with an agent.</p>';
+    if (credits('written_query', true).length || credits('written_pages', true).length) h += '<p class="mpd-small mpd-muted" style="margin-top:10px">Written feedback: upload your query letter or pages <a href="#feedback">below</a> whenever you’re ready.</p>';
     h += '<p class="mpd-small mpd-muted" style="margin-top:10px">Credits are good for 12 months from purchase and belong to the email that paid.</p>';
     return h + '</div>';
   }
@@ -395,10 +397,26 @@
       var e = ev(id) || { id: id, name: id };
       h += '<h3 style="font-size:24px;margin:18px 0 2px">' + esc(e.day1 ? 'Pitch Day · ' + evTitle(e) : e.name) + (e.test ? ' <span class="mpd-pill mpd-p-pending">Test</span>' : '') + '</h3>';
       if (e.locks_at) h += '<p class="mpd-small mpd-muted" style="margin:0 0 4px">' + (new Date(e.locks_at) > new Date() ? 'You can move times and change books until ' + esc(longDate(e.locks_at)) + '. Your agents get your book details on ' + esc(longDate(e.packets_at)) + '.' : 'Schedule locked. Your agents have your book details.') + '</p>';
+      if (e.zoom) h += '<div class="mpd-files" style="margin:8px 0"><a class="mpd-btn mpd-gold mpd-sm" href="' + esc(e.zoom.url) + '" target="_blank" rel="noopener">Join on Zoom</a>' + (e.zoom.info ? '<div class="mpd-small" style="margin-top:8px">' + esc(e.zoom.info) + '</div>' : '') + '<div class="mpd-small mpd-muted" style="margin-top:6px">Join at your start time. A producer checks your camera and mic, then moves you into your agent’s room.</div></div>';
       bs.filter(function (b) { return b.event === id; }).forEach(function (b) { h += bookingHtml(b); });
       slam.filter(function (x) { return x.event === id; }).forEach(function (x) { h += slamHtml(x); });
     });
     return h + '</div>';
+  }
+
+  // ---- written feedback -----------------------------------------------------------------------
+  function feedbackHtml() {
+    var l = S.data.feedback || [];
+    if (!l.length) return '';
+    return '<div class="mpd-card" id="feedback"><div class="mpd-eyebrow">Written feedback</div><h2 style="font-size:30px;margin-bottom:6px">Notes from an agent</h2>' +
+      '<p class="mpd-muted">Upload your file when it’s ready. Many writers revise after their pitches first. Then we match you with an agent and email you when their notes are in.</p>' + l.map(function (x) {
+      var q = x.kind === 'written_query', name = q ? 'Query letter' : 'First 5 pages', bk = x.book && byId(S.data.books, x.book), h = '<div class="mpd-book"><h3>' + name + '</h3>';
+      if (x.status === 'done') return h + '<p><b>' + esc(x.agent || 'Your agent') + '</b>' + (x.agency ? ', ' + esc(x.agency) : '') + (bk ? ' on <i>' + esc(bk.title) + '</i>' : '') + '</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(x.notes) + '</p><div class="mpd-files">' + fileRow('feedback', 'What you sent', x.credit, x.file, false) + '</div></div>';
+      h += '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">PDF or Word, up to 5 MB.' + (x.status === 'collect' ? ' Use this by ' + esc(shortDate(x.expires_at)) + '.' : '') + '</div>' + fileRow('feedback', name, x.credit, x.file, x.status !== 'assigned') + '</div>';
+      if (x.status === 'submitted') h += '<div class="mpd-sel"><label class="mpd-k" for="mpd-fb-' + esc(x.credit) + '">Book</label><select class="mpd-in" id="mpd-fb-' + esc(x.credit) + '" data-mpd-fbbook="' + esc(x.credit) + '">' + bookOpts(x.book, true) + '</select></div><p class="mpd-small mpd-muted">We have it, and we’re choosing an agent. You can replace the file until we do.</p>';
+      if (x.status === 'assigned') h += '<p class="mpd-small mpd-muted">' + (bk ? 'For <i>' + esc(bk.title) + '</i>. ' : '') + 'An agent is reading it. We’ll email you when their notes are ready.</p>';
+      return h + '</div>';
+    }).join('') + '</div>';
   }
 
   function bookingHtml(b) {
@@ -505,8 +523,8 @@
       S.book = null;
       var newId = d.result && d.result.id;
       if (pending && newId) {
-        var call = pending.slam ? api('slam_book', { spot: pending.slam, book: newId }) : api('set_book', { bookings: pending.bookings, book: newId });
-        return call.then(function (d2) { after(d2.ok ? d2 : d, d2.ok ? 'Book saved and added to your pitch' : null); if (!d2.ok) toast(errText(d2)); });
+        var call = pending.slam ? api('slam_book', { spot: pending.slam, book: newId }) : pending.feedback ? api('feedback_book', { credit: pending.feedback, book: newId }) : api('set_book', { bookings: pending.bookings, book: newId });
+        return call.then(function (d2) { after(d2.ok ? d2 : d, d2.ok ? 'Book saved' + (pending.bookings ? ' and added to your pitch' : '') : null); if (!d2.ok) toast(errText(d2)); });
       }
       after(d, 'Book saved');
     });
@@ -800,6 +818,13 @@
       if (!t.value) return;
       t.disabled = true;
       api('slam_book', { spot: id, book: t.value }).then(function (d) { after(d, 'Book updated'); });
+      return;
+    }
+    if ((id = t.getAttribute('data-mpd-fbbook'))) {
+      if (t.value === '__new') { S.pendingBook = { feedback: id }; S.book = 'new'; render(); var c2 = $('mpd-books'); if (c2) c2.scrollIntoView({ behavior: 'smooth' }); return; }
+      if (!t.value) return;
+      t.disabled = true;
+      api('feedback_book', { credit: id, book: t.value }).then(function (d) { after(d, 'Book updated'); });
       return;
     }
     if (t.hasAttribute('data-mpd-po')) { S.pick.opts[t.getAttribute('data-mpd-po')] = t.checked; return; }

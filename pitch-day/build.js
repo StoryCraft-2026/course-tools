@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const dir = __dirname;
 for (const [name, mount] of [['writers', 'spd-mount'], ['agents', 'apd-mount'], ['portal', 'apo-mount'], ['mine', 'mpd-mount'], ['scholarships', 'pda-mount']]) {
   const html = fs.readFileSync(path.join(dir, 'src', name + '.html'), 'utf8');
-  const srcs = (name === 'agents' || name === 'portal' ? ['socials.js'] : []).concat(name + '.js').map((f) => path.join(dir, 'src', f));
+  const srcs = (name === 'agents' || name === 'portal' ? ['socials.js'] : name === 'scholarships' ? ['staff.js'] : []).concat(name + '.js').map((f) => path.join(dir, 'src', f));
   const js = execFileSync('terser', [...srcs, '-c', '-m'], { encoding: 'utf8' });
   const out = '/* StoryCraft Pitch Day ' + name + ' page. Built from pitch-day/src by build.js. Edit src, not this file. */\n' +
     '!function(){var m=document.getElementById(' + JSON.stringify(mount) + ');m&&(m.outerHTML=' + JSON.stringify(html) + ')}();\n' + js;
