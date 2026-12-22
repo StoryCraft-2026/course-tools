@@ -18,7 +18,7 @@ The Meta ads (campaign 52648805445619) point at `/free-class` with `utm_content`
 | `free_class_foundations.liquid` | Landing page 2152500055 (`/free-class`), Nova theme 2168755708, custom section `free_class_foundations` |
 | `emails/registration-confirmation.html` | Event 2148851909, email action 2149831143 (at registration) |
 | `emails/reminder-3-days.html` | Event 2148851909, email action 2149831150 (3 days before) |
-| `booking/schedule-block.html` | `/booking` page (2152081897, theme 2166391898), section 1793300000101, code block 1793300000101_0 |
+| `booking/schedule-block.html` | `/writing-workshops` page (2152081897, theme 2166391898), section 1793300000101, code block 1793300000101_0 |
 | `campaign/*.html` | Novel Lab email broadcasts 1 to 4 (2159165529, 2159165537, 2159165520, 2159165538, 2159165539), all sent at 10:00 AM Mountain |
 
 ## Editing the page section

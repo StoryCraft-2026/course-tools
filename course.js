@@ -9,7 +9,7 @@
  *   quizAutosave keeps unsent quiz answers in the browser until the quiz is submitted
  *   timestamps   "12:40" at the start of a line in lesson text jumps the video there
  *   videoEnd     when a video finishes, prompts "Mark complete" and shows the next lesson
- *   workshops    upcoming live workshops card on recording pages (read from /booking)
+ *   workshops    upcoming live workshops card on recording pages (read from /writing-workshops)
  *   commentPrompt reflection prompt in the lesson comment box
  *   fixLinks     repairs lesson links typed without https://
  */
@@ -36,7 +36,7 @@
     nav: [
       { label: 'Offerings', items: [
         { label: 'Personalized Coaching', href: '/coaching-options' },
-        { label: 'Writing Workshops', href: '/booking' },
+        { label: 'Writing Workshops', href: '/writing-workshops' },
         { label: 'Courses', href: '/courses' },
         { label: 'Author Resources', href: '/resources' },
         { label: 'Retreats', href: '/retreats' },
@@ -51,7 +51,7 @@
       { label: 'Contact', href: '/contact' }
     ],
 
-    workshopsPage: '/booking',
+    workshopsPage: '/writing-workshops',
     workshopsToShow: 3,
     // Products whose URL slug matches this get the workshops card.
     recordingSlug: /^(recording-|live-query-review)/,

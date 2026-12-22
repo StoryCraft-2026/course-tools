@@ -19,7 +19,7 @@
     critique: 'https://www.storycraftacademy.org/read-and-critique',
     tracker: 'https://www.storycraftacademy.org/tracker',
     courses: 'https://www.storycraftacademy.org/courses',
-    workshops: 'https://www.storycraftacademy.org/booking',
+    workshops: 'https://www.storycraftacademy.org/writing-workshops',
     tools: 'https://www.storycraftacademy.org/free-tools'
   };
   /* screens, left to right in the sprite (each 540 x 1092) */

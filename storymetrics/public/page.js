@@ -10,7 +10,7 @@ const LINKS = {
   unlock: '/novel-lab',
   call: '/novel-lab#section-1795700000014',
   form: '#get-the-guide',
-  workshops: '/booking',
+  workshops: '/writing-workshops',
   library: '/library-browse'
 };
 const IMG = {
