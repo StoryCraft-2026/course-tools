@@ -12,6 +12,7 @@
   var KEY = 'mpd-session-v1', TZKEY = 'mpd-tz';
   var PT = 'America/Los_Angeles', ET = 'America/New_York';
   var MAX_FILE = 5 * 1024 * 1024;
+  var BASE = ((document.currentScript && document.currentScript.src) || 'https://storycraft-2026.github.io/course-tools/pitch-day/mine.js').replace(/[^\/]*$/, '');
   var TZS = [['America/New_York', 'Eastern'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['America/Toronto', 'Toronto'], ['Europe/London', 'London'], ['Europe/Dublin', 'Dublin'], ['Europe/Paris', 'Central Europe'], ['Australia/Sydney', 'Sydney']];
   var KIND = { pitch: ['pitch', 'pitches'], preread: ['Live Pre-Read', 'Live Pre-Reads'], slam_page: ['First Pages Slam page', 'First Pages Slam pages'], written_query: ['written query letter feedback', 'written query letter feedback'], written_pages: ['written first pages feedback', 'written first pages feedback'] };
 
@@ -391,7 +392,7 @@
     if (!b.can_upload) return '<div class="mpd-files"><div class="mpd-small mpd-muted" style="margin-bottom:4px">Live Pre-Read: ' + (n === 2 ? 'both files are in, and your agent reads them before your time.' : 'one file is in, and your agent reads it before your time. The deadline for the other has passed.') + '</div>' + rows + '</div>';
     return '<div class="mpd-files">' + (n < 2 ? '<div class="mpd-msg mpd-show mpd-warn" style="margin:0 0 8px"><b>Due by ' + esc(preDue(e)) + '.</b> Getting these in is your responsibility. If neither file is in by then, you keep your pitch, but the Live Pre-Read is dropped and the $25 isn’t refunded or credited. We can’t take late files.</div>'
       : '<div class="mpd-small mpd-muted" style="margin-bottom:4px"><b>Both files are in.</b> You can replace them until ' + esc(preDue(e)) + '.</div>') +
-      '<div class="mpd-small mpd-muted" style="margin-bottom:4px">Your agent reads these before your time. PDF or Word (.docx), up to 5 MB each.</div>' + rows + '</div>';
+      '<div class="mpd-small mpd-muted" style="margin-bottom:4px">Your agent reads these before your time. PDF or Word (.docx). Send a query letter of up to 2 pages, and only the first 5 pages of your manuscript. Longer files won’t upload.</div>' + rows + '</div>';
   }
 
   function fileRow(kind, label, target, f, canUp) {
@@ -399,7 +400,7 @@
     return '<div class="mpd-file"><b>' + esc(label) + '</b>' +
       (f ? '<span class="mpd-ok">✓ ' + esc(f.name) + '</span><button type="button" class="mpd-link" data-mpd-view="' + kind + '" data-id="' + esc(target) + '">View</button>' : '<span class="mpd-miss">Not uploaded yet</span>') +
       (canUp ? '<label class="mpd-link" style="cursor:pointer">' + (f ? 'Replace' : 'Upload') + '<input type="file" class="mpd-sr" accept=".pdf,.docx,' + (pre ? '' : '.doc,application/msword,') + 'application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-mpd-up="' + kind + '" data-id="' + esc(target) + '"></label>' : '') +
-      '</div>';
+      '</div>' + (S.upErr && S.upErr.key === kind + target ? '<div class="mpd-msg mpd-show mpd-err" role="alert" style="margin:4px 0 10px"><b>Not uploaded.</b> ' + esc(S.upErr.text) + '</div>' : '');
   }
 
   function scheduleHtml() {
@@ -561,21 +562,41 @@
     api('set_book', { bookings: blockOf(bookingId), book: bookId }).then(function (d) { sel.disabled = false; after(d, 'Book updated'); });
   }
 
+  // Live Pre-Reads are short on purpose, so a file that's too long is turned away before it uploads. Resolves to what's wrong, or ''.
+  function tooLong(file, kind, type) {
+    if (kind !== 'query' && kind !== 'pages') return Promise.resolve('');
+    var q = kind === 'query', fix = q ? ' A query letter can be up to 2 pages. Save the letter on its own and upload it again.' : ' Save only your first 5 pages (about 1,500 words, no cover page) and upload them again.';
+    return file.arrayBuffer().then(function (buf) {
+      if (type === 'application/pdf') return import(BASE + 'vendor/pdf.min.mjs').then(function (m) {
+        m.GlobalWorkerOptions.workerSrc = BASE + 'vendor/pdf.worker.min.mjs';
+        return m.getDocument({ data: buf, isEvalSupported: false, enableXfa: false }).promise;
+      }).then(function (pdf) { return pdf.numPages > (q ? 2 : 5) ? 'That file is ' + pdf.numPages + ' pages.' + fix : ''; }, function (e) { if (e && e.name === 'PasswordException') return 'That PDF is locked with a password, so your agent couldn’t open it. Save a copy without the password and upload that.'; throw e; });
+      return new Promise(function (ok, no) { if (window.mammoth) return ok(); var s = document.createElement('script'); s.src = BASE + 'vendor/mammoth.browser.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+        .then(function () { return window.mammoth.extractRawText({ arrayBuffer: buf }); })
+        .then(function (r) { var n = (r.value.match(/\S+/g) || []).length; return n > (q ? 800 : 1750) ? 'That file is about ' + Number(Math.round(n / 50) * 50).toLocaleString('en-US') + ' words.' + fix : ''; });
+    }).catch(function () { return ''; }); // if we can't count it, let it through: the agent's page stops at the limit anyway
+  }
+
   function upload(input) {
     var file = input.files && input.files[0], kind = input.getAttribute('data-mpd-up'), id = input.getAttribute('data-id');
     input.value = '';
     if (!file) return;
     if (!/\.(pdf|docx?|DOCX?|PDF)$/.test(file.name)) return toast(ERR.bad_file_type);
-    if (file.size > MAX_FILE) return toast(ERR.file_too_large);
+    if (file.size > MAX_FILE && kind !== 'query' && kind !== 'pages') return toast(ERR.file_too_large);
     var type = /\.pdf$/i.test(file.name) ? 'application/pdf' : /\.docx$/i.test(file.name) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/msword';
-    var r = new FileReader();
     toast('Uploading ' + file.name + '…');
-    r.onload = function () {
-      var data = String(r.result).replace(/^data:[^;]*;/, 'data:' + type + ';');
-      api('upload', { kind: kind, target: id, name: file.name, data: data }).then(function (d) { after(d, 'Uploaded ' + file.name); });
-    };
-    r.onerror = function () { toast("We couldn't read that file. Try saving it again."); };
-    r.readAsDataURL(file);
+    tooLong(file, kind, type).then(function (why) {
+      if (!why && file.size > MAX_FILE) why = ERR.file_too_large;
+      if (why) { S.upErr = { key: kind + id, text: why }; toast('That file wasn’t uploaded'); return render(); }
+      S.upErr = null;
+      var r = new FileReader();
+      r.onload = function () {
+        var data = String(r.result).replace(/^data:[^;]*;/, 'data:' + type + ';');
+        api('upload', { kind: kind, target: id, name: file.name, data: data }).then(function (d) { after(d, 'Uploaded ' + file.name); });
+      };
+      r.onerror = function () { toast("We couldn't read that file. Try saving it again."); };
+      r.readAsDataURL(file);
+    });
   }
 
   function viewFile(kind, id) {

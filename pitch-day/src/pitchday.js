@@ -390,7 +390,7 @@ var APOPitch = (function () {
     }).join('') + (none.length ? '<p class="pd-meta" style="padding:10px 14px">No files came in from ' + esc(none.map(function (y) { return y.w.name; }).join(', ')) + ', so ' + (none.length > 1 ? 'those are regular pitches' : 'that’s a regular pitch') + '. You’re still paid the Pre-Read fee.</p>' : '') + '</nav>';
     h += '<main class="pd-doc" id="pd-doc"><div class="pd-dh"><div><h2 class="pd-title">' + esc(x.w.title || 'No title') + '</h2><p class="pd-meta">' + esc([x.w.name, words(x.w)].filter(Boolean).join(', ')) + '. Pitching ' + esc(wday(x.day) + ' at ' + tm(x.ms)) + '.</p></div><div class="pd-seg pd-seg2" role="group" aria-label="File">' +
       ['query', 'pages'].map(function (k) { return btn('file', k === 'query' ? 'Query letter' : 'First 5 pages', 'pd-segb', ' data-v="' + k + '" aria-pressed="' + (k === P.file) + '"' + (x.files[k] ? '' : ' disabled title="Not sent"')); }).join('') + '</div></div>' +
-      '<div class="pd-dcols"><div class="pd-paper"><div id="pd-docin" data-k="' + esc(docKey()) + '"></div></div><div class="pd-side"><label class="pd-lab" for="pd-pre" style="margin-top:0">Your notes</label><p class="pd-meta">These show beside ' + esc(X.first(x.w.name)) + '’s packet during the pitch. Private: no one else sees them, including StoryCraft.</p><textarea class="pd-ta" id="pd-pre" maxlength="8000" placeholder="What do you want to say or ask?">' + esc(it.pre) + '</textarea><span class="pd-status" id="pd-status2"></span>' +
+      '<div class="pd-dcols"><div class="pd-paper"><div id="pd-docin" data-k="' + esc(docKey()) + '"></div></div><div class="pd-side"><label class="pd-lab" for="pd-pre" style="margin-top:0">Your notes</label><p class="pd-meta">These show beside ' + esc(X.first(x.w.name)) + '’s packet during the pitch as a reminder to you. Nobody else will ever see them. ' + esc(X.first(x.w.name)) + ' will only get what you put in the scorecard.</p><textarea class="pd-ta" id="pd-pre" maxlength="8000" placeholder="What do you want to say or ask?">' + esc(it.pre) + '</textarea><span class="pd-status" id="pd-status2"></span>' +
       btn('markread', it.read ? 'Mark as unread' : up ? 'Mark read, open next' : 'Mark read', it.read ? 'pd-line pd-full' : 'pd-go') + (P.from ? '<p>' + btn('back', 'Back to ' + esc((find(P.from) || x).w.name), 'pd-link') + '</p>' : '') + '</div></div></main></div>';
     return h;
   }
@@ -427,11 +427,20 @@ var APOPitch = (function () {
       });
     }).catch(function (err) { delete files[key]; throw err; });
   }
-  function drawPage(pdf, n, width) {
+  // Pre-reads are a query letter and 5 pages. My Pitch Days refuses longer files; anything longer that's already in stops at the limit.
+  var LIMIT = { query: { pages: 2, words: 800 }, pages: { pages: 5, words: 1750 } };
+  function shorten(html, k) { // {html, cut}
+    var d = document.createElement('div'), words = 0, cut = false;
+    d.innerHTML = html;
+    [].slice.call(d.childNodes).forEach(function (n) { if (words >= LIMIT[k].words) { if ((n.textContent || '').trim()) cut = true; n.remove(); } else words += ((n.textContent || '').match(/\S+/g) || []).length; });
+    return { html: d.innerHTML, cut: cut };
+  }
+  // print: draw without waiting for the screen. The packet opens in front of this tab, and browsers pause screen drawing in a tab that's behind.
+  function drawPage(pdf, n, width, print) {
     return pdf.getPage(n).then(function (pg) {
       var v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: width / v.width }), c = document.createElement('canvas');
       c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-      return pg.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return c; });
+      return pg.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: vp, intent: print ? 'print' : 'display' }).promise.then(function () { return c; });
     });
   }
   function drawDoc() {
@@ -442,14 +451,20 @@ var APOPitch = (function () {
     var here = function () { return el('pd-docin') === into && docKey() === key; };
     loadFile(e, x, k).then(function (f) {
       if (!here()) return;
-      if (f.html != null) { into.innerHTML = '<div class="pd-word">' + (f.html || '<p>This file is empty.</p>') + '</div>'; return orig(into); }
+      var stop = function (t) { var p = document.createElement('p'); p.className = 'pd-box'; p.innerHTML = '<b>This is where you can stop.</b> ' + t; into.appendChild(p); };
+      if (f.html != null) {
+        var sh = shorten(f.html, k);
+        into.innerHTML = '<div class="pd-word">' + (sh.html || '<p>This file is empty.</p>') + '</div>';
+        if (sh.cut) stop('The file runs longer than ' + (k === 'query' ? 'a query letter' : '5 pages') + ', so the rest isn’t shown.');
+        return orig(into);
+      }
       if (!f.pdf) { into.innerHTML = '<p>This file can’t be shown here.</p>'; return orig(into); }
       into.innerHTML = '';
       var w = Math.min(1700, Math.max(320, into.clientWidth) * Math.min(3, window.devicePixelRatio || 1)), chain = Promise.resolve();
-      for (var n = 1; n <= Math.min(f.pdf.numPages, 30); n++) (function (n) {
+      for (var n = 1; n <= Math.min(f.pdf.numPages, LIMIT[k].pages); n++) (function (n) {
         chain = chain.then(function () { return here() && drawPage(f.pdf, n, w).then(function (c) { if (!here()) return; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Page ' + n + ' of ' + f.pdf.numPages); into.appendChild(c); }); });
       })(n);
-      return chain.then(function () { if (here()) orig(into); });
+      return chain.then(function () { if (!here()) return; if (f.pdf.numPages > LIMIT[k].pages) stop('The file is ' + f.pdf.numPages + ' pages long, and only the first ' + LIMIT[k].pages + ' are shown.'); orig(into); });
     }).catch(function (err) {
       if (window.console) console.error('pre-read', err);
       if (here()) into.innerHTML = '<p>We couldn’t open this one here.</p><p>' + btn('retry', 'Try again', 'pd-line') + ' ' + btn('orig', 'Open the original file', 'pd-link') + '</p>';
@@ -608,11 +623,11 @@ var APOPitch = (function () {
       return ['query', 'pages'].filter(function (k) { return x.files[k]; }).reduce(function (c, k) {
         var name = k === 'query' ? 'Query letter' : 'First 5 pages', header = '<span>' + esc(name + ', ' + x.w.name) + '</span><span>' + esc(x.w.title || '') + '</span>';
         return c.then(function () { return loadFile(e, x, k); }).then(function (f) {
-          if (f.html != null) return flow(f.html, header);
+          if (f.html != null) return flow(shorten(f.html, k).html, header);
           if (!f.pdf) throw new Error('type');
           var c2 = Promise.resolve();
-          for (var n = 1; n <= Math.min(f.pdf.numPages, 12); n++) (function (n) {
-            c2 = c2.then(function () { return drawPage(f.pdf, n, 1500); }).then(function (cv) {
+          for (var n = 1; n <= Math.min(f.pdf.numPages, LIMIT[k].pages); n++) (function (n) {
+            c2 = c2.then(function () { return drawPage(f.pdf, n, 1500, true); }).then(function (cv) {
               var p = page('pdf', '<div class="rh">' + header + '</div>'), im = d.createElement('img'); im.alt = name + ', page ' + n; im.src = cv.toDataURL('image/jpeg', 0.86); p.appendChild(im); foot(p);
               return im.decode ? im.decode().catch(function () {}) : null;
             });
