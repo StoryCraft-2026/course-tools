@@ -98,7 +98,7 @@ var SCDesk = (function () {
     if (d.log.length) h += '<div class="pda-card"><details><summary>Recent changes made on this page</summary>' + d.log.map(function (l) { return '<div class="pda-small">' + esc(when(l.at)) + ' · ' + esc(LOG[l.action] || l.action) + (l.event ? ' · ' + esc(l.event) : '') + ' <span class="pda-muted">' + esc(l.by) + '</span></div>'; }).join('') + '</details></div>';
     return h;
   }
-  var LOG = { zoom: 'Slam Zoom link saved', producer_save: 'Producer saved', producer_delete: 'Producer removed', shift: 'Producer schedule changed', event_open: 'Booking opened', event_locked: 'Booking paused', agent_save: 'Slam panel changed', checkin: 'Writer checked in', release: 'Pitch taken off the schedule', move: 'Pitch moved', cancel_agent: 'Agent cancelled', refunded: 'Marked refunded', feedback_assign: 'Written feedback assigned', paperwork: 'Paperwork updated', payment: 'Payment recorded', payment_undo: 'Payment removed', review_done: 'Purchase marked sorted', mail_again: 'Email sent again' };
+  var LOG = { zoom: 'Slam Zoom link saved', producer_save: 'Producer saved', producer_delete: 'Producer removed', shift: 'Producer schedule changed', event_open: 'Booking opened', event_locked: 'Booking paused', agent_save: 'Slam panel changed', checkin: 'Writer checked in', release: 'Pitch taken off the schedule', move: 'Pitch moved', cancel_agent: 'Agent cancelled', cancel_times: 'Some of an agent’s times cancelled', reopen_times: 'Agent’s times reopened', refunded: 'Marked refunded', feedback_assign: 'Written feedback assigned', paperwork: 'Paperwork updated', payment: 'Payment recorded', payment_undo: 'Payment removed', review_done: 'Purchase marked sorted', mail_again: 'Email sent again' };
 
   // ---- schedule -------------------------------------------------------------------------------
   function schedRows() {
@@ -118,7 +118,7 @@ var SCDesk = (function () {
       (X.S.move === b.id ? mover(b) : '') + '</div><div class="pda-noprint pda-acts">' +
       (live ? '<span class="pda-seg">' + btn('checkin', 'Here', id(b.id) + ' data-v="here"' + sel('here'), 'pda-sb') + btn('checkin', 'Didn’t join', id(b.id) + ' data-v="no_show"' + sel('no_show'), 'pda-sb pda-sb-r') + '</span>' : '') +
       (b.scored ? '<span class="pda-small pda-ok">Scored</span>' : e.over && b.checkin !== 'no_show' ? '<span class="pda-small pda-miss">No scorecard</span>' : '') +
-      (fut ? '<span>' + link('moving', X.S.move === b.id ? 'Close' : 'Move', id(b.id)) + ' &nbsp; ' + link('release', 'Take off', id(b.id), 1) + '</span>' : '') + '</div></div>';
+      (fut ? '<span>' + link('moving', X.S.move === b.id ? 'Close' : 'Move', id(b.id)) + ' &nbsp; ' + link('release', 'Take off', id(b.id), 1) + '<br>' + link('cut_one', 'Agent can’t make it', id(b.id), 1) + '</span>' : '') + '</div></div>';
     return h;
   }
   function mover(b) {
@@ -212,6 +212,45 @@ var SCDesk = (function () {
     return h;
   }
 
+  // ---- cancelling some of an agent's times ----------------------------------------------------
+  var cut = null; // { ev, id, times: [{t, s, name, email, preread, scholarship}], sel: { t: true } }
+  function cutOf(i) { return cut && cut.ev === X.S.event && cut.id === i ? cut : null; }
+  function cutPicked() { return cut.times.filter(function (x) { return cut.sel[x.t]; }); }
+  function cutCan(x) { return x.s === 'booked' || x.s === 'open' || x.s === 'held'; }
+  function cutWords(l) {
+    var n = l.filter(function (x) { return x.s === 'booked'; }).length, o = l.length - n;
+    return [n ? pl(n, 'booked pitch', 'booked pitches') : '', o ? pl(o, 'open time') : ''].filter(Boolean).join(' and ');
+  }
+  function cutLoad(i) {
+    var c = cut = { ev: X.S.event, id: i, times: null, sel: {} }; X.render();
+    X.api('agent_times', { event: X.S.event, agent: i }, 'staff').then(function (d) {
+      if (cut !== c) return;
+      if (!d.ok) { cut = null; X.toast(X.errText(d)); return X.render(); }
+      c.times = d.times; X.render();
+    });
+  }
+  function cutHtml(a) {
+    var c = cutOf(a.id); if (!c) return '';
+    if (!c.times) return '<div class="pda-files">Loading their times…</div>';
+    var days = uniq(c.times.map(function (x) { return dayOf(x.t); })), l = cutPicked(), first = a.name.split(' ')[0];
+    var chip = function (x) {
+      var t = esc(clock(x.t).replace(/ [AP]M$/, ''));
+      if (x.s === 'break') return '<span class="pda-ct pda-ct-off">' + t + ' <small>Break</small></span>';
+      if (x.s === 'closed') return btn('cut_open', t + ' <small>Closed. Reopen?</small>', id(x.t), 'pda-ct pda-ct-off');
+      return btn('cut_t', t + ' <small>' + (x.s === 'booked' ? esc(x.name || x.email) : x.s === 'held' ? 'Someone is checking out' : 'Open') + '</small>', id(x.t) + ' aria-pressed="' + !!c.sel[x.t] + '"', 'pda-ct' + (x.s === 'booked' ? ' pda-ct-b' : ''));
+    };
+    var all = function (m) { return m.length && m.every(function (x) { return c.sel[x.t]; }); };
+    return '<div class="pda-files pda-cut"><b>Which times can’t ' + esc(first) + ' make?</b><p class="pda-small pda-muted" style="margin:2px 0 0">Tap single times, an hour or a whole day. ' + esc(first) + ' stays on the Pitch Day for everything else. Times are Pacific.</p>' +
+      (days.length ? days.map(function (dy) {
+        var m = c.times.filter(function (x) { return dayOf(x.t) === dy; }), hrs = uniq(m.map(function (x) { return hourName(x.t); })), can = m.filter(cutCan);
+        return '<div class="pda-cd"><b>' + esc(dayName(dy, { weekday: 'long', month: 'short', day: 'numeric' })) + '</b>' + (can.length ? btn('cut_day', all(can) ? 'Clear the day' : 'Whole day', ' data-v="' + dy + '"') : '') + '</div>' + hrs.map(function (hh) {
+          var k = m.filter(function (x) { return hourName(x.t) === hh; }), kc = k.filter(cutCan);
+          return '<div class="pda-ch">' + (kc.length ? btn('cut_hour', esc(hh), ' data-v="' + dy + '|' + esc(hh) + '" aria-pressed="' + all(kc) + '" aria-label="All of ' + esc(hh) + '"', 'pda-ct pda-ct-h') : '<span class="pda-ct pda-ct-h pda-ct-off">' + esc(hh) + '</span>') + '<div>' + k.map(chip).join('') + '</div></div>';
+        }).join('');
+      }).join('') : '<p>No times left ahead of them.</p>') +
+      (l.length ? '<div class="pda-actions" style="margin-top:14px"><button type="button" class="pda-btn pda-gold pda-sm" data-sk="cut_go"' + id(a.id) + '>Cancel ' + cutWords(l) + '</button>' + link('cut_clear', 'Clear', '') + '</div>' : '') + '</div>';
+  }
+
   // ---- agents ---------------------------------------------------------------------------------
   function agents() {
     var d = D(), e = ev(), day = X.S.data.day, info = {}, word = { pending: 'Waiting', confirmed: 'Confirmed', cancelled: 'Cancelled' };
@@ -222,7 +261,7 @@ var SCDesk = (function () {
       return '<div class="pda-ag"><div class="pda-apph"><div><b style="font-size:18px">' + esc(a.name) + '</b>' + (a.agency ? ' · ' + esc(a.agency) : '') + ' ' + pill(a.status, word[a.status] || esc(a.status)) + '<div class="pda-small">' + mailto(a.email) + '</div></div>' + (a.status === 'pending' ? '<button type="button" class="pda-btn pda-gold pda-sm" data-agent="' + esc(a.id) + '">Confirm</button>' : '') + '</div>' +
         '<div class="pda-small pda-muted" style="margin-top:6px">' + pl(a.pay.pitches, 'pitch', 'pitches') + ' booked · ' + a.open + ' more can be booked' + (day.packets_open && g.writers ? ' · ' + g.scored + ' of ' + pl(g.writers, 'writer') + ' scored' : '') + (a.beginners ? ' · takes true beginners' : '') + (a.preread ? ' · takes Live Pre-Reads' : '') + (a.donates ? ' · donates scholarship fees' : '') + '</div>' +
         '<div style="margin-top:6px">' + (x.slam ? tag('Offered: Slam panel') : '') + (x.written_query ? tag('Offered: query letter notes') : '') + (x.written_pages ? tag('Offered: first pages notes') : '') + '</div>' +
-        (on ? '<div class="pda-sel"><span>Producer: ' + (esc(uniq(d.hours.filter(function (x) { return x.agent === a.id; }).map(function (x) { return pname(x.producer); })).join(', ')) || 'no one yet') + ' ' + go('producers', 'Change') + '</span><label class="pda-inl"><input type="checkbox" data-skf="panel" data-id="' + esc(a.id) + '"' + (a.panel ? ' checked' : '') + '> On the Slam panel</label>' + link('cancel_agent', a.status === 'pending' ? 'Turn down' : 'Agent can’t make it', id(a.id), 1) + '</div>' : '') + '</div>';
+        (on ? '<div class="pda-sel"><span>Producer: ' + (esc(uniq(d.hours.filter(function (x) { return x.agent === a.id; }).map(function (x) { return pname(x.producer); })).join(', ')) || 'no one yet') + ' ' + go('producers', 'Change') + '</span><label class="pda-inl"><input type="checkbox" data-skf="panel" data-id="' + esc(a.id) + '"' + (a.panel ? ' checked' : '') + '> On the Slam panel</label>' + (a.status === 'pending' ? link('cancel_agent', 'Turn down', id(a.id), 1) : link('cut', cutOf(a.id) ? 'Close' : 'Cancel some pitches or hours', id(a.id) + ' aria-expanded="' + !!cutOf(a.id) + '"', 1) + link('cancel_agent', 'Take off the whole Pitch Day', id(a.id), 1)) + '</div>' + cutHtml(a) : '') + '</div>';
     }).join('') : none('No agents have signed up for this Pitch Day yet.'));
     if (e.test) h += card('Test tools', '', '<div class="pda-actions" style="margin-top:10px"><button type="button" class="pda-btn pda-line pda-sm" data-a="packets">' + (day.packets_early ? 'Close packets again' : 'Open writer packets now') + '</button><span class="pda-small pda-muted">' + (day.packets_early ? 'Agents see packets and can score pitches now, and writers can’t change the book on a pitch. A Pitch Report goes out a minute or two after every agent has scored that writer.' : 'This opens packets to the agents themselves, so you can test their portal, scorecards and Pitch Reports. To read packets without opening them, use the Writers or Schedule tab.') + '</span></div>');
     if (d.interest.length) h += card('Waiting to hear', 'People who asked for an email. “Agents announced” goes out when you open booking. Waitlist emails go out when that agent has a time again.', table(['Email', 'Waiting for', 'Asked', 'Emailed'], d.interest.map(function (i) { return tr([mailto(i.email), i.agent ? 'A time with ' + esc(i.agent) : 'Agents announced', esc(short(i.at)), i.notified_at ? esc(short(i.notified_at)) : 'Not yet']); })));
@@ -318,6 +357,8 @@ var SCDesk = (function () {
       S.desk = d.desk; if (action === 'move') S.move = null; if (ok) ok(); X.render(); X.toast(typeof done === 'function' ? done(d.result) : done);
     });
   }
+  function cancelText(names) { return names.join(', ') + (names.length === 1 ? ' gets' : ' get') + ' an email now, and can ask for a full refund, keep the credit or pick another time.'; }
+  function cutDone(r) { return (r.cancelled_bookings ? pl(r.cancelled_bookings, 'pitch', 'pitches') + ' cancelled. We’re emailing ' + pl(r.writers, 'writer') + '.' : pl(r.closed, 'time') + ' closed.'); }
   function click(t, ctx) {
     X = ctx; var a = t.getAttribute('data-sk'), i = t.getAttribute('data-id'), d = D(), e = ev(), g = agent(i), b = d.schedule.filter(function (x) { return x.id === i; })[0], val = function (x) { return (document.getElementById(x) || {}).value || ''; };
     if (a === 'day') { F.day = i; X.render(); }
@@ -341,6 +382,20 @@ var SCDesk = (function () {
     else if (a === 'release') { if (window.confirm('Take ' + (b.name || b.email) + '’s ' + clock(b.t) + ' pitch with ' + b.agent_name + ' off the schedule?\n\n' + (b.scholarship ? 'It’s a scholarship pitch, so it goes back to the scholarship pool.' : 'It goes back to the writer as a credit.') + ' We’ll email them their updated schedule.')) send(t, 'release', { booking: i }, 'Taken off the schedule.'); }
     else if (a === 'move') { if (!val('sk-slot')) return X.toast('Choose a time first.'); send(t, 'move', { booking: i, slot: val('sk-slot') }, function (r) { return 'Moved.' + (r.preread_returned ? ' The new agent doesn’t take Live Pre-Reads, so that came back as a credit.' : ''); }); }
     else if (a === 'cancel_agent') { if (window.confirm((g.status === 'pending' ? 'Turn down ' + g.name + ' for ' : 'Take ' + g.name + ' off ') + X.evName(e) + '?\n\n' + (g.ahead ? pl(g.ahead, 'upcoming pitch is', 'upcoming pitches are') + ' cancelled. Those writers are emailed now, and can ask for a full refund, keep the credit or pick another time. ' : '') + (g.pay.pitches > g.ahead ? pl(g.pay.pitches - g.ahead, 'pitch', 'pitches') + ' already taken ' + (g.pay.pitches - g.ahead === 1 ? 'stays' : 'stay') + ' as is, and the agent is still paid. ' : '') + 'The agent isn’t emailed. You can’t undo this here.')) send(t, 'cancel_agent', { agent: i }, function (r) { return g.name + ' is off this Pitch Day.' + (r.writers.length ? ' We’re emailing ' + pl(r.writers.length, 'writer') + '.' : ''); }); }
+    else if (a === 'cut') { if (cutOf(i)) { cut = null; X.render(); } else cutLoad(i); }
+    else if (a === 'cut_clear') { cut.sel = {}; X.render(); }
+    else if (a === 'cut_t') { cut.sel[i] = !cut.sel[i]; X.render(); }
+    else if (a === 'cut_day' || a === 'cut_hour') {
+      var vv = t.getAttribute('data-v').split('|'), m = cut.times.filter(function (x) { return cutCan(x) && dayOf(x.t) === vv[0] && (!vv[1] || hourName(x.t) === vv[1]); }), every = m.every(function (x) { return cut.sel[x.t]; });
+      m.forEach(function (x) { cut.sel[x.t] = !every; }); X.render();
+    }
+    else if (a === 'cut_go') {
+      var l = cutPicked(), bk = l.filter(function (x) { return x.s === 'booked'; }), names = uniq(bk.map(function (x) { return x.name || x.email; }));
+      if (window.confirm('Cancel ' + cutWords(l) + ' for ' + g.name + '?\n\n' + (bk.length ? cancelText(names) + '\n\n' : '') + 'Writers can’t book these times unless you reopen them. ' + g.name + ' isn’t emailed.' + (bk.length ? ' Cancelled pitches can’t be put back from here.' : '')))
+        send(t, 'cancel_times', { agent: i, times: l.map(function (x) { return x.t; }) }, cutDone, function () { cut = null; });
+    }
+    else if (a === 'cut_open') { if (window.confirm('Reopen ' + when(i) + '? Writers can book it again.')) send(t, 'reopen_times', { agent: cut.id, times: [i] }, 'Reopened.', function () { cutLoad(cut.id); }); }
+    else if (a === 'cut_one') { if (window.confirm(b.agent_name + ' can’t make ' + clock(b.t) + ' with ' + (b.name || b.email) + '?\n\n' + cancelText([b.name || b.email]) + '\n\nThe time closes, and ' + b.agent_name + ' keeps the rest of their schedule. ' + b.agent_name + ' isn’t emailed. This can’t be undone from here.')) send(t, 'cancel_times', { agent: b.agent, times: [b.t] }, cutDone); }
     else if (a === 'refunded') { if (window.confirm('Have you refunded this in Kajabi? Marking it here doesn’t send any money.')) send(t, 'refunded', { booking: i }, 'Marked refunded.'); }
     else if (a === 'credit_refunded') { if (window.confirm('Have you refunded this in Kajabi? Marking it here takes the credit away from the writer and doesn’t send any money.')) send(t, 'refunded', { credit: i }, 'Marked refunded.'); }
     else if (a === 'review_done') send(t, 'review_done', { id: +i }, 'Marked sorted.');

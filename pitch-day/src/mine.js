@@ -293,7 +293,7 @@
       if (b.status !== 'agent_cancelled') return;
       if (b.scholarship) { if (b.notice) h += scholarshipCancelled(b); return; }
       if (b.notice) {
-        h += '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' can’t take pitches at this Pitch Day</h3>' +
+        h += '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' had to cancel your pitch</h3>' +
           '<p>Your time on ' + esc(when(b.t)) + ' is cancelled. We’re sorry. Your pitch' + (b.preread ? ' and Live Pre-Read are' : ' is') + ' back as a credit, good for 12 more months. Choose what you’d like:</p>' +
           '<div class="mpd-actions">' +
           (credits('pitch').length && openEvents().length ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-rebook="' + esc(b.id) + '">Pick another agent or time</button>' : '') +
@@ -315,9 +315,9 @@
 
   function scholarshipCancelled(b) {
     var c = schCredits(b.event)[0];
-    return '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' can’t take pitches at this Pitch Day</h3>' +
+    return '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' had to cancel your pitch</h3>' +
       '<p>Your scholarship time on ' + esc(when(b.t)) + ' is cancelled. We’re sorry. ' +
-      (c ? 'Your scholarship pitch is yours to use with another agent. Book it by ' + esc(untilTime(c.expires_at)) + '.' + (b.preread ? ' Your Live Pre-Read is back as a credit.' : '')
+      (c ? 'Your scholarship pitch is yours to use at another open time. Book it by ' + esc(untilTime(c.expires_at)) + '.' + (b.preread ? ' Your Live Pre-Read is back as a credit.' : '')
         : 'Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> and we’ll work out what comes next.') + '</p><div class="mpd-actions">' +
       (c && (ev(c.event) || {}).booking_open ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-sch="' + esc(c.id) + '">Pick another agent</button>' : '') +
       '<button type="button" class="mpd-link" data-mpd-choice="keep" data-id="' + esc(b.id) + '">Close this notice</button></div></div>';
