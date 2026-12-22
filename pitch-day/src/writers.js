@@ -65,9 +65,9 @@
      slam: "2027-10-16T16:00:00Z",
      left: 10
     }, {
-     id: "2027-11",
-     days: ["2027-11-12", "2027-11-13"],
-     slam: "2027-11-13T17:00:00Z",
+     id: "2027-12",
+     days: ["2027-12-03", "2027-12-04"],
+     slam: "2027-12-04T17:00:00Z",
      left: 10
     }],
     i = [{
@@ -102,14 +102,14 @@
      startUTC: "2027-10-16T20:00:00Z"
     }, {
      id: "p5",
-     date: "2027-11-13",
+     date: "2027-12-04",
      label: "Session 1",
-     startUTC: "2027-11-13T16:30:00Z"
+     startUTC: "2027-12-04T16:30:00Z"
     }, {
      id: "p6",
-     date: "2027-11-13",
+     date: "2027-12-04",
      label: "Session 2",
-     startUTC: "2027-11-13T21:00:00Z"
+     startUTC: "2027-12-04T21:00:00Z"
     }],
     o = EV.map(function(e) {
      return e.id
@@ -343,7 +343,7 @@
      ["I'm brand new to this. Are StoryCraft Pitch Days for me?", "Yes. If you've never pitched an agent, or your manuscript isn't finished yet, you're a true beginner. Turn on \"Only show agents open to true beginners\" above the agent board, then tick \"I'm a true beginner\" in your cart. The agent will treat your time as practice or a conversation instead of a full pitch. You can also try your pitch out first in a <a href=\"#spd-addons\">practice session with a story coach</a>. Want to rewrite your draft so it's stronger than ever? The <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> is a diagnostic program that shows you what the story needs."],
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days on any device and add your title, genre, word count, logline, two comps and a short bio. Your agents see them before you meet. My Pitch Days is also where you change times, upload pages for a Live Pre-Read or the First Pages Slam, and watch the welcome video. If the draft isn't there yet, start with the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a>. If the book is ready and the pitch isn't, add a <a href=\"#spd-addons\">practice session</a>."],
      ["How do scholarship pitches work?", "Each Pitch Day has 10 slots available, one for each chosen applicant, and any writer can <button type=\"button\" class=\"spd-linkbtn\" data-spd-pb>apply</button>. Our team reads every complete application, decides based on the answers you give about your book, your experience and cost, and emails you either way. The form has optional questions about how you identify. We use those only as data on who our scholarships reach: reviewers don't see them, and they aren't part of the decision. If you're chosen, you have 7 days to use your credit with any agent who has a scholarship opening, on either day. We hold times for scholarship writers, so there's always one to book. Agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day."],
-     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and November 12-13. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
+     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and December 3-4. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
      ["What is your cancellation policy?", "Pitches aren't refundable, but you can use them another way. Until your schedule locks 7 days before Pitch Day, sign in to My Pitch Days to pick another open time, switch to another agent or save your pitch as a credit for a later Pitch Day. Credits are good for 12 months from purchase."],
      ["What if an agent cancels?", "If your agent cancels at any time, even on the day, you get a full refund for that time. We email you right away, and you ask for the refund in My Pitch Days. If you'd rather keep your pitch, you can use it as credit for another agent or Pitch Day instead."],
      ["Will agents put my pages into AI?", "No. Every agent we work with has committed not to put writers' query letters, pages or pitches into AI tools. It's part of their agreement with us. We ask the same of writers: at checkout, you confirm the work you share is your own and not AI-generated."],
@@ -788,7 +788,7 @@
 
   function JB() {
    var e = h("spd-joinbox");
-   e && (e.innerHTML = '<div class="spd-join"><div><span class="spd-join-tag">Academy members save $10 a pitch</span><h3>Join the Academy and pitch for ' + y(PM) + '.</h3><p>Members pay ' + y(PM) + " per pitch instead of " + y(PP) + ", so four pitches more than cover your first month. You also save 10% on the pitching course, practice sessions and the Pitch Package. Your membership also includes:</p><ul><li>3 to 5 live craft workshops a month, plus the recordings</li><li>The full StoryCraft course library</li><li>The members-only Career Center: agents seeking submissions, paid writing opportunities and competitions</li></ul></div><div class=\"spd-join-buy\"><div class=\"spd-join-price\">$33<small>/month</small></div><p>or $330 a year.</p><a class=\"spd-btn spd-btn-gold\" href=\"" + r + '" target="_blank" rel="noopener">Join the Academy</a><button type="button" class="spd-linkbtn" id="spd-join-see" aria-controls="spd-memnote"></button></div></div>', h("spd-join-see").onclick = function() {
+   e && (e.innerHTML = '<div class="spd-join"><div><span class="spd-join-tag">Academy members save $10 a pitch</span><h3>Join the Academy and pitch for ' + y(PM) + '.</h3><p>Members pay ' + y(PM) + " per pitch instead of " + y(PP) + ", and save 10% on the pitching course, practice sessions and the Pitch Package. Your membership also includes:</p><ul><li>3 to 5 live craft workshops a month, plus the recordings</li><li>The full StoryCraft course library</li><li>The members-only Career Center: agents seeking submissions, paid writing opportunities and competitions</li></ul></div><div class=\"spd-join-buy\"><div class=\"spd-join-price\">$33<small>/month</small></div><p>or $330 a year.</p><a class=\"spd-btn spd-btn-gold\" href=\"" + r + '" target="_blank" rel="noopener">Join the Academy</a><button type="button" class="spd-linkbtn" id="spd-join-see" aria-controls="spd-memnote"></button></div></div>', h("spd-join-see").onclick = function() {
     F(!l.member)
    })
   }
@@ -1427,10 +1427,10 @@
    name_required: "Add your name.",
    book_required: "Add your book's title and genre.",
    agents_required: "Choose at least one agent you'd like to pitch.",
-   blurb_short: "Your blurb needs at least 15 words.",
+   blurb_short: "Add a little more to your logline. It needs 15 words.",
    manuscript_required: "Tell us where your manuscript is.",
-   perspective_short: "This answer needs at least 10 words. A few sentences is best.",
-   experience_short: "This answer needs at least 10 words. A few sentences is best.",
+   perspective_short: "Tell us a little more here. This answer needs 30 words.",
+   experience_short: "Tell us a little more here. This answer needs 30 words.",
    cost_required: "Tell us whether the cost would keep you from pitching.",
    no_ai_required: "Check the box about your own writing."
   };
@@ -1531,7 +1531,7 @@
     }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p>' +
     '<fieldset class="spd-pbf" id="spd-pb-agf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Tap them in order, first choice first. Tap again to remove one.</p><div id="spd-pb-ags"></div></fieldset>' +
     f("title", "Your book's title", 'maxlength="200"') + f("genre", "Genre and age category", 'maxlength="120" placeholder="Adult romantic fantasy"') + f("words", "Word count, or your best guess so far", 'inputmode="numeric" maxlength="12"') +
-    '<label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><p class="spd-hint" id="spd-pb-blurb-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences."></textarea><p class="spd-hint" id="spd-pb-persp-c" aria-live="polite"></p><label class="spd-ql" for="spd-pb-exp" style="margin-top:16px">What experience do you bring to this story?</label><textarea id="spd-pb-exp" class="spd-field" rows="4" maxlength="3000" placeholder="Anything from your life, work or research that shapes this book. A few sentences."></textarea><p class="spd-hint" id="spd-pb-exp-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Would the cost keep you from pitching?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-cost" value="yes"><span>Yes, I couldn\'t pitch without a scholarship</span></label><label><input type="radio" name="spd-pb-cost" value="stretch"><span>It would be a stretch</span></label><label><input type="radio" name="spd-pb-cost" value="no"><span>No, I could pay for a pitch</span></label></div></fieldset><div class="spd-pbopt"><b>How you identify (optional)</b>We use these answers only as data on who our scholarships reach. They <b style="display:inline">won\'t be part of the final decision</b>, and the people reviewing your application don\'t see them. We decide based on the answers you gave above.</div>' + PBI.map(group).join("") +
+    '<label class="spd-ql" for="spd-pb-blurb">Your logline</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="One or two sentences: who your book is about, what they want and what stands in the way."></textarea><p class="spd-pbn" id="spd-pb-blurb-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences."></textarea><p class="spd-pbn" id="spd-pb-persp-c" aria-live="polite"></p><label class="spd-ql" for="spd-pb-exp" style="margin-top:16px">What experience do you bring to this story?</label><textarea id="spd-pb-exp" class="spd-field" rows="4" maxlength="3000" placeholder="Anything from your life, work or research that shapes this book. A few sentences."></textarea><p class="spd-pbn" id="spd-pb-exp-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Would the cost keep you from pitching?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-cost" value="yes"><span>Yes, I couldn\'t pitch without a scholarship</span></label><label><input type="radio" name="spd-pb-cost" value="stretch"><span>It would be a stretch</span></label><label><input type="radio" name="spd-pb-cost" value="no"><span>No, I could pay for a pitch</span></label></div></fieldset><div class="spd-pbopt"><b>How you identify (optional)</b>We use these answers only as data on who our scholarships reach. They <b style="display:inline">won\'t be part of the final decision</b>, and the people reviewing your application don\'t see them. We decide based on the answers you gave above.</div>' + PBI.map(group).join("") +
     '<p class="spd-pbpriv">Your application stays with the StoryCraft team. Agents never see it.</p><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-pb-ai"><span>My pitch and pages are my own writing, not AI-generated.</span></label><p class="spd-pberr" id="spd-pb-err" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-go">Send my application</button></div>' +
     '<div id="spd-pb-code" hidden><p class="spd-serif" style="font-size:26px">One last step</p><p>We emailed a 6-digit code to <b id="spd-pb-to"></b>. Enter it to send your application. It works for 10 minutes; it comes from pitch@storycraftacademy.org, so check spam if you don\'t see it.</p>' + f("otp", "6-digit code", 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="display:block;font-size:24px;letter-spacing:6px;max-width:220px"') +
     '<p class="spd-pberr" id="spd-pb-err2" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-verify">Send my application</button><p style="margin-top:14px"><button type="button" class="spd-pblink" id="spd-pb-again">Send a new code</button> &nbsp;·&nbsp; <button type="button" class="spd-pblink" id="spd-pb-back">Back to my application</button></p></div>';
@@ -1573,12 +1573,12 @@
    function count() {
     [
      ["blurb", 15],
-     ["persp", 10],
-     ["exp", 10]
+     ["persp", 30],
+     ["exp", 30]
     ].forEach(function(c) {
      var n = words(V(c[0])),
       el = h("spd-pb-" + c[0] + "-c");
-     el.textContent = n >= c[1] ? "✓ " + n + " words" + ("blurb" === c[0] && n > 150 ? " · a little long" : "") : "At least " + c[1] + " words" + (n ? " · " + n + " so far" : ""), el.style.color = n >= c[1] ? "#18656E" : ""
+     el.textContent = n >= c[1] ? "✓ " + n + " words" : n + "/" + c[1] + " words", el.style.color = n >= c[1] ? "#18656E" : ""
     })
    }
    count(), h("spd-pb-blurb").oninput = h("spd-pb-persp").oninput = h("spd-pb-exp").oninput = count;

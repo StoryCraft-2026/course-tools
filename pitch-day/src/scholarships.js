@@ -111,7 +111,7 @@
       (p.done || e.over || p.free >= p.cap - p.booked ? '' : '<p class="pda-small pda-muted">Agents have ' + plural(p.free, 'time') + ' held for scholarships so far, up to 2 each. Credits go out only when there’s a time held for them, so all 10 need at least 5 agents.</p>') +
       '<p class="pda-small pda-muted" style="margin:10px 0 0!important">A credit works with any agent’s open time, Friday or Saturday. Once all 10 are booked, or applications have closed and everyone approved has booked, held times left over go on regular sale.</p></div>';
 
-    if (wait.length) h += '<div class="pda-card"><h2 style="font-size:28px">How to decide</h2><p class="pda-small" style="margin:6px 0 0">Weigh every application the same way: the perspective and experience behind the book (40%), the writing and blurb (25%), whether cost would keep them from pitching (20%), and how ready they are to pitch (15%).</p><p class="pda-small pda-muted" style="margin:8px 0 0!important">Writers may mention their identity in an answer. Weigh what their experience brings to the book, not the identity itself. Optional identity answers aren’t shown here. You’ll see totals once applications close and all are decided.</p></div>';
+    if (wait.length) h += '<div class="pda-card"><h2 style="font-size:28px">How to decide</h2><p class="pda-small" style="margin:6px 0 0">Weigh every application the same way: the perspective and experience behind the book (40%), the writing and logline (25%), whether cost would keep them from pitching (20%), and how ready they are to pitch (15%).</p><p class="pda-small pda-muted" style="margin:8px 0 0!important">Writers may mention their identity in an answer. Weigh what their experience brings to the book, not the identity itself. Optional identity answers aren’t shown here. You’ll see totals once applications close and all are decided.</p></div>';
     if (wait.length) h += wait.map(function (x, i) { return appHtml(x, i === 0, p.cap - p.booked - p.live - p.promised); }).join('');
     h += listHtml('Waitlist', 'In the order they applied. These are writers you’ve approved. When a spot comes back, the next one gets it and an email.', by('waitlisted'));
     h += listHtml('Approved', '', appr);
@@ -121,7 +121,7 @@
   }
 
   function details(x) {
-    return '<div class="pda-lab">Blurb</div><p>' + esc(x.blurb) + '</p><div class="pda-lab">Agents, first choice first</div><p>' + (x.agents.length ? x.agents.map(function (g, i) { return (i + 1) + '. ' + esc(g.name) + (g.beginner ? ' (takes true beginners)' : ''); }).join('\n') : 'None chosen') + '</p>';
+    return '<div class="pda-lab">Logline</div><p>' + esc(x.blurb) + '</p><div class="pda-lab">Agents, first choice first</div><p>' + (x.agents.length ? x.agents.map(function (g, i) { return (i + 1) + '. ' + esc(g.name) + (g.beginner ? ' (takes true beginners)' : ''); }).join('\n') : 'None chosen') + '</p>';
   }
 
   function appHtml(x, first, left) {
