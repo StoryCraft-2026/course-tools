@@ -293,6 +293,7 @@
         h += '<div class="apo-stats"><span><b>' + plural(booked, 'pitch', 'pitches') + '</b> booked</span>' +
           (pre ? '<span><b>' + plural(pre, 'Live Pre-Read') + '</b></span>' : '') +
           (p && p.slam ? '<span><b>First Pages Slam panel</b></span>' : '') + (p && p.written ? '<span><b>' + plural(p.written, 'set of written notes', 'sets of written notes') + '</b></span>' : '') + (p && p.donated ? '<span><b>' + plural(p.donated, 'scholarship fee') + '</b> donated, thank you</span>' : '') +
+          (p && p.kept ? '<span><b>' + p.kept + '</b> didn’t happen, still paid</span>' : '') +
           '<span>Pay so far: <b>$' + pay + '</b>' + (p && p.paid ? ' ($' + p.paid / 100 + ' paid)' : '') + '</span>' +
           '<span class="apo-muted">Writer packets: ' + (ev.packets_open ? '<b>open</b>' : esc(longDate(ev.packets_at, tz))) + '</span></div>';
         var zl = (ev.rooms || []).filter(function (r) { return r.url; }).map(function (r) {
