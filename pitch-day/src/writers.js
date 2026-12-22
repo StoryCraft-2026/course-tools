@@ -65,9 +65,9 @@
      slam: "2027-10-16T16:00:00Z",
      left: 10
     }, {
-     id: "2027-12",
-     days: ["2027-12-03", "2027-12-04"],
-     slam: "2027-12-04T17:00:00Z",
+     id: "2027-11",
+     days: ["2027-11-12", "2027-11-13"],
+     slam: "2027-11-13T17:00:00Z",
      left: 10
     }],
     i = [{
@@ -102,14 +102,14 @@
      startUTC: "2027-10-16T20:00:00Z"
     }, {
      id: "p5",
-     date: "2027-12-04",
+     date: "2027-11-13",
      label: "Session 1",
-     startUTC: "2027-12-04T16:30:00Z"
+     startUTC: "2027-11-13T16:30:00Z"
     }, {
      id: "p6",
-     date: "2027-12-04",
+     date: "2027-11-13",
      label: "Session 2",
-     startUTC: "2027-12-04T21:00:00Z"
+     startUTC: "2027-11-13T21:00:00Z"
     }],
     o = EV.map(function(e) {
      return e.id
@@ -346,7 +346,7 @@
      ["I'm brand new to this. Are StoryCraft Pitch Days for me?", "Yes. If you've never pitched an agent, or your manuscript isn't finished yet, you're a true beginner. Turn on \"Only show agents open to true beginners\" above the agent board, then tick \"I'm a true beginner\" in your cart. The agent will treat your time as practice or a conversation instead of a full pitch. You can also try your pitch out first in a <a href=\"#spd-addons\">practice session with a story coach</a>. Want to rewrite your draft so it's stronger than ever? The <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> is a diagnostic program that shows you what the story needs."],
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days on any device and add your title, genre, word count, logline, two comps and a short bio. Your agents see them before you meet. My Pitch Days is also where you change times, upload pages for a Live Pre-Read or the First Pages Slam, and watch the welcome video. If the draft isn't there yet, start with the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a>. If the book is ready and the pitch isn't, add a <a href=\"#spd-addons\">practice session</a>."],
      ["How do scholarship pitches work?", "Each Pitch Day has 10 slots available, one for each chosen applicant, and any writer can <button type=\"button\" class=\"spd-linkbtn\" data-spd-pb>apply</button>. Our team reads every complete application, decides based on the answers you give about your book, your experience and cost, and emails you either way. The form has optional questions about how you identify. We use those only as data on who our scholarships reach: reviewers don't see them, and they aren't part of the decision. If you're chosen, you have 7 days to use your credit with any agent who has a scholarship opening, on either day. We hold times for scholarship writers, so there's always one to book. Agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day."],
-     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and December 3-4. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
+     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and November 12-13. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
      ["What is your cancellation policy?", "Pitches aren't refundable, but you can use them another way. Until your schedule locks 7 days before Pitch Day, sign in to My Pitch Days to pick another open time, switch to another agent or save your pitch as a credit for a later Pitch Day. Credits are good for 12 months from purchase. A Live Pre-Read moves with your pitch until then, too. If its files aren't in by that deadline, the pre-read is dropped and the $25 isn't refunded or credited."],
      ["What if an agent cancels?", "If your agent cancels at any time, even on the day, you get a full refund for that time. We email you right away, and you ask for the refund in My Pitch Days. If you'd rather keep your pitch, you can use it as credit for another agent or Pitch Day instead."],
      ["Will agents put my pages into AI?", "No. Every agent we work with has committed not to put writers' query letters, pages or pitches into AI tools. It's part of their agreement with us. We ask the same of writers: at checkout, you confirm the work you share is your own and not AI-generated."],
