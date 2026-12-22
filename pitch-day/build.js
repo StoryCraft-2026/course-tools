@@ -12,3 +12,9 @@ for (const [name, mount] of [['writers', 'spd-mount'], ['agents', 'apd-mount'], 
   new Function(out); // syntax check
   console.log(name + '.js', out.length, 'bytes');
 }
+// checkout.js has no page HTML of its own: it dresses Kajabi's checkout on /pitch-days-checkout.
+{
+  const out = '/* StoryCraft Pitch Days checkout. Built from pitch-day/src by build.js. Edit src, not this file. */\n' + execFileSync('terser', [path.join(dir, 'src', 'checkout.js'), '-c', '-m'], { encoding: 'utf8' });
+  fs.writeFileSync(path.join(dir, 'checkout.js'), out);
+  console.log('checkout.js', out.length, 'bytes');
+}

@@ -228,8 +228,49 @@
 
   function render() {
     renderWho();
-    var h = tzBar() + noticesHtml() + scholarshipHtml() + creditsHtml() + scheduleHtml() + booksHtml() + aboutHtml();
+    var h = tzBar() + noticesHtml() + reportsHtml() + scholarshipHtml() + creditsHtml() + scheduleHtml() + booksHtml() + aboutHtml();
     $('mpd-main').innerHTML = h;
+    if (!S.jumped && location.hash === '#reports' && $('reports')) { S.jumped = true; $('reports').scrollIntoView(); }
+  }
+
+  // ---- Pitch Reports --------------------------------------------------------------------------
+  var ANS = {
+    stakes: { clear: ['Clear', 'g'], partly: ['Partly clear', 'y'], unclear: ['Unclear', 'r'] },
+    comps: { on_target: ['On target', 'g'], dated: ['Dated', 'y'], too_big: ['Too big', 'y'], missing: ['Missing', 'r'] },
+    category: { fine: ['Fine', 'g'], words: ['Word count out of range', 'y'], genre: ['Genre unclear', 'y'], age: ['Age category unclear', 'y'] },
+    fit: { fits: ['Fits their list', 'g'], strong: ['Strong, not for their list', 'y'], not_ready: ['Not ready yet', 'y'] },
+    next: { full: ['Send the full', 'g'], partial: ['Send a partial', 'g'], query: ['Query with pages', 'g'], none: ['No request this time', 'n'] }
+  };
+  var SEND = { full: 'Your full manuscript.', partial: 'A partial.', query: 'A query letter with your pages.' };
+  function pill(k, v) { var x = ANS[k][v] || ['Not covered', 'n']; return '<span class="mpd-rp mpd-rp-' + x[1] + '">' + esc(x[0]) + '</span>'; }
+  function dots(n) { if (n === 'na') return '<span class="mpd-rp mpd-rp-n">Not covered</span>'; var h = '<span class="mpd-dots" role="img" aria-label="' + n + ' of 4">'; for (var i = 1; i <= 4; i++) h += '<i' + (i <= +n ? ' class="on"' : '') + '></i>'; return h + '</span>'; }
+  function nextStep(r) {
+    var x = {
+      novel_lab: ['Your next step: the Storymetrics Six-Month Novel Lab', 'The book is the thing to work on now. The Novel Lab takes you through the draft with a small group and a story coach, so it’s ready when you pitch again.', 'https://www.storycraftacademy.org/novel-lab', 'See the Novel Lab'],
+      practice: ['Your next step: a pitch practice session', 'The book is coming through, and the pitch needs work. Take these notes to a StoryCraft story coach and practice for 30 minutes before you send pages or pitch again.', '/pitch-days#spd-addons', 'See practice sessions'],
+      next_day: ['Your next step: book your next Pitch Day', 'The book and the pitch are both ready. Meet more agents who are looking for what you write.', '/pitch-days', 'See agents and open times']
+    }[r.next];
+    return x ? '<div class="mpd-next"><h3>' + x[0] + '</h3><p>' + x[1] + '</p><a class="mpd-btn mpd-gold" href="' + x[2] + '">' + x[3] + '</a></div>' : '';
+  }
+  function reportsHtml() {
+    var rs = S.data.reports || []; if (!rs.length) return '';
+    return '<div id="reports">' + rs.map(function (r) {
+      var cs = r.cards, n = cs.length, of = function (f) { return cs.filter(f).length; };
+      var hooked = cs.filter(function (c) { return c.a.hook !== 'na'; }), req = of(function (c) { return /full|partial|query/.test(c.a.next); });
+      var stat = function (b, t) { return '<div class="mpd-stat"><b>' + b + '</b><span>' + t + '</span></div>'; };
+      var comps = of(function (c) { return /dated|too_big|missing/.test(c.a.comps); }), cat = of(function (c) { return /words|genre|age/.test(c.a.category.join()); });
+      return '<div class="mpd-card"><div class="mpd-eyebrow">Pitch Report</div><h2 style="font-size:30px;margin-bottom:6px">Pitch Day · ' + esc(evTitle(r)) + '</h2>' +
+        (r.pending ? '<p class="mpd-muted">' + plural(r.pending, 'agent’s notes are', 'agents’ notes are') + ' still to come. We’ll add them here and email you.</p>' : '') +
+        '<div class="mpd-stats">' + stat(req, req === 1 ? 'request for pages' : 'requests for pages') + (hooked.length ? stat(hooked.filter(function (c) { return +c.a.hook >= 3; }).length + ' of ' + hooked.length, 'rated your hook 3 or higher') : '') + stat(comps + ' of ' + n, 'flagged your comps') + stat(cat + ' of ' + n, 'flagged category or length') + '</div>' +
+        '<div class="mpd-rcs">' + cs.map(function (c) {
+          var row = function (l, v) { return '<div class="mpd-rl"><span>' + l + '</span><span>' + v + '</span></div>'; };
+          return '<div class="mpd-rc"><h3>' + esc(c.agent) + '</h3><div class="mpd-small mpd-muted">' + esc([c.agency, c.title].filter(Boolean).join(' · ')) + '</div>' + row('Hook', dots(c.a.hook)) + row('Stakes', pill('stakes', c.a.stakes)) + row('Comps', pill('comps', c.a.comps)) + row('Category and length', c.a.category.map(function (x) { return pill('category', x); }).join(' ')) + row('Fit', pill('fit', c.a.fit)) +
+            (c.a.work ? '<div class="mpd-rq"><b>Working</b>' + esc(c.a.work) + '</div>' : '') + (c.a.fix ? '<div class="mpd-rq"><b>Change before querying</b>' + esc(c.a.fix) + '</div>' : '') + row('Next step', pill('next', c.a.next)) +
+            (SEND[c.a.next] ? '<div class="mpd-rs"><b>What to send:</b> ' + SEND[c.a.next] + (c.send ? '<br><b>How:</b> ' + esc(c.send) : ' Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> if you need the agent’s submission details.') + '<br>Mention StoryCraft Pitch Days in your first line.</div>' : '') + '</div>';
+        }).join('') + '</div>' + nextStep(r) +
+        (req < n ? '<p class="mpd-small" style="margin-top:14px"><b>If an agent passed:</b> agents’ decisions are final. Please don’t email an agent asking them to reconsider. Take their notes into your next draft.</p>' : '') +
+        '<p class="mpd-small mpd-muted" style="margin-top:8px">Hook scores run from 1 (“I couldn’t tell what the book is”) to 4 (“I could pitch it to an editor”). Look for patterns: a note from one agent can be personal taste.</p></div>';
+    }).join('') + '</div>';
   }
 
   function tzBar() {

@@ -122,10 +122,10 @@
     var pend = day.agents.filter(function (g) { return g.status === 'pending'; }).length, word = { pending: 'Waiting', confirmed: 'Confirmed', cancelled: 'Cancelled' };
     return '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">Agents' + (pend ? ' <span class="pda-pill pda-p-pending">' + pend + ' to confirm</span>' : '') + '</h2>' +
       (day.agents.length ? '<p class="pda-small pda-muted" style="margin:4px 0 0">Confirming emails the agent. Writers see an agent only after you confirm them' + (e.test ? ' <b>and this Pitch Day opens</b>. Until then, confirmed agents show only on the ' + (S.data.test_url ? '<a href="' + esc(S.data.test_url) + '" target="_blank" rel="noopener">test version of the Pitch Days page</a>' : 'test version of the Pitch Days page') : '') + '. An agent you’ve confirmed once is confirmed automatically for Pitch Days they add later.</p>' + day.agents.map(function (g) {
-        return '<div class="pda-row2"><div><b>' + esc(g.name) + '</b>' + (g.agency ? ' · ' + esc(g.agency) : '') + ' <span class="pda-pill pda-p-' + esc(g.status) + '">' + (word[g.status] || esc(g.status)) + '</span><div class="pda-small pda-muted">' + esc(g.email) + '<br>' + plural(g.times, 'time') + ' · ' + g.booked + ' booked' + (g.beginners ? ' · takes true beginners' : '') + (g.preread ? ' · takes Live Pre-Reads' : '') + '</div></div>' +
+        return '<div class="pda-row2"><div><b>' + esc(g.name) + '</b>' + (g.agency ? ' · ' + esc(g.agency) : '') + ' <span class="pda-pill pda-p-' + esc(g.status) + '">' + (word[g.status] || esc(g.status)) + '</span><div class="pda-small pda-muted">' + esc(g.email) + '<br>' + plural(g.times, 'time') + ' · ' + g.booked + ' booked' + (day.packets_open && g.writers ? ' · ' + g.scored + ' of ' + plural(g.writers, 'writer') + ' scored' : '') + (g.beginners ? ' · takes true beginners' : '') + (g.preread ? ' · takes Live Pre-Reads' : '') + '</div></div>' +
           (g.status === 'pending' ? '<button type="button" class="pda-btn pda-gold pda-sm" data-agent="' + esc(g.id) + '">Confirm</button>' : '') + '</div>';
       }).join('') : '<p class="pda-muted" style="margin:6px 0 0">No agents have signed up for this Pitch Day yet.</p>') +
-      (e.test ? '<div class="pda-do"><div class="pda-actions"><button type="button" class="pda-btn pda-line pda-sm" data-a="packets">' + (day.packets_early ? 'Close packets again' : 'Open writer packets now') + '</button><span class="pda-small pda-muted">' + (day.packets_early ? 'Test only. Agents see packets now, and writers can’t change the book on a pitch.' : 'Test only. Packets normally open 5 days before. This lets you check what agents see.') + '</span></div></div>' : '') + '</div>';
+      (e.test ? '<div class="pda-do"><div class="pda-actions"><button type="button" class="pda-btn pda-line pda-sm" data-a="packets">' + (day.packets_early ? 'Close packets again' : 'Open writer packets now') + '</button><span class="pda-small pda-muted">' + (day.packets_early ? 'Test only. Agents see packets and can score pitches now, and writers can’t change the book on a pitch. A Pitch Report goes out a minute or two after every agent has scored that writer.' : 'Test only. Packets normally open 5 days before. This lets you check packets, scorecards and Pitch Reports.') + '</span></div></div>' : '') + '</div>';
   }
 
   function interestHtml(list) {
@@ -136,7 +136,7 @@
   function details(x) {
     var ident = x.identity || {}, ks = Object.keys(ident);
     return '<div class="pda-lab">Blurb</div><p>' + esc(x.blurb) + '</p><div class="pda-lab">Agents, first choice first</div><p>' + (x.agents.length ? x.agents.map(function (g, i) { return (i + 1) + '. ' + esc(g.name) + (g.beginner ? ' (takes true beginners)' : ''); }).join('\n') : 'None chosen') + '</p>' +
-      '<details><summary>How they identify</summary><div class="pda-small pda-muted" style="margin:4px 0">For StoryCraft only. Don’t share this with agents.</div>' + ks.map(function (k) { return '<div><b>' + esc(k) + ':</b> ' + esc(ident[k].join(', ')) + '</div>'; }).join('') + '</details>';
+      '<details><summary>How they identify</summary><div class="pda-small pda-muted" style="margin:4px 0">For StoryCraft only. Don’t share this with agents.</div>' + ks.map(function (k) { return '<div><b>' + esc(k === 'BIPOC' ? 'Race and ethnicity' : k) + ':</b> ' + esc(ident[k].join(', ')) + '</div>'; }).join('') + '</details>';
   }
 
   function appHtml(x, first, left) {
@@ -185,7 +185,7 @@
     if (!t.length) return '';
     var g = '';
     return '<div class="pda-card"><h2 style="font-size:28px">Who the scholarships reach</h2><details><summary>Show totals</summary><p class="pda-small pda-muted" style="margin:6px 0 0">Writers can choose more than one, so columns add up to more than the number of applications.</p><table class="pda-tbl"><tr><th></th><th>Applied</th><th>Awarded</th><th>Booked</th></tr>' + t.map(function (r) {
-      var h = r.grp !== g ? '<tr class="pda-g"><td colspan="4">' + esc(g = r.grp) + '</td></tr>' : '';
+      var h = r.grp !== g ? '<tr class="pda-g"><td colspan="4">' + esc((g = r.grp) === 'BIPOC' ? 'Race and ethnicity' : g === 'Race' ? 'Also chose' : g) + '</td></tr>' : '';
       return h + '<tr><td>' + esc(r.label) + '</td><td>' + r.applied + '</td><td>' + r.awarded + '</td><td>' + r.booked + '</td></tr>';
     }).join('') + '</table></details></div>';
   }

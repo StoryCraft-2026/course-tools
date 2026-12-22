@@ -305,29 +305,11 @@
       e && e.focus()
      }, 50)
     }, h("spd-scrim").onclick = Y, h("spd-checkout").onclick = function() {
-     if (CN() && LV.on) {
-      Y(), c = Date.now() + 12e5;
-      var e = "";
-      l.pitches.length && LV.on && (e += "<p>When you continue, we hold " + (1 === l.pitches.length ? "this time" : "these " + l.pitches.length + " times") + " for you for 20 minutes while you pay.</p>"), l.member && LV.on && LSI() && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices apply to the email on your Academy membership.</p></div>'), l.member && !(LV.on && LSI()) && (e += '<div class="spd-memnote" style="margin:0 0 14px"><p>Member prices in your total apply once you sign in with your Academy account. Not a member? Join first and your member prices carry over.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join · $33/month</a></div>'), e += '<label for="spd-co-email" style="font-weight:700;font-size:14px">Email for your StoryCraft account</label><input id="spd-co-email" class="spd-field" type="email" placeholder="you@example.com" autocomplete="email"><p class="spd-co-note">Your bookings live in your StoryCraft account. Checkout creates one if you don\'t have one yet.</p>', z().forEach(function(t) {
-       var a = "p" === t.k ? t.a.name + " · " + R(new Date(t.p.time)) : "fb" === t.k ? "Live Pre-Read upgrade · " + t.a.name : "slam" === t.k ? "First Pages Slam page · " + R(SD(t.ev)) : "pif" === t.k ? "Pay it forward: scholarship pitches" : "panel" === t.ad.id ? t.ad.name + " · " + E(S(l.addons.panel)) : t.ad.name;
-       e += '<div class="spd-mini-row"><span>' + T(a) + "</span><span>" + (t.amt ? y(t.amt) : "Included") + "</span></div>"
-      }), e += '<div class="spd-total" style="margin-top:12px"><span>Total</span><span>' + y(U()) + "</span></div>", l.pitches.length && !l.addons.bundle && !l.addons.workshop && !l.addons.practice && (e += '<div class="spd-prep"><b>Walk in ready: add the Pitch Package</b><span>The self-paced pitching course plus a 30-minute practice session with a story coach before Pitch Day. ' + y(O(s.filter(function(e) {
-       return "bundle" === e.id
-      })[0])) + ", " + y(SV()) + ' less than buying them separately.</span><button class="spd-btn spd-btn-line spd-btn-sm" type="button" id="spd-prepadd">Add to my order</button></div>'), e += '<label class="spd-chk spd-chk-top" style="margin-top:16px"><input type="checkbox" id="spd-co-ai"><span><b>My pitch and pages are my own writing.</b> I won\'t share AI-generated work with Pitch Day agents.</span></label><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-co-coc"><span>I agree to the Pitch Days Code of Conduct.</span></label><details class="spd-cocin"><summary>Read the Code of Conduct</summary>' + COC() + "</details>", e += '<button class="spd-btn spd-btn-gold" type="button" id="spd-pay" style="width:100%;justify-content:center">Continue to secure checkout</button>', h("spd-m-checkout-title").textContent = l.pitches.length ? "Your times are on hold" : "Review your order", h("spd-m-checkout-body").innerHTML = e, LV.on && LVE(), h("spd-prepadd") && (h("spd-prepadd").onclick = function() {
-       l.addons.bundle = !0, j(), A("Pitch Package added"), h("spd-checkout").onclick()
-      }), B("spd-m-checkout"), clearInterval(p), p = setInterval(function() {
-       var e = h("spd-timer");
-       if (e) {
-        var t = Math.max(0, c - Date.now()),
-         a = Math.floor(t / 6e4),
-         s = Math.floor(t % 6e4 / 1e3);
-        e.textContent = a + ":" + (s < 10 ? "0" : "") + s, t || (clearInterval(p), e.textContent = "Hold released")
-       } else clearInterval(p)
-      }, 1e3), h("spd-pay").onclick = function() {
-       var e = h("spd-co-email").value.trim();
-       /^\S+@\S+\.\S+$/.test(e) ? h("spd-co-ai").checked && h("spd-co-coc").checked ? LC(e) : A("Check both boxes to continue") : A("Enter a valid email")
-      }
-     }
+     if (!CN() || !LV.on) return;
+     if (!h("spd-co-ai").checked || !h("spd-co-coc").checked) return CM('<div class="spd-note" style="background:#fbeaea">Check both boxes to continue.</div>');
+     LC()
+    }, h("spd-co-ai").onchange = h("spd-co-coc").onchange = function() {
+     CM("")
     }, h("spd-member-toggle").onchange = function() {
      F(this.checked)
     }, JB(), document.addEventListener("keydown", function(e) {
@@ -706,7 +688,7 @@
      var d = h("spd-member-cart");
      d && (d.onchange = function() {
       F(d.checked)
-     }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN() || !LV.on, h("spd-checkout").textContent = LV.on || !CN() ? "Check out" : "Checkout opens when agents are announced"
+     }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN() || !LV.on || LV.busy, LV.busy || (h("spd-checkout").textContent = LV.on || !CN() ? "Continue to secure checkout" : "Checkout opens when agents are announced"), h("spd-co-ok").hidden = !CN() || !LV.on, CN() || CM("")
     }(), h("spd-memnote").innerHTML = l.member ? b(!1) : "";
    SLR(), LVP();
    var t = CN();
@@ -817,7 +799,15 @@
    if (!window.fetch || !window.Promise) return;
    var m = SG("held");
    m && m.until > Date.now() && (LV.mine = m.slots || {});
-   LJ(LV.api + LTQ("?")).then(function(s) {
+   var paid = SG("paying") && Date.now() - SG("paying") < 864e5 ? KF("GET", "/api/cart").then(function(c) {
+    c.data && !(c.data.items || []).length && ["state", "cart", "held", "order"].forEach(function(k) {
+     SS(k, null)
+    });
+    SS("paying", null)
+   }).catch(function() {}) : Promise.resolve();
+   paid.then(function() {
+    return LJ(LV.api + LTQ("?"))
+   }).then(function(s) {
     if (!s || !s.ok) return;
     var on = s.events.filter(function(e) {
      return ("open" === e.status || "locked" === e.status) && GE(e.id)
@@ -839,8 +829,7 @@
     window.addEventListener("pageshow", function(e) {
      if (e.persisted) {
       LV.busy = !1;
-      var b = h("spd-pay");
-      b && (b.disabled = !1, b.textContent = "Continue to secure checkout");
+      j();
       LVL()
      }
     })
@@ -992,25 +981,42 @@
    })
   }
 
+  // The email of the StoryCraft account they're signed in to. Signed out: Kajabi's checkout asks for it.
   function LVE() {
-   var e = h("spd-co-email"),
-    v = SG("email");
-   e && v && !e.value && (e.value = v)
+   var u = window.Kajabi && window.Kajabi.currentSiteUser;
+   return LSI() && u.email ? String(u.email).toLowerCase() : ""
   }
 
   function CM(html) {
-   var b = h("spd-pay"),
-    m = h("spd-co-msg");
-   m || !b || ((m = document.createElement("div")).id = "spd-co-msg", m.setAttribute("role", "alert"), b.parentNode.insertBefore(m, b.nextSibling)), m && (m.innerHTML = html, m.scrollIntoView({
+   var m = h("spd-co-msg");
+   m.innerHTML = html, html && m.scrollIntoView({
     behavior: "smooth",
     block: "nearest"
-   }))
+   })
+  }
+
+  // What the checkout page shows beside each line of the order, by kind of item.
+  function COL() {
+   var o = {},
+    add = function(k, a, b) {
+     (o[k] = o[k] || []).push([a, b])
+    };
+   BL().forEach(function(b) {
+    var p = l.pitches[b.i0],
+     g = N(p.agent),
+     t = R(new Date(p.time)) + (b.n > 1 ? " · " + 15 * b.n + " minutes back-to-back" : "");
+    add("pitch", g.name, t), p.fb && add("preread", "With " + g.name, "Your query letter and first 5 pages, read ahead")
+   });
+   l.slam.forEach(function(v) {
+    add("slam", R(SD(v)), "Your first page, read to 3 agents")
+   });
+   return o
   }
 
   function CR() {
    var b = h("spd-co-reg");
    b && (b.onclick = function() {
-    F(!1), h("spd-checkout").onclick()
+    CM(""), F(!1), h("spd-checkout").onclick()
    })
   }
 
@@ -1077,12 +1083,13 @@
    }
   }
 
-  function LC(em) {
+  function LC() {
    if (LV.busy) return;
+   var em = LVE();
    var mem = l.member,
     sfx = mem ? "_member" : "";
    if (mem && !LSI()) return CM('<div class="spd-memnote" style="margin-top:14px"><p><b>Sign in to check out with member prices.</b> Member prices are for Academy members signed in to their StoryCraft account. Your cart is saved on this device while you sign in.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><button type="button" class="spd-btn spd-btn-line spd-btn-sm" id="spd-co-reg">Use regular prices</button></div>'), void CR();
-   var btn = h("spd-pay"),
+   var btn = h("spd-checkout"),
     items = [],
     held = null;
    BL().forEach(function(b) {
@@ -1101,7 +1108,6 @@
     return LV.events[e]
    });
    LV.busy = !0, btn.disabled = !0, btn.textContent = items.length ? "Holding your times…" : slam.length ? "Holding your Slam spot…" : "Opening checkout…", CM("");
-   SS("email", em);
    var cart = SG("cart");
    (items.length || slam.length ? LJ(LV.api, {
     method: "POST",
@@ -1110,7 +1116,7 @@
     },
     body: JSON.stringify({
      action: "hold",
-     email: em,
+     email: em || void 0,
      cart_token: cart || void 0,
      items: items,
      slam: slam,
@@ -1133,6 +1139,20 @@
     }
     l.addons.workshop && lines.push(LL("course" + sfx)), l.addons.practice && lines.push(LL("practice" + sfx)), l.addons.bundle && lines.push(LL("package" + sfx)), l.addons.wquery && lines.push(LL("written_query")), l.addons.wpages && lines.push(LL("written_pages")), l.pif && lines.push(LL("pay_it_forward"));
     btn.textContent = "Opening checkout…";
+    var names = [];
+    l.pitches.forEach(function(p) {
+     var x = N(p.agent).name;
+     names.indexOf(x) < 0 && names.push(x)
+    });
+    SS("order", {
+     at: Date.now(),
+     cart: held ? held.cart_token : "",
+     until: held ? new Date(held.expires_at).getTime() : 0,
+     n: items.length + slam.length,
+     who: names.length ? names.length < 3 ? names.join(" and ") : names.length + " agents" : slam.length ? "the First Pages Slam" : "",
+     lines: COL(),
+     test: LV.test || ""
+    });
     return KC(lines)
    }).then(function() {
     location.href = "/pitch-days-checkout"
@@ -1291,7 +1311,7 @@
   // Scholarship application: fill it in, confirm the email with a 6-digit code, send. Uses the same
   // sign-in as My Pitch Days, so a writer who is signed in there skips the code.
   var PBI = [
-   ["BIPOC", "BIPOC: race and ethnicity", ["Black or African American", "African or Afro-Caribbean", "Afro-Latinx", "Latinx or Hispanic", "Indigenous, Native American or Alaska Native", "First Nations, Métis or Inuit", "East Asian", "South Asian", "Southeast Asian", "Middle Eastern or North African", "Native Hawaiian or Pacific Islander", "Multiracial"]],
+   ["BIPOC", "Race and ethnicity", ["Black or African American", "African or Afro-Caribbean", "Afro-Latinx", "Latinx or Hispanic", "Indigenous, Native American or Alaska Native", "First Nations, Métis or Inuit", "East Asian", "South Asian", "Southeast Asian", "Middle Eastern or North African", "Native Hawaiian or Pacific Islander", "Multiracial", "White"]],
    ["LGBTQ+", "LGBTQ+", ["Lesbian", "Gay", "Bisexual", "Pansexual", "Queer", "Transgender", "Nonbinary or genderqueer", "Two-Spirit", "Asexual or aromantic", "Intersex", "Questioning"]],
    ["Disability", "Disability", ["Disabled", "Chronically ill", "Neurodivergent", "Deaf or hard of hearing", "Blind or low vision"]]
   ];
@@ -1308,10 +1328,10 @@
    name_required: "Add your name.",
    book_required: "Add your book's title and genre.",
    agents_required: "Choose at least one agent you'd like to pitch.",
-   blurb_short: "Tell us a little more about your book: at least 15 words.",
+   blurb_short: "Your blurb needs at least 15 words.",
    manuscript_required: "Tell us where your manuscript is.",
-   perspective_short: "Tell us, in a few sentences, what perspective your book brings.",
-   identity_required: "Choose at least one way you identify, or describe it in your own words.",
+   perspective_short: "This answer needs at least 10 words. A few sentences is best.",
+   identity_required: "Choose at least one way you identify, or describe it in your own words. These scholarships are for underrepresented writers, so if you chose White, add what else applies to you.",
    no_ai_required: "Check the box about your own writing."
   };
 
@@ -1411,9 +1431,9 @@
     }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p><fieldset class="spd-pbf"><legend>How many scholarship pitches would you like?</legend><div class="spd-idgrid"><label><input type="radio" name="spd-pb-n" value="1" checked><span>One</span></label><label><input type="radio" name="spd-pb-n" value="2"><span>Two</span></label></div></fieldset>' +
     '<fieldset class="spd-pbf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Tap them in order, first choice first. Tap again to remove one.</p><div id="spd-pb-ags"></div></fieldset>' +
     f("title", "Your book's title", 'maxlength="200"') + f("genre", "Genre and age category", 'maxlength="120" placeholder="Adult romantic fantasy"') + f("words", "Word count, or your best guess so far", 'inputmode="numeric" maxlength="12"') +
-    '<label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences. This is what we review applications on."></textarea><div class="spd-pbopt"><b>How you identify</b>Choose at least one, or describe it in your own words. We need this to track who our scholarships reach. Your answers stay with the StoryCraft team and are <b style="display:inline">never shared with agents or anyone else</b>.</div>' + PBI.map(group).join("") +
+    '<label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><p class="spd-hint" id="spd-pb-blurb-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences. This is what we review applications on."></textarea><p class="spd-hint" id="spd-pb-persp-c" aria-live="polite"></p><div class="spd-pbopt"><b>How you identify</b>Choose at least one, or describe it in your own words. We need this to track who our scholarships reach. Your answers stay with the StoryCraft team and are <b style="display:inline">never shared with agents or anyone else</b>.</div>' + PBI.map(group).join("") +
     '<p class="spd-pbpriv">We use your answers only to review your application and track who our scholarships reach.</p><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-pb-ai"><span>My pitch and pages are my own writing, not AI-generated.</span></label><p class="spd-pberr" id="spd-pb-err" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-go">Send my application</button></div>' +
-    '<div id="spd-pb-code" hidden><p class="spd-serif" style="font-size:26px">One last step</p><p>We emailed a 6-digit code to <b id="spd-pb-to"></b>. Enter it to send your application. It works for 10 minutes; check spam if you don\'t see it.</p>' + f("otp", "6-digit code", 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="display:block;font-size:24px;letter-spacing:6px;max-width:220px"') +
+    '<div id="spd-pb-code" hidden><p class="spd-serif" style="font-size:26px">One last step</p><p>We emailed a 6-digit code to <b id="spd-pb-to"></b>. Enter it to send your application. It works for 10 minutes; it comes from pitch@storycraftacademy.org, so check spam if you don\'t see it.</p>' + f("otp", "6-digit code", 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="display:block;font-size:24px;letter-spacing:6px;max-width:220px"') +
     '<p class="spd-pberr" id="spd-pb-err2" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-verify">Send my application</button><p style="margin-top:14px"><button type="button" class="spd-pblink" id="spd-pb-again">Send a new code</button> &nbsp;·&nbsp; <button type="button" class="spd-pblink" id="spd-pb-back">Back to my application</button></p></div>';
    B("spd-m-pb");
 
@@ -1429,8 +1449,18 @@
     },
     err = function(t, focus, two) {
      h(two ? "spd-pb-err2" : "spd-pb-err").textContent = t || "";
-     var x = focus && h("spd-pb-" + focus);
-     x && x.focus();
+     var x = focus && h("spd-pb-" + focus),
+      old = box.querySelector(".spd-pbnear");
+     old && old.parentNode.removeChild(old);
+     if (x && t && !two) { // the same message right under the box that needs fixing
+      var near = document.createElement("p"),
+       after = h("spd-pb-" + focus + "-c") || x.closest("label.spd-chk") || x;
+      near.className = "spd-pberr spd-pbnear", near.textContent = t, after.parentNode.insertBefore(near, after.nextSibling), h("spd-pb-err").textContent = ""
+     }
+     x && (x.focus(), x.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+     }));
      return !1
     },
     text = function(d) {
@@ -1439,6 +1469,18 @@
     label = function(b, on, t) {
      busy = on, b.disabled = on, b.textContent = t
     };
+
+   function count() {
+    [
+     ["blurb", 15],
+     ["persp", 10]
+    ].forEach(function(c) {
+     var n = words(V(c[0])),
+      el = h("spd-pb-" + c[0] + "-c");
+     el.textContent = n >= c[1] ? "✓ " + n + " words" + ("blurb" === c[0] && n > 150 ? " · a little long" : "") : "At least " + c[1] + " words" + (n ? " · " + n + " so far" : ""), el.style.color = n >= c[1] ? "#18656E" : ""
+    })
+   }
+   count(), h("spd-pb-blurb").oninput = h("spd-pb-persp").oninput = count;
 
    function agents() {
     h("spd-pb-by").textContent = "Apply by " + PBD(h("spd-pb-ev").value) + ".";
@@ -1484,7 +1526,9 @@
    }
 
    function problem() {
-    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : !Object.keys(who()).length ? err(PBE.identity_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
+    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : !Object.keys(who()).filter(function(k) {
+     return "BIPOC" !== k || "White" !== who().BIPOC.join()
+    }).length ? err(PBE.identity_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
    }
 
    function form(on) {

@@ -17,7 +17,7 @@
   };
   var TZS = [['America/New_York', 'Eastern'], ['America/Chicago', 'Central'], ['America/Denver', 'Mountain'], ['America/Phoenix', 'Arizona'], ['America/Los_Angeles', 'Pacific'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['America/Toronto', 'Toronto'], ['Europe/London', 'London'], ['Europe/Dublin', 'Dublin'], ['Europe/Paris', 'Central Europe'], ['Australia/Sydney', 'Sydney']];
 
-  var S = { session: null, data: null, tab: 'days', edit: null, sched: {}, email: '', step: 'email', busy: false, tz: null, prof: null };
+  var S = { session: null, data: null, tab: 'days', edit: null, sched: {}, card: null, email: '', step: 'email', busy: false, tz: null, prof: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -72,11 +72,11 @@
   }
 
   // ---- api ------------------------------------------------------------------------------------
-  function api(action, body) {
+  function api(action, body, fn) {
     body = body || {};
     body.action = action;
     if (S.session && !body.email) body.token = S.session.token;
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    return fetch(fn ? API.replace(/[^\/]+$/, fn) : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); })
       .catch(function () { return { ok: false, error: 'network' }; })
       .then(function (d) {
@@ -101,7 +101,12 @@
     name_required: 'Add your name.',
     bad_image: "That file isn't a photo we can use. Try a JPG or PNG.",
     too_large: 'That photo is too big. Try a smaller one.',
-    bad_request: "Something in that change didn't look right. Reload the page and try again."
+    bad_request: "Something in that change didn't look right. Reload the page and try again.",
+    too_early: 'This scorecard opens when the pitch starts.',
+    incomplete: 'Tap one answer in each row to finish.',
+    title_required: 'Add the title of the second book.',
+    report_sent: 'This writer already has their Pitch Report, so this scorecard can’t change. Email pitch@storycraftacademy.org if something is wrong.',
+    not_found: 'We couldn’t find that pitch. Reload the page and try again.'
   };
   function errText(d) {
     if (!d) return ERR.server;
@@ -402,8 +407,77 @@
     return out.join(' &nbsp;·&nbsp; ');
   }
 
+  // -- scorecards --
+  var Q = [
+    ['hook', 'Hook', 'Could you tell what the book is and what makes it different?', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], '1 = I couldn’t tell what the book is · 4 = I could pitch it to an editor'],
+    ['stakes', 'Stakes and conflict', '', [['clear', 'Clear'], ['partly', 'Partly clear'], ['unclear', 'Unclear']]],
+    ['comps', 'Comps', '', [['on_target', 'On target'], ['dated', 'Dated'], ['too_big', 'Too big'], ['missing', 'Missing']]],
+    ['category', 'Category, genre and word count', 'Tap any that apply, or Fine', [['fine', 'Fine'], ['words', 'Word count out of range'], ['genre', 'Genre unclear'], ['age', 'Age category unclear']]],
+    ['fit', 'Fit for my list', '', [['fits', 'Fits my list'], ['strong', 'Strong, not for my list'], ['not_ready', 'Not ready yet']]],
+    ['next', 'Next step', 'If you ask for pages, the writer sees your submission instructions from your profile', [['full', 'Send the full'], ['partial', 'Send a partial'], ['query', 'Query me with pages'], ['none', 'No request']]]
+  ];
+  function lab(k, v) { var q = Q.filter(function (x) { return x[0] === k; })[0]; return v === 'na' ? 'N/A' : (q[3].filter(function (o) { return o[0] === v; })[0] || ['', v])[1]; }
+  function cardOf(ev, wk, n) { return (ev.cards || []).filter(function (c) { return c.wk === wk && c.n === n; })[0]; }
+
+  function scoreHtml(ev, t, b, n, asksTitle) {
+    var id = ev.id + '|' + b.wk + '|' + n, c = cardOf(ev, b.wk, n), open = S.card && S.card.id === id;
+    if (open) return cardForm(b, n, asksTitle, c);
+    if (c) return '<div class="apo-scd"><b>✓ Scored' + (n === 2 ? ': ' + esc(c.title || 'second book') : '') + '</b> <span class="apo-muted">Hook ' + esc(lab('hook', c.a.hook)) + ' · ' + esc(lab('next', c.a.next)) + '</span>' +
+      (c.sent ? '<span class="apo-muted"> · in the writer’s Pitch Report</span>' : ' <button type="button" class="apo-link apo-noprint" data-apo-score="' + esc(id) + '" data-t="' + esc(t) + '">Change</button>') + '</div>';
+    if (!b.score) return '';
+    return '<div class="apo-actions apo-noprint" style="margin-top:8px"><button type="button" class="apo-btn ' + (n === 1 ? 'apo-gold' : 'apo-line') + ' apo-sm" data-apo-score="' + esc(id) + '" data-t="' + esc(t) + '">' + (n === 1 ? 'Score this pitch' : 'Score a second book') + '</button></div>';
+  }
+
+  function cardForm(b, n, asksTitle, c) {
+    var a = S.card.a, h = '<div class="apo-form" id="apo-card"><h4>' + (c ? 'Change this scorecard' : n === 2 ? 'Second book' : 'Your scorecard') + '</h4>' +
+      (asksTitle ? '<div class="apo-f"><label for="apo-sc-title">Title of the second book</label><input class="apo-in" id="apo-sc-title" maxlength="200" value="' + esc(a.title || '') + '"></div>' : '');
+    Q.forEach(function (q) {
+      var v = a[q[0]], opts = q[3].concat(S.card.beginner && q[0] !== 'next' ? [['na', 'N/A']] : []);
+      h += '<div class="apo-q"><div class="apo-lbl" id="apo-q-' + q[0] + '">' + q[1] + '</div>' + (q[2] ? '<p class="apo-help" style="margin:0 0 6px">' + q[2] + '</p>' : '') + '<div class="apo-os" role="group" aria-labelledby="apo-q-' + q[0] + '">' +
+        opts.map(function (o) { return '<button type="button" class="apo-o" data-apo-ans="' + q[0] + '" data-v="' + o[0] + '" aria-pressed="' + (q[0] === 'category' ? (v || []).indexOf(o[0]) >= 0 : v === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' + (q[4] ? '<p class="apo-help" style="margin:6px 0 0">' + q[4] + '</p>' : '') + '</div>';
+    });
+    h += '<div class="apo-f"><label for="apo-sc-work">One thing that’s working</label><input class="apo-in" id="apo-sc-work" maxlength="600" value="' + esc(a.work || '') + '"></div>' +
+      '<div class="apo-f"><label for="apo-sc-fix">One thing to change before querying</label><input class="apo-in" id="apo-sc-fix" maxlength="600" value="' + esc(a.fix || '') + '"></div>' +
+      (S.card.beginner ? '<p class="apo-help">This writer is a true beginner. Use N/A for anything you didn’t cover.</p>' : '');
+    return h + '<div class="apo-msg" id="apo-m-card" role="alert"></div><div class="apo-actions" style="margin-top:12px"><button type="button" class="apo-btn apo-gold" data-apo="save-card">Save scorecard</button><button type="button" class="apo-btn apo-line" data-apo="cancel-card">Cancel</button></div></div>';
+  }
+
+  function keepCard() { ['title', 'work', 'fix'].forEach(function (k) { var el = $('apo-sc-' + k); if (el) S.card.a[k] = el.value; }); }
+  function openCard(id, t) {
+    var p = id.split('|'), ev = S.data.events.filter(function (e) { return e.id === p[0]; })[0], c = cardOf(ev, p[1], +p[2]);
+    var mine = slotsOf(ev).filter(function (s) { return s.b && s.b.wk === p[1]; });
+    S.card = { id: id, ev: p[0], n: +p[2], t: t, beginner: mine.some(function (s) { return s.b.beginner; }), a: c ? JSON.parse(JSON.stringify(c.a)) : {} };
+    if (c && c.title) S.card.a.title = c.title;
+    renderDays();
+    var el = $('apo-card'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function saveCard(btn) {
+    keepCard();
+    var a = S.card.a, miss = Q.filter(function (q) { return q[0] === 'category' ? !(a.category || []).length : !a[q[0]]; })[0];
+    if (miss) return msg('apo-m-card', 'Still to answer: ' + miss[1] + '.');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    api('save_score', { event: S.card.ev, t: S.card.t, n: S.card.n, answers: a }, 'scorecards').then(function (d) { return d.ok ? api('me') : d; }).then(function (d) {
+      if (!d.ok) { btn.disabled = false; btn.textContent = 'Save scorecard'; return msg('apo-m-card', errText(d)); }
+      S.card = null; var y = window.scrollY; setData(d); renderDays(); window.scrollTo(0, y); toast('Scorecard saved');
+    });
+  }
+
+  // -- Pitch Day Report: who the agent asked for pages --
+  function reportHtml(ev) {
+    var cs = ev.cards || []; if (!cs.length) return '';
+    var yes = cs.filter(function (c) { return /full|partial|query/.test(c.a.next); }), no = cs.filter(function (c) { return yes.indexOf(c) < 0; });
+    var line = function (c) { return [c.genre, c.words ? Number(c.words).toLocaleString('en-US') + ' words' : ''].filter(Boolean).join(' · '); };
+    return '<div class="apo-panel"><h3 style="font-size:24px;margin-bottom:4px">Your Pitch Day Report</h3><p class="apo-small apo-muted">Built from your scorecards. We email you a copy when your last one is in.</p>' +
+      (yes.length ? yes.map(function (c) {
+        return '<div class="apo-pkt"><span class="apo-tag">' + esc({ full: 'Full requested', partial: 'Partial requested', query: 'Query with pages' }[c.a.next]) + '</span><h4>' + esc(c.title || 'Untitled') + '</h4><p>' + esc(c.name || 'Writer') + ' · <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (line(c) ? '<br>' + esc(line(c)) : '') + '</p>' + (c.logline ? '<p>' + esc(c.logline) + '</p>' : '') +
+          (c.a.work || c.a.fix ? '<p><span class="apo-k">Your note</span>' + esc([c.a.work, c.a.fix].filter(Boolean).join(' / ')) + '</p>' : '') + '</div>';
+      }).join('') : '<p>No requests so far.</p>') +
+      (no.length ? '<div class="apo-sub" style="margin-top:16px">No request this time</div><p class="apo-small">' + no.map(function (c) { return esc((c.title || 'Untitled') + ', ' + (c.name || 'writer')); }).join('<br>') + '</p>' : '') + '</div>';
+  }
+
   function schedHtml(ev) {
-    var tz = S.tz, h = '<div class="apo-panel apo-sched">';
+    var tz = S.tz, h = '<div class="apo-panel apo-sched">', times = {}, books = {}, seen = {};
+    slotsOf(ev).forEach(function (s) { if (s.b && s.b.wk) { times[s.b.wk] = (times[s.b.wk] || 0) + 1; var k = s.b.w && s.b.w.title; if (k) { books[s.b.wk] = books[s.b.wk] || []; if (books[s.b.wk].indexOf(k) < 0) books[s.b.wk].push(k); } } });
     if (!ev.packets_open) h += '<p class="apo-small apo-muted">Writer packets (name, book, logline, comps, bio) open here on ' + esc(longDate(ev.packets_at, tz)) + ', five days before Pitch Day. Until then you can see which times are booked.</p>';
     else h += '<div class="apo-actions apo-noprint" style="margin-bottom:8px"><button type="button" class="apo-btn apo-line apo-sm" data-apo="print">Print packets</button></div>';
     [ev.day1, ev.day2].forEach(function (day) {
@@ -429,6 +503,11 @@
               (!w.title && !w.logline ? '<p class="apo-muted">This writer hasn’t added their book details yet.</p>' : '') + '</div>';
           }
           prevKey = w ? w.key : null;
+          if (w) { // one scorecard per writer; a second one when they had more than one time
+            var k = seen[b.wk] = (seen[b.wk] || 0) + 1;
+            if (k === 1) row += scoreHtml(ev, s.t, b, 1);
+            if (k === times[b.wk] && k > 1 && (cardOf(ev, b.wk, 1) || (books[b.wk] || []).length > 1)) row += scoreHtml(ev, s.t, b, 2, (books[b.wk] || []).length < 2);
+          }
         } else {
           prevKey = null;
           row += s.s === 'break' ? '<span class="apo-st-break">Break</span>' : s.s === 'blocked' ? '<span class="apo-st-blocked">Not open to writers</span>' : '<span class="apo-st-open">Open</span>';
@@ -437,8 +516,8 @@
       });
       if (di.cap && di.cap < di.pitches) h += '<p class="apo-small apo-muted" style="margin-top:6px">Your cap is ' + di.cap + ' pitches, so once ' + di.cap + ' are booked the rest of the day closes.</p>';
     });
-    h += '<p class="apo-small apo-muted" style="margin-top:14px">Scorecards open on Pitch Day: under each writer there’ll be a Score this pitch button.</p>';
-    return h + '</div>';
+    h += '<p class="apo-small apo-muted" style="margin-top:14px">Each writer gets a <b>Score this pitch</b> button when their time starts. It takes about a minute, and your answers go into their Pitch Report.</p>';
+    return h + '</div>' + reportHtml(ev);
   }
 
   // -- Profile tab --
@@ -571,7 +650,7 @@
   });
 
   root.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-apo],[data-apo-tab],[data-apo-edit],[data-apo-sched],[data-apo-day],[data-apo-hr],[data-apo-cap],[data-apo-brk],[data-apo-g],[data-apo-rmsec]');
+    var t = e.target.closest('[data-apo],[data-apo-tab],[data-apo-edit],[data-apo-sched],[data-apo-day],[data-apo-hr],[data-apo-cap],[data-apo-brk],[data-apo-g],[data-apo-rmsec],[data-apo-score],[data-apo-ans]');
     if (!t) return;
     var a = t.getAttribute('data-apo');
     if (a === 'resend') { S.step = 'email'; renderSignIn(); sendCode(); return; }
@@ -579,6 +658,18 @@
     if (a === 'reload') { load(); return; }
     if (a === 'signout') { api('sign_out'); saveSession(null); S.session = null; S.data = null; S.edit = null; S.step = 'email'; renderSignIn('You’re signed out on this device.'); return; }
     if (a === 'print') { window.print(); return; }
+    if (a === 'save-card') { saveCard(t); return; }
+    if (a === 'cancel-card') { S.card = null; renderDays(); return; }
+    if (t.hasAttribute('data-apo-score')) { openCard(t.getAttribute('data-apo-score'), t.getAttribute('data-t')); return; }
+    if (t.hasAttribute('data-apo-ans')) {
+      var qk = t.getAttribute('data-apo-ans'), qv = t.getAttribute('data-v'), ca = S.card.a;
+      if (qk === 'category') {
+        var cur = ca.category || [], at = cur.indexOf(qv);
+        ca.category = qv === 'fine' || qv === 'na' ? [qv] : at >= 0 ? cur.filter(function (x) { return x !== qv; }) : cur.filter(function (x) { return x !== 'fine' && x !== 'na'; }).concat(qv);
+      } else ca[qk] = qv;
+      [].forEach.call(t.parentNode.children, function (o) { var v = o.getAttribute('data-v'); o.setAttribute('aria-pressed', String(qk === 'category' ? ca.category.indexOf(v) >= 0 : ca[qk] === v)); });
+      msg('apo-m-card', ''); return;
+    }
     if (a === 'cancel-edit') { S.edit = null; renderDays(); return; }
     if (a === 'save-event') { saveEvent(false); return; }
     if (a === 'withdraw') { if (window.confirm('Withdraw from this Pitch Day? Your hours will be removed. You can sign up again until the schedule locks.')) saveEvent(true); return; }
@@ -621,7 +712,7 @@
   root.addEventListener('change', function (e) {
     var t = e.target;
     if (t.hasAttribute('data-apo-soc')) { t.value = SCSocials.clean(t.getAttribute('data-apo-soc'), t.value); renderPreview(); return; }
-    if (t.id === 'apo-tz') { S.tz = t.value; renderDays(); return; }
+    if (t.id === 'apo-tz') { if (S.card) keepCard(); S.tz = t.value; renderDays(); return; }
     if (t.id === 'apo-photo-in') { uploadPhoto(t.files && t.files[0]); t.value = ''; return; }
     if (t.hasAttribute('data-apo-opt')) { S.edit.opts[t.getAttribute('data-apo-opt')] = t.checked; return; }
     if (t.hasAttribute('data-apo-ex')) { S.edit.opts.extras[t.getAttribute('data-apo-ex')] = t.checked; return; }
