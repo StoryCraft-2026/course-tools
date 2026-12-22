@@ -546,7 +546,7 @@
       });
       if (di.cap && di.cap < di.pitches) h += '<p class="apo-small apo-muted" style="margin-top:6px">Your cap is ' + di.cap + ' pitches, so once ' + di.cap + ' are booked the rest of the day closes.</p>';
     });
-    h += '<p class="apo-small apo-muted" style="margin-top:14px">Each writer gets a <b>Score this pitch</b> button when their time starts. It takes about a minute, and your answers go into their Pitch Report.</p>';
+    h += '<p class="apo-small apo-muted" style="margin-top:14px">Each writer gets a <b>Score this pitch</b> button when their time starts. It takes about a minute, and your answers go into their Pitch Report. Each day’s scorecards are due within 24 hours of your last pitch that day.</p>';
     return h + '</div>' + reportHtml(ev);
   }
 

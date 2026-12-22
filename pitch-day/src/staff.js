@@ -52,7 +52,12 @@ var SCDesk = (function () {
         n = conf.filter(function (a) { return a.pay.pitches && !a.producer; }).length; add(n, 'agents', '<b>' + pl(n, 'agent') + '</b> without a producer');
       }
       if (near < 14) { n = d.writers.filter(missing).length; add(n, 'writers', '<b>' + pl(n, 'writer') + '</b> with details or files missing'); }
-    } else {
+    }
+    var last = {}, open = {};
+    d.schedule.forEach(function (b) { var k = b.agent + dayOf(b.t); last[k] = Math.max(last[k] || 0, +new Date(b.t) + 9e5); if (!b.scored && b.checkin !== 'no_show') (open[k] = open[k] || []).push(b.agent_name); });
+    var late = Object.keys(open).filter(function (k) { return last[k] + 864e5 < Date.now(); }).map(function (k) { return open[k][0]; }).filter(function (x, i, l) { return l.indexOf(x) === i; });
+    add(late.length, 'schedule', 'Scorecards past the 24-hour deadline: <b>' + esc(late.join(', ')) + '</b>');
+    if (e.over) {
       n = d.schedule.filter(function (b) { return !b.scored && b.checkin !== 'no_show'; }).length; add(n, 'schedule', '<b>' + pl(n, 'pitch', 'pitches') + '</b> without a scorecard');
       n = d.agents.filter(function (a) { return unpaid(a) > 0; }).length; add(n, 'pay', '<b>' + pl(n, 'agent') + '</b> to pay by ' + esc(dayName(e.pay_on, { month: 'long', day: 'numeric' })));
     }
