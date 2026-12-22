@@ -124,7 +124,8 @@
      beg: !1,
      date: "2027-05",
      member: !1,
-     filter: "All"
+     age: "",
+     genre: ""
     },
     c = null,
     p = null,
@@ -132,7 +133,12 @@
     h = function(e) {
      return document.getElementById(e)
     },
-    m = ["All", "Adult", "New Adult", "Young Adult", "Middle Grade", "Fantasy", "Sci-Fi", "Mystery", "Thriller", "Horror", "Historical", "Romance", "Magical Realism", "Women's Fiction", "Nonfiction"],
+    // The same lists agents tick on their sign-up form and in the Agent Portal.
+    m = {
+     age: ["Picture Book", "Middle Grade", "Young Adult", "New Adult", "Adult"],
+     Fiction: ["Fantasy", "Romantasy", "Science Fiction", "Speculative", "Horror", "Thriller", "Suspense", "Mystery", "Crime", "Romance", "Rom-Com", "Historical", "Literary", "Upmarket / Book Club", "Women's Fiction", "Contemporary", "Magical Realism", "Dark Academia", "Retellings", "Graphic Novel", "LGBTQ+"],
+     Nonfiction: ["Memoir", "Narrative Nonfiction", "True Crime", "History", "Self-Help", "Business", "Health & Wellness", "Pop Culture", "Science"]
+    },
     f = [{
      who: "Agent A",
      hook: 4,
@@ -310,43 +316,41 @@
      LC()
     }, h("spd-co-ai").onchange = h("spd-co-coc").onchange = function() {
      CM("")
-    }, h("spd-member-toggle").onchange = function() {
-     F(this.checked)
     }, JB(), document.addEventListener("keydown", function(e) {
      "Escape" === e.key && (G(), Y())
     }),
     function e() {
-     var t = h("spd-filters");
-     t.innerHTML = "", m.forEach(function(a) {
-      var s = document.createElement("button");
-      s.type = "button", s.className = "spd-chip", s.textContent = a, s.setAttribute("aria-pressed", l.filter === a), s.onclick = function() {
-       l.filter = a, e(), P()
-      }, t.appendChild(s)
-     })
+     h("spd-ages").innerHTML = [""].concat(m.age).map(function(a) {
+      return '<button type="button" class="spd-chip" data-spd-age="' + a + '" aria-pressed="' + (l.age === a) + '">' + (a || "All ages") + "</button>"
+     }).join("");
+     h("spd-genre").innerHTML = '<option value="">All genres</option>' + ["Fiction", "Nonfiction"].map(function(g) {
+      return '<optgroup label="' + g + '">' + m[g].map(function(x) {
+       return '<option value="' + T(x) + '">' + T(x) + "</option>"
+      }).join("") + "</optgroup>"
+     }).join("");
+     h("spd-ages").onclick = function(ev) {
+      var b = ev.target.closest("[data-spd-age]");
+      b && (l.age = b.getAttribute("data-spd-age"), FS(), P())
+     };
+     h("spd-genre").onchange = function() {
+      l.genre = this.value, P()
+     }
     }(), t = h("spd-faq"), [
-     ["Do I need to buy a conference ticket?", "No. You pay $49 per pitch time ($44 for Academy members) and add only the prep you want. There is no registration fee."],
-     ["How does a pitch time work?", "Each time is 15 minutes. Join the StoryCraft Zoom at your start time: a producer checks your camera and mic in the green room, then moves you into your agent's room for 10 minutes. Keep your pitch to 5 minutes or less and use the rest for the agent's questions and feedback."],
-     ["Can I book more than one time with the same agent?", "Yes, if the times are back-to-back. Book two or more in a row to pitch a second book, or to talk through questions beyond the book you're pitching. Each time is $49 ($44 for members), and you still keep each pitch to 5 minutes or less."],
-     ["I'm brand new to this. Are StoryCraft Pitch Days for me?", "Yes. If you've never pitched an agent, or your manuscript isn't finished yet, you're a true beginner. Turn on \"Only show agents open to true beginners\" above the agent board. When you book one of those agents, tick \"I'm a true beginner\" in your cart, and the agent will treat your time as practice or a conversation instead of a full pitch. Still drafting? The Storymetrics Six-Month Novel Lab (storycraftacademy.org/novel-lab) takes you through finishing the book."],
-     ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days and add your book details: title, genre, word count, logline, two comps and a short bio. Every agent you meet sees them before your time, so they come in prepared. If you choose a Live Pre-Read session, you upload your query letter and first 5 pages there too. If the draft isn't there yet, start with the Storymetrics Six-Month Novel Lab. If the book is ready and the pitch isn't, add a practice session with a story coach."],
-     ["What is My Pitch Days?", "Your Pitch Days page inside your StoryCraft account. Sign in on any device to see your upcoming times, change your schedule, update your book details and watch the welcome video, which walks you through the day and how to pitch well."],
-     ["What is the First Pages Slam?", "A live panel on Saturdays at 9:00 AM Pacific. A moderator reads submitted first pages aloud to three agents, and each agent says where they'd stop reading and why. Watching is free with any Pitch Day booking. Submitting your first page is $24, and only 10 pages are read at each Slam. No pitches run from 8:45 to 10:15 AM Pacific on Saturdays, so everyone can watch."],
-     ["Do you offer free pitch times?", "Yes. Each day of a Pitch Day weekend has 10 scholarship spots, and any writer can apply. We especially encourage applications from writers whose voices are underrepresented in publishing, such as BIPOC, LGBTQ+ and disabled writers. Apply on this page for the Friday or the Saturday. Each scholarship is one free pitch. Our team reads every complete application, decides based on the answers you give and emails you either way. The form also has optional questions about how you identify. We use those only as data on who our scholarships reach. Reviewers don't see them, and they aren't part of the decision. Agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day. If you're approved, you choose your agent and time in My Pitch Days, first come, first served."],
-     ["How does the Pitch Report work?", "After each meeting, the agent completes a short scorecard: hook, stakes, comps, genre and word count, one thing that works, one thing to change, and their next step. You get one combined report within 48 hours."],
-     ["Can I get feedback instead of pitching?", "Yes. Hate having to perform on the spot? Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report."],
-     ["Can I pitch on more than one weekend?", "Yes. StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and November 12-13. Switch weekends at the top of the agent board. Each one has its own agents and times, and everything goes in one cart."],
-     ["Will agents put my pages into AI?", "No. Every agent we work with has committed not to put writers' query letters, pages or pitches into AI tools. It's part of their agreement with us. We ask the same of writers: at checkout, you confirm the work you share is your own and not AI-generated."],
-     ["Will an agent request my manuscript?", "Maybe, but no one can promise that. Either way, you get a Pitch Report with the agent's notes."],
-     ["What if an agent passes?", "Agents' decisions are final. Please don't email an agent asking them to reconsider. It isn't welcome in the industry. Take their notes from your Pitch Report into your next draft. If the book needs work, the report points you to the Storymetrics Six-Month Novel Lab. If the pitch does, it points you to a practice session with a story coach."],
-     ["Can I reschedule?", "Yes, if other times are open, until your schedule locks 7 days before Pitch Day. Sign in to My Pitch Days and pick another open time, another agent or another Pitch Day."],
-     ["What is your cancellation policy?", "If you cancel, pitch times aren't refundable, but your credit isn't lost. Until your schedule locks 7 days before Pitch Day, move it to a different agent or the next Pitch Day from My Pitch Days. If your agent cancels at any time, you get a full refund for that time."],
+     ["What am I paying for?", "You pay $49 per pitch ($44 for Academy members) and add only the prep you want. There's no registration fee and no conference ticket. Every pitch includes ten minutes with the agent, their answer on the call about whether they want pages, and a Pitch Report, whatever they decide. Every agent works at an established agency with a public submission page and a track record of sales."],
+     ["Will an agent request my manuscript?", "Maybe, but no one can promise that. The agent tells you yes or no on the call, and their decision is final, so please don't email asking them to reconsider. Take the notes from your Pitch Report into your next draft. If the book needs work, the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> takes you through it. If the pitch does, book a <a href=\"#spd-addons\">practice session with a story coach</a>."],
+     ["How does a pitch time work?", "Each time is 15 minutes. Join the StoryCraft Zoom at your start time: a producer checks your camera and mic in the green room, then moves you into your agent's room for 10 minutes. Keep your pitch to 5 minutes or less and use the rest for questions and feedback. To pitch a second book or talk longer, book back-to-back times with the same agent. Each time is $49 ($44 for members)."],
+     ["Can I get feedback instead of pitching?", "Yes. Add a Live Pre-Read session to any pitch in your cart (+$25). Send your query letter and first 5 pages ahead, and use your time with the agent for feedback and a request decision. You still get a Pitch Report."],
+     ["I'm brand new to this. Are StoryCraft Pitch Days for me?", "Yes. If you've never pitched an agent, or your manuscript isn't finished yet, you're a true beginner. Turn on \"Only show agents open to true beginners\" above the agent board, then tick \"I'm a true beginner\" in your cart. The agent will treat your time as practice or a conversation instead of a full pitch. You can also try your pitch out first in a <a href=\"#spd-addons\">practice session with a story coach</a>. Still drafting? The <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a> takes you through finishing the book."],
+     ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days on any device and add your title, genre, word count, logline, two comps and a short bio. Your agents see them before you meet. My Pitch Days is also where you change times, upload pages for a Live Pre-Read or the First Pages Slam, and watch the welcome video. If the draft isn't there yet, start with the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a>. If the book is ready and the pitch isn't, add a <a href=\"#spd-addons\">practice session</a>."],
+     ["How do scholarship pitches work?", "Each Pitch Day weekend has 10 free pitch credits, one per writer, and any writer can <button type=\"button\" class=\"spd-linkbtn\" data-spd-pb>apply</button>. Our team reads every complete application, decides based on the answers you give about your book, your experience and cost, and emails you either way. The form has optional questions about how you identify. We use those only as data on who our scholarships reach: reviewers don't see them, and they aren't part of the decision. If you're chosen, you have 7 days to use your credit with any agent who has a scholarship opening, on either day. We hold times for scholarship writers, so there's always one to book. Agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day."],
+     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16 and November 12-13. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
+     ["What is your cancellation policy?", "Pitches aren't refundable, but you can use them another way. Until your schedule locks 7 days before Pitch Day, sign in to My Pitch Days to pick another open time, switch to another agent or save your pitch as a credit for a later Pitch Day. Credits are good for 12 months from purchase."],
      ["What if an agent cancels?", "If your agent cancels at any time, even on the day, you get a full refund for that time. We email you right away, and you ask for the refund in My Pitch Days. If you'd rather keep your pitch, you can use it as credit for another agent or Pitch Day instead."],
-     ["Who will I meet besides the agents?", "Every booking includes the StoryCraft Writers Collective, with dedicated Pitch Day forums and group pitching hours. Practice your pitch with other writers before the day, compare notes after and post your requests."],
-     ["Is there a code of conduct?", "Yes. It covers writers, agents and our team, and everyone agrees to it before they take part. You can read it in the Straight Answers section of this page."],
-     ["What time zone are the times in?", "Times on this page are shown in your own time zone, set by your device. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days. The First Pages Slam starts at 9:00 AM Pacific on Saturdays."]
+     ["Will agents put my pages into AI?", "No. Every agent we work with has committed not to put writers' query letters, pages or pitches into AI tools. It's part of their agreement with us. We ask the same of writers: at checkout, you confirm the work you share is your own and not AI-generated."],
+     ["Is there a code of conduct?", "Yes. It covers writers, agents and our team, and everyone agrees to it before they take part. <button type=\"button\" class=\"spd-linkbtn\" data-spd-open=\"spd-m-coc\">Read the Pitch Days Code of Conduct</button>."]
     ].forEach(function(e, a) {
      var s = document.createElement("div");
-     s.className = "spd-q", s.innerHTML = '<button type="button" aria-expanded="false" aria-controls="spd-a' + a + '">' + T(e[0]) + '</button><div class="spd-a" id="spd-a' + a + '">' + T(e[1]) + "</div>", s.querySelector("button").onclick = function() {
+     s.className = "spd-q", s.innerHTML = '<button type="button" aria-expanded="false" aria-controls="spd-a' + a + '">' + T(e[0]) + '</button><div class="spd-a" id="spd-a' + a + '">' + e[1] + "</div>", s.querySelector("button").onclick = function() {
       this.setAttribute("aria-expanded", "true" !== this.getAttribute("aria-expanded"))
      }, t.appendChild(s)
     }), h("spd-dates").innerHTML = EV.map(function(e) {
@@ -370,6 +374,10 @@
 
   function b(e) {
    return '<div class="spd-memnote"><p><b>Already a member?</b> Sign in to get these prices at checkout.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a><a class="spd-btn spd-btn-line spd-btn-sm" href="' + r + '" target="_blank" rel="noopener">Join the Academy</a></div>'
+  }
+
+  function bm() {
+   return '<div class="spd-memnote"><p><b>Already a member?</b> Sign in to get these prices at checkout.</p><a class="spd-btn spd-btn-gold spd-btn-sm" href="' + d + '">Sign in</a></div>'
   }
 
   function y(e) {
@@ -477,14 +485,45 @@
    })
   }
 
+  // Does this agent take the chosen age category and genre? An agent who hasn't ticked any age still shows,
+  // unless they marked the chosen one as not for them.
+  function FM(g) {
+   var y = g.takes;
+   if (l.beg && !g.beginner) return !1;
+   if (l.age && y.indexOf(l.age) < 0 && (g.passes.indexOf(l.age) > -1 || m.age.some(function(x) {
+     return y.indexOf(x) > -1
+    }))) return !1;
+   return !l.genre || y.indexOf(l.genre) > -1
+  }
+
+  function FS() {
+   [].forEach.call(h("spd-ages").children, function(b) {
+    b.setAttribute("aria-pressed", b.getAttribute("data-spd-age") === l.age)
+   }), h("spd-genre").value = l.genre
+  }
+
   function P() {
-   a.forEach(function(e) {
+   var on = l.age || l.genre || l.beg,
+    now = q(l.date),
+    hit = now.filter(FM),
+    f = h("spd-found");
+   now.forEach(function(e) {
     var t = h("spd-ag-" + e.id);
-    if (t) {
-     var a = ("All" === l.filter || e.tags.indexOf(l.filter) > -1) && (!l.beg || e.beginner);
-     t.classList.toggle("spd-hidden", !a)
-    }
-   })
+    t && t.classList.toggle("spd-hidden", hit.indexOf(e) < 0)
+   });
+   [].forEach.call(h("spd-agentgrid").querySelectorAll(".spd-dayhead"), function(d) {
+    var day = d.getAttribute("data-day"),
+     n = hit.filter(function(e) {
+      return e.date === day
+     }).length;
+    d.classList.toggle("spd-hidden", !n), d.querySelector("i").textContent = n + (1 === n ? " agent" : " agents")
+   });
+   if (!on || !now.length) return void(f.textContent = "");
+   var n = NA(hit),
+    what = [l.age, l.genre].filter(Boolean).join(" · ");
+   f.innerHTML = (n ? n + (1 === n ? " agent" : " agents") + (what ? " for " + T(what) : "") + (l.beg ? (what ? ", open" : " open") + " to true beginners" : "") : "No agents match that this weekend. Try another weekend, or widen your filters") + '. <button type="button" class="spd-linkbtn" id="spd-clear">Clear filters</button>', h("spd-clear").onclick = function() {
+    l.age = l.genre = "", l.beg = !1, h("spd-beg-toggle").checked = !1, FS(), P()
+   }
   }
 
   function I(e) {
@@ -689,7 +728,7 @@
      d && (d.onchange = function() {
       F(d.checked)
      }), h("spd-dtotal").textContent = y(U()), h("spd-checkout").disabled = !CN() || !LV.on || LV.busy, LV.busy || (h("spd-checkout").textContent = LV.on || !CN() ? "Continue to secure checkout" : "Checkout opens when agents are announced"), h("spd-co-ok").hidden = !CN() || !LV.on, CN() || CM("")
-    }(), h("spd-memnote").innerHTML = l.member ? b(!1) : "";
+    }(), MP();
    SLR(), LVP();
    var t = CN();
    if (h("spd-cartcount").textContent = t, h("spd-carttotal").textContent = y(U()), e) {
@@ -699,17 +738,30 @@
   }
 
   function F(e) {
-   l.member = e, h("spd-member-toggle").checked = e, j()
+   l.member = e, j()
   }
 
   function JB() {
    var e = h("spd-joinbox");
-   e && (e.innerHTML = '<div class="spd-join"><div><span class="spd-join-tag">Academy members save 10%</span><h3>Join the Academy and save on every pitch.</h3><p>Members pay ' + y(PM) + " per pitch instead of " + y(PP) + ", and save 10% on the pitching course, practice sessions and the Pitch Package. Your membership also includes:</p><ul><li>3 to 5 live craft workshops a month, plus the recordings</li><li>The full StoryCraft course library</li><li>The members-only Career Center: agents seeking submissions, paid writing opportunities and competitions</li><li>Story Coach Office Hours, where you bring your questions to a StoryCraft story coach</li></ul></div><div class=\"spd-join-buy\"><div class=\"spd-join-price\">$33<small>/month</small></div><p>or $330 a year. 7-day money-back guarantee.</p><a class=\"spd-btn spd-btn-gold\" href=\"" + r + '" target="_blank" rel="noopener">Join the Academy</a><button type="button" class="spd-linkbtn" id="spd-join-see">See member prices</button></div></div>', h("spd-join-see").onclick = function() {
-    F(!0), h("spd-addongrid").scrollIntoView({
-     behavior: "smooth",
-     block: "start"
-    })
+   e && (e.innerHTML = '<div class="spd-join"><div><span class="spd-join-tag">Academy members save 10%</span><h3>Join the Academy and save on every pitch.</h3><p>Members pay ' + y(PM) + " per pitch instead of " + y(PP) + ", and save 10% on the pitching course, practice sessions and the Pitch Package. Your membership also includes:</p><ul><li>3 to 5 live craft workshops a month, plus the recordings</li><li>The full StoryCraft course library</li><li>The members-only Career Center: agents seeking submissions, paid writing opportunities and competitions</li><li>Story Coach Office Hours, where you bring your questions to a StoryCraft story coach</li></ul></div><div class=\"spd-join-buy\"><div class=\"spd-join-price\">$33<small>/month</small></div><p>or $330 a year. 7-day money-back guarantee.</p><a class=\"spd-btn spd-btn-gold\" href=\"" + r + '" target="_blank" rel="noopener">Join the Academy</a><button type="button" class="spd-linkbtn" id="spd-join-see" aria-controls="spd-memnote"></button></div></div>', h("spd-join-see").onclick = function() {
+    F(!l.member)
    })
+  }
+
+  // The Academy price list under the membership box. Turning it on shows member prices everywhere on the page.
+  function MP() {
+   var on = l.member,
+    b = h("spd-join-see");
+   b && (b.textContent = on ? "Back to regular prices" : "See Academy prices", b.setAttribute("aria-expanded", on));
+   h("spd-memnote").innerHTML = on ? '<table class="spd-mp"><thead><tr><th scope="col">With your pitches</th><th scope="col">Regular</th><th scope="col">Academy members</th></tr></thead><tbody>' + [
+    ["Each pitch", PP, PM]
+   ].concat(s.filter(function(x) {
+    return x.member < x.price
+   }).map(function(x) {
+    return [x.name, x.price, x.member]
+   })).map(function(r) {
+    return "<tr><td>" + T(r[0]) + "</td><td>" + y(r[1]) + "</td><td>" + y(r[2]) + "</td></tr>"
+   }).join("") + "</tbody></table>" + bm() : ""
   }
 
   function Y() {
@@ -812,7 +864,9 @@
     var on = s.events.filter(function(e) {
      return ("open" === e.status || "locked" === e.status) && GE(e.id)
     });
-    if (!on.length) return;
+    if (!on.length) return s.events.forEach(function(e) { // nothing to book yet, but applications can be open
+     LV.events[e.id] = e
+    }), SLR();
     LV.on = !0, LV.offers = s.offers || {}, s.events.forEach(function(e) {
      LV.events[e.id] = e
     });
@@ -872,7 +926,7 @@
     if (!LV.restored) {
      LV.restored = !0;
      var st = SG("state");
-     st && (l.member = !!st.member, h("spd-member-toggle").checked = l.member, l.addons = st.addons || {}, delete l.addons.panel, l.slam = (st.slam || []).filter(function(e) {
+     st && (l.member = !!st.member, l.addons = st.addons || {}, delete l.addons.panel, l.slam = (st.slam || []).filter(function(e) {
       return LV.events[e]
      }), l.pif = !!st.pif, st.date && GE(st.date) && (l.date = st.date))
     }
@@ -908,6 +962,8 @@
      photoPos: wl.photoPos,
      photoSize: wl.photoSize,
      tags: wl.tags || [],
+     takes: (g.genres && g.genres.y || []).concat(wl.tags || []),
+     passes: g.genres && g.genres.n || [],
      short: wl.short || "",
      sections: wl.sections || [],
      src: wl.src || "",
@@ -1262,7 +1318,7 @@
 
   function DH(e, t, a) {
    var s = document.createElement("div");
-   return s.className = "spd-dayhead", s.innerHTML = "<b>" + T(KU(e)) + "</b><span>" + t + (1 === t ? " agent" : " agents") + (a ? " · First Pages Slam at " + T(w(SD(l.date))) + " your time · no pitches " + T(w(new Date(SD(l.date).getTime() - 9e5))) + " to " + T(w(new Date(SD(l.date).getTime() + 45e5))) : "") + "</span>", s
+   return s.className = "spd-dayhead", s.setAttribute("data-day", e), s.innerHTML = "<b>" + T(KU(e)) + '</b><span><i style="font-style:normal">' + t + (1 === t ? " agent" : " agents") + "</i>" + (a ? " · First Pages Slam at " + T(w(SD(l.date))) + " your time · no pitches " + T(w(new Date(SD(l.date).getTime() - 9e5))) + " to " + T(w(new Date(SD(l.date).getTime() + 45e5))) : "") + "</span>", s
   }
 
   function DUR(e) {
@@ -1300,11 +1356,8 @@
    }).join("") + '<p class="spd-tznote">Shown in your time zone (' + T(u.replace(/_/g, " ")) + "). The Slam starts at 9:00 AM Pacific.</p>");
    var t = h("spd-pbcount");
    if (t) {
-    var a = q(l.date).length;
-    var sc = LV.on && LV.events[l.date];
-    if (sc && sc.scholarship_open) t.textContent = "Applications for " + ER(l.date) + " are open until " + PBD(l.date) + ".";
-    else if (sc && a) t.textContent = "Applications for " + ER(l.date) + " have closed.";
-    else t.textContent = "Applications for " + ER(l.date) + " open when its agents are announced."
+    var sc = LV.events[l.date];
+    t.textContent = sc && sc.scholarship_open ? "Applications for " + ER(l.date) + " are open until " + PBD(l.date) + "." : sc && sc.scholarship_closes_at && new Date(sc.scholarship_closes_at) < new Date ? "Applications for " + ER(l.date) + " have closed." : ""
    }
   }
 
@@ -1323,9 +1376,8 @@
    email_failed: "We couldn't send the email just now. Try again in a minute, or write to pitch@storycraftacademy.org.",
    code_expired: "That code has expired. Send yourself a new one.",
    too_many_tries: "Too many tries with that code. Send yourself a new one.",
-   applications_closed: "Applications for this Pitch Day have closed.",
+   applications_closed: "Applications for this Pitch Day aren't open.",
    already_decided: "We've already reviewed your application for this Pitch Day. Sign in to My Pitch Days to see it.",
-   day_required: "Choose the Friday or the Saturday.",
    name_required: "Add your name.",
    book_required: "Add your book's title and genre.",
    agents_required: "Choose at least one agent you'd like to pitch.",
@@ -1347,9 +1399,9 @@
   }
 
   function PBO() { // Pitch Days taking applications now
-   return LV.on ? EV.filter(function(e) {
+   return EV.filter(function(e) {
     return LV.events[e.id] && LV.events[e.id].scholarship_open
-   }) : []
+   })
   }
 
   function PBD(id) {
@@ -1408,9 +1460,9 @@
     picks = [],
     busy = !1;
    if (h("spd-pb-form") && evs.length) return B("spd-m-pb"); // keep what they've typed
-   var intro = '<p>Any writer can apply for a free scholarship pitch. We especially encourage applications from writers whose voices are underrepresented in publishing, such as BIPOC, LGBTQ+ and disabled writers. There are 10 spots each day, one per writer.</p>';
+   var intro = '<p>Any writer can apply for a free scholarship pitch. We especially encourage applications from writers whose voices are underrepresented in publishing, such as BIPOC, LGBTQ+ and disabled writers. Each Pitch Day weekend has 10, one per writer.</p>';
    if (!evs.length) {
-    box.innerHTML = intro + '<p><b>Applications aren\'t open right now.</b> They open when a Pitch Day\'s agents are announced and close 14 days before it. Questions? Write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>.</p>';
+    box.innerHTML = intro + '<p><b>Applications aren\'t open right now.</b> Questions? Write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>.</p>';
     return B("spd-m-pb")
    }
    var start = evs.some(function(e) {
@@ -1425,13 +1477,13 @@
     return '<label class="spd-ql" for="spd-pb-' + id + '">' + label + '</label><input id="spd-pb-' + id + '" class="spd-field" ' + (attrs || "") + ">"
    };
    var sess = PBS();
-   box.innerHTML = '<div id="spd-pb-form">' + intro + '<p>Our team reads every complete application, decides based on the answers you give and emails you either way. If you\'re approved, you choose your agent and time in My Pitch Days, first come, first served.</p>' +
+   box.innerHTML = '<div id="spd-pb-form">' + intro + '<p>Our team reads every complete application, decides based on the answers you give and emails you either way. If you\'re chosen, you get a free pitch credit. You use it in My Pitch Days to choose your agent and time, on either day, first come, first served.</p>' +
     f("name", "Name", 'autocomplete="name" maxlength="120"') +
     f("email", "Email", 'type="email" autocomplete="email" placeholder="you@example.com" value="' + T(sess && sess.email || "") + '"') +
     '<label class="spd-ql" for="spd-pb-ev">Pitch Day</label><select id="spd-pb-ev" class="spd-field">' + evs.map(function(e) {
      return '<option value="' + e.id + '"' + (e.id === start ? " selected" : "") + ">" + T(ER(e.id)) + ", " + D(e.days[0]).getUTCFullYear() + "</option>"
-    }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p><fieldset class="spd-pbf"><legend>Which day would you like to pitch?</legend><div class="spd-idgrid" id="spd-pb-days"></div></fieldset>' +
-    '<fieldset class="spd-pbf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Tap them in order, first choice first. Tap again to remove one.</p><div id="spd-pb-ags"></div></fieldset>' +
+    }).join("") + '</select><p class="spd-hint" id="spd-pb-by" style="font-size:13px;color:var(--muted);margin:2px 0 0!important"></p>' +
+    '<fieldset class="spd-pbf" id="spd-pb-agf"><legend>Which agents would you like to pitch?</legend><p class="spd-hint">Tap them in order, first choice first. Tap again to remove one.</p><div id="spd-pb-ags"></div></fieldset>' +
     f("title", "Your book's title", 'maxlength="200"') + f("genre", "Genre and age category", 'maxlength="120" placeholder="Adult romantic fantasy"') + f("words", "Word count, or your best guess so far", 'inputmode="numeric" maxlength="12"') +
     '<label class="spd-ql" for="spd-pb-blurb">Your blurb</label><textarea id="spd-pb-blurb" class="spd-field" rows="4" maxlength="2000" placeholder="A few sentences about your book, like the back cover. 150 words or fewer."></textarea><p class="spd-hint" id="spd-pb-blurb-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Where is your manuscript?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-ms" value="complete"><span>My manuscript is complete</span></label><label><input type="radio" name="spd-pb-ms" value="beginner"><span>I\'m a true beginner: my manuscript isn\'t finished, or I\'ve never pitched before</span></label></div></fieldset><label class="spd-ql" for="spd-pb-persp" style="margin-top:16px">What perspective does your book bring that publishing hasn\'t heard enough of?</label><textarea id="spd-pb-persp" class="spd-field" rows="4" maxlength="3000" placeholder="A few sentences."></textarea><p class="spd-hint" id="spd-pb-persp-c" aria-live="polite"></p><label class="spd-ql" for="spd-pb-exp" style="margin-top:16px">What experience do you bring to this story?</label><textarea id="spd-pb-exp" class="spd-field" rows="4" maxlength="3000" placeholder="Anything from your life, work or research that shapes this book. A few sentences."></textarea><p class="spd-hint" id="spd-pb-exp-c" aria-live="polite"></p><fieldset class="spd-pbf"><legend>Would the cost keep you from pitching?</legend><div class="spd-idgrid" style="grid-template-columns:1fr"><label><input type="radio" name="spd-pb-cost" value="yes"><span>Yes, I couldn\'t pitch without a scholarship</span></label><label><input type="radio" name="spd-pb-cost" value="stretch"><span>It would be a stretch</span></label><label><input type="radio" name="spd-pb-cost" value="no"><span>No, I could pay for a pitch</span></label></div></fieldset><div class="spd-pbopt"><b>How you identify (optional)</b>We use these answers only as data on who our scholarships reach. They <b style="display:inline">won\'t be part of the final decision</b>, and the people reviewing your application don\'t see them. We decide based on the answers you gave above. Skip this section if you\'d rather not say.</div>' + PBI.map(group).join("") +
     '<p class="spd-pbpriv">Your application stays with the StoryCraft team. Agents never see it.</p><label class="spd-chk spd-chk-top"><input type="checkbox" id="spd-pb-ai"><span>My pitch and pages are my own writing, not AI-generated.</span></label><p class="spd-pberr" id="spd-pb-err" role="alert"></p><button class="spd-btn spd-btn-gold" type="button" id="spd-pb-go">Send my application</button></div>' +
@@ -1485,40 +1537,24 @@
    }
    count(), h("spd-pb-blurb").oninput = h("spd-pb-persp").oninput = h("spd-pb-exp").oninput = count;
 
-   function days() { // the days of this weekend that have agents
-    var was = checked("day"),
-     ds = GE(h("spd-pb-ev").value).days.filter(function(d) {
-      return a.some(function(x) {
-       return x.date === d
-      })
-     });
-    h("spd-pb-days").innerHTML = ds.map(function(d) {
-     return '<label><input type="radio" name="spd-pb-day" value="' + d + '"' + (d === was || 1 === ds.length ? " checked" : "") + "><span>" + T(KU(d)) + "</span></label>"
-    }).join("")
-   }
-
    function agents() {
-    var day = checked("day");
     h("spd-pb-by").textContent = "Apply by " + PBD(h("spd-pb-ev").value) + ".";
     var seen = {},
      list = q(h("spd-pb-ev").value).filter(function(x) {
       var k = x.slug || x.id;
-      return x.date === day && !seen[k] && (seen[k] = 1)
+      return !seen[k] && (seen[k] = 1)
      });
     picks = picks.filter(function(p) {
      return seen[p]
     });
-    h("spd-pb-ags").innerHTML = !day ? '<p class="spd-hint">Choose a day first to see who\'s taking pitches.</p>' : '<div class="spd-pbag">' + list.map(function(x) {
+    h("spd-pb-agf").hidden = !list.length; // agents may not be announced yet
+    h("spd-pb-ags").innerHTML = '<div class="spd-pbag">' + list.map(function(x) {
      var k = x.slug || x.id,
       n = picks.indexOf(k);
      return '<button type="button" class="spd-pbpick" data-spd-pbag="' + T(k) + '" aria-pressed="' + (n > -1) + '"><i>' + (n > -1 ? n + 1 : "") + "</i><span>" + T(x.name) + "<small>" + T(x.agency) + (x.beginner ? " · enjoys true beginners" : "") + "</small></span></button>"
     }).join("") + "</div>"
    }
-   days(), agents();
-   h("spd-pb-ev").onchange = function() {
-    days(), agents()
-   };
-   h("spd-pb-days").onchange = agents;
+   agents(), h("spd-pb-ev").onchange = agents;
    h("spd-pb-ags").onclick = function(e) {
     var b = e.target.closest("[data-spd-pbag]");
     if (!b) return;
@@ -1545,7 +1581,7 @@
    }
 
    function problem() {
-    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : !checked("day") ? err(PBE.day_required) : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : words(V("exp")) < 10 ? err(PBE.experience_short, "exp") : !checked("cost") ? err(PBE.cost_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
+    return V("name").length < 2 ? err(PBE.name_required, "name") : !/^\S+@\S+\.\S+$/.test(V("email")) ? err(PBE.bad_email, "email") : box.querySelector("[data-spd-pbag]") && !picks.length ? err(PBE.agents_required) : !V("title") ? err(PBE.book_required, "title") : !V("genre") ? err(PBE.book_required, "genre") : words(V("blurb")) < 15 ? err(PBE.blurb_short, "blurb") : !checked("ms") ? err(PBE.manuscript_required) : words(V("persp")) < 10 ? err(PBE.perspective_short, "persp") : words(V("exp")) < 10 ? err(PBE.experience_short, "exp") : !checked("cost") ? err(PBE.cost_required) : !h("spd-pb-ai").checked ? err(PBE.no_ai_required, "ai") : (err(""), !0)
    }
 
    function form(on) {
@@ -1566,7 +1602,6 @@
       perspective: V("persp"),
       experience: V("exp"),
       cost: checked("cost"),
-      day: checked("day"),
       agents: picks,
       no_ai: h("spd-pb-ai").checked
      },
