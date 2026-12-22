@@ -45,7 +45,7 @@ var APOPitch = (function () {
   function samplePages(x, k) {
     var w = x.w, q = function (a) { return a.map(function (y) { return '<p>' + esc(y) + '</p>'; }).join(''); };
     return k === 'query' ? q(['Dear ' + X.first(X.S.data.agent.name || 'Agent') + ',', w.logline, w.title + ' is a ' + w.genre.toLowerCase() + ' novel, complete at ' + Number(w.words).toLocaleString('en-US') + ' words. It will appeal to readers of ' + w.comps.replace(', ', ' and ') + '.', w.bio, 'Thank you for your time. I look forward to talking with you at StoryCraft Pitch Days.', w.name])
-      : '<h3>Chapter One</h3>' + q(['This is a sample file. A writer’s real first five pages open here, in the same place, whether they sent a PDF or a Word document.', 'You can read on this screen, keep notes on the right and mark each one as read. Your notes show beside the writer’s packet when they pitch.']);
+      : '<h3>Chapter One</h3>' + q(['This is a sample file. A writer’s real first five pages open here, in the same place, whether they sent a PDF or a Word document.', 'You can read on this screen, keep notes on the right, and mark each one as read. Your notes show beside the writer’s packet when they pitch.']);
   }
   function api(action, body, fn) {
     if (body.event !== 'practice') return X.api(action, body, fn);
@@ -735,8 +735,8 @@ var APOPitch = (function () {
     panel: function (e, main) {
       var l = entries(e), pre = l.filter(function (x) { return x.pre; }).length, B = function (a, t, c) { return '<button type="button" class="apo-btn ' + (c || 'apo-line') + '" data-apo-pd="' + a + '" data-ev="' + esc(e.id) + '">' + t + '</button>'; };
       if (e.signup.status === 'cancelled') return '';
-      if (!e.packets_open || !l.length) return !main ? '' : '<div class="apo-ready"><h3>Pitch Day mode</h3><p>On Pitch Day you’ll see one writer at a time: their packet, your scorecard and who’s next. ' + (e.packets_open ? 'It opens here as soon as a writer books you.' : 'It opens here with your writer packets on <b>' + esc(X.longDate(e.packets_at, X.S.tz)) + '</b>.') + '</p><p>Want to see how it works? Try it now with sample writers.</p><div class="apo-actions">' + B('practice', 'Try Pitch Day mode', 'apo-gold') + B('practice-reads', 'See the pre-read list') + B('practice-print', 'Print a sample packet') + '</div></div>';
-      return '<div class="apo-ready"><h3>Your writer packets are ready</h3><p>Pitch Day mode shows one writer at a time, with their packet, your scorecard and who’s next. Each day’s scorecards are due within 24 hours of your last pitch that day.</p><div class="apo-actions">' +
+      if (!e.packets_open || !l.length) return !main ? '' : '<div class="apo-ready"><h3>Pitch Day mode</h3><p>On Pitch Day you’ll see one writer at a time: their packet, your scorecard, and who’s next. ' + (e.packets_open ? 'It opens here as soon as a writer books you.' : 'It opens here with your writer packets on <b>' + esc(X.longDate(e.packets_at, X.S.tz)) + '</b>.') + '</p><p>Want to see how it works? Try it now with sample writers.</p><div class="apo-actions">' + B('practice', 'Try Pitch Day mode', 'apo-gold') + B('practice-reads', 'See the pre-read list') + B('practice-print', 'Print a sample packet') + '</div></div>';
+      return '<div class="apo-ready"><h3>Your writer packets are ready</h3><p>Pitch Day mode shows one writer at a time, with their packet, your scorecard, and who’s next. Each day’s scorecards are due within 24 hours of your last pitch that day.</p><div class="apo-actions">' +
         B('day', 'Open Pitch Day mode', 'apo-gold') + (pre ? B('reads', 'Read ' + (pre === 1 ? 'your pre-read' : 'your ' + pre + ' pre-reads')) : '') + B('print', 'Print packet') + (X.S.phone ? '' : B('phone', 'Use my phone', 'apo-line apo-pdbig')) + '</div>' +
         '<p><button type="button" class="apo-link" data-apo-pd="practice">Practice with sample writers first</button></p></div>';
     },

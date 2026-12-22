@@ -275,7 +275,7 @@
       var su = ev.signup, rates = S.data.rates || { pitch: 18, preread: 15 };
       h += '<div class="apo-card" id="apo-ev-' + esc(ev.id) + '"><div class="apo-ev-h"><div><div class="apo-eyebrow">' + esc(ev.name) + '</div><h2>' + esc(evTitle(ev)) + '</h2></div><div>' + statusPill(ev) + '</div></div>';
       if (!su) {
-        h += '<p class="apo-muted">You’re not taking pitches at this Pitch Day yet. Pick your hours on Friday, Saturday or both.</p>' +
+        h += '<p class="apo-muted">You’re not taking pitches at this Pitch Day yet. Pick your hours on Friday, Saturday, or both.</p>' +
           (ev.editable ? '<div class="apo-actions"><button type="button" class="apo-btn apo-gold apo-sm" data-apo-edit="' + esc(ev.id) + '">Sign up for this Pitch Day</button></div>' : '');
       } else {
         var booked = 0, pre = 0;
@@ -445,7 +445,7 @@
     ['hook', 'Hook', 'Could you tell what the book is and what makes it different?', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], '1 = I couldn’t tell what the book is · 4 = I could pitch it to an editor'],
     ['stakes', 'Stakes and conflict', '', [['clear', 'Clear'], ['partly', 'Partly clear'], ['unclear', 'Unclear']]],
     ['comps', 'Comps', '', [['on_target', 'On target'], ['dated', 'Dated'], ['too_big', 'Too big'], ['missing', 'Missing']]],
-    ['category', 'Category, genre and word count', 'Tap any that apply, or Fine', [['fine', 'Fine'], ['words', 'Word count out of range'], ['genre', 'Genre unclear'], ['age', 'Age category unclear']]],
+    ['category', 'Category, genre, and word count', 'Tap any that apply, or Fine', [['fine', 'Fine'], ['words', 'Word count out of range'], ['genre', 'Genre unclear'], ['age', 'Age category unclear']]],
     ['fit', 'Fit for my list', '', [['fits', 'Fits my list'], ['strong', 'Strong, not for my list'], ['not_ready', 'Not ready yet']]],
     ['next', 'Next step', 'If you ask for pages, the writer sees your submission instructions from your profile', [['full', 'Send the full'], ['partial', 'Send a partial'], ['query', 'Query me with pages'], ['none', 'No request']]]
   ];
@@ -500,7 +500,7 @@
           : '<input class="apo-in" id="apo-p-' + id + '" value="' + esc(val || '') + '"' + (o.type ? ' type="' + o.type + '"' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '>') +
         (o.help ? '<div class="apo-help">' + o.help + '</div>' : '') + '</div>';
     };
-    var h = '<div class="apo-card"><h2 style="font-size:28px;margin-bottom:4px">About you</h2><p class="apo-muted apo-small">Your name, agency, photo and bio show on your card on the writer booking page.</p>' +
+    var h = '<div class="apo-card"><h2 style="font-size:28px;margin-bottom:4px">About you</h2><p class="apo-muted apo-small">Your name, agency, photo, and bio show on your card on the writer booking page.</p>' +
       '<div class="apo-photo">' + (a.photo ? '<img src="' + esc(a.photo) + '" alt="Your photo">' : '<span class="apo-ini">' + esc(initials(a.name)) + '</span>') +
       '<div><label class="apo-btn apo-line apo-sm" for="apo-photo-in" style="cursor:pointer">Upload a new photo</label><input type="file" id="apo-photo-in" accept="image/*" class="apo-sr"><div class="apo-help">A square-ish headshot works best. We resize it for you.</div><div class="apo-msg" id="apo-m-photo" role="alert"></div></div></div>' +
       '<div class="apo-row">' + f('name', 'Full name', a.name) + f('agency', 'Agency', a.agency) + '</div>' +

@@ -34,7 +34,9 @@
     }, {
      id: "d8",
      iso: "2027-11-13"
-    }],
+    }].filter(function(e, k, all) { // hours can't be offered once a Pitch Day's schedule locks, 7 days before its Friday
+     return k >= all.length - 2 || Date.parse(all[k - k % 2].iso + "T00:00:00-08:00") - 6048e5 > Date.now()
+    }),
     r = [
      ["p1", "Session 1", "11:30"],
      ["p2", "Session 2", "16:00"]
@@ -56,18 +58,18 @@
      ["How long is each meeting?", "Ten minutes. Writers keep their pitch to 5 minutes or less, and the rest is your questions and feedback. You get 5 minutes between writers for the scorecard. Some writers book two times in a row with you, to pitch a second book or ask questions beyond the book they're pitching."],
      ["How am I paid?", "By direct deposit (ACH) on the 15th of the month after Pitch Day. After you sign up, we send a short contract. Once it's signed, you get our ACH payment sign-up with a W-9."],
      ["Do I tell writers about requests on the call?", "Yes. Give each writer a yes or no on requesting pages before the call ends. Your 60-second scorecard, filled out right after each session, adds your notes to their Pitch Report."],
-     ["What do I get before Pitch Day?", "Five days before the event, your schedule and a one-page packet for each writer appear in your Agent Portal: logline, comps, genre and word count. For Live Pre-Read sessions, you also get the query letters and first 5 pages, together on one reading list. Writers have to send them 7 days before Pitch Day, so nothing arrives late. If a writer misses the deadline, you take a regular pitch instead and still get the Pre-Read fee."],
-     ["How does the scorecard work?", "Open Pitch Day mode in your Agent Portal, on your computer, your phone or both. It shows one writer at a time with the scorecard beside their one-page, and it takes about a minute. Your answers save as you tap. The notes you keep for yourself are private: writers and StoryCraft can't see them. If you fall behind, finish each day's scorecards within 24 hours of your last pitch that day, so writers get their Pitch Reports within 48 hours."],
+     ["What do I get before Pitch Day?", "Five days before the event, your schedule and a one-page packet for each writer appear in your Agent Portal: logline, comps, genre, and word count. For Live Pre-Read sessions, you also get the query letters and first 5 pages, together on one reading list. Writers have to send them 7 days before Pitch Day, so nothing arrives late. If a writer misses the deadline, you take a regular pitch instead and still get the Pre-Read fee."],
+     ["How does the scorecard work?", "Open Pitch Day mode in your Agent Portal, on your computer, your phone, or both. It shows one writer at a time with the scorecard beside their one-page, and it takes about a minute. Your answers save as you tap. The notes you keep for yourself are private: writers and StoryCraft can't see them. If you fall behind, finish each day's scorecards within 24 hours of your last pitch that day, so writers get their Pitch Reports within 48 hours."],
      ["What are true beginners?", "Writers who want practice or a conversation instead of a full pitch. If you tick the box on the form, writers can filter for you, and those meetings are marked in your packet."],
-     ["What are scholarship pitches?", "Free pitches that any writer can apply for. We especially encourage applications from underrepresented writers, such as BIPOC, LGBTQ+ and disabled writers. Our team chooses who receives them based on their application answers. You might have one on your schedule, and never more than 2 each Pitch Day. StoryCraft pays you $18 for each one, the same as any other pitch, from our income and a scholarship fund. If you'd be willing to donate your fee for those pitches to the fund, tick \"Donate my fee if I have a scholarship pitch\" on the form. Scholarship writers look the same as every other writer in your packet."],
+     ["What are scholarship pitches?", "Free pitches that any writer can apply for. We especially encourage applications from underrepresented writers, such as BIPOC, LGBTQ+, and disabled writers. Our team chooses who receives them based on their application answers. You might have one on your schedule, and never more than 2 each Pitch Day. StoryCraft pays you $18 for each one, the same as any other pitch, from our income and a scholarship fund. If you'd be willing to donate your fee for those pitches to the fund, tick \"Donate my fee if I have a scholarship pitch\" on the form. Scholarship writers look the same as every other writer in your packet."],
      ["What is the First Pages Slam?", "A paid panel on Saturdays at 9:00 AM Pacific. A moderator reads writers' first pages aloud to three agents, and each agent says where they'd stop reading and why. Opt in on the form if you'd like to sit on the panel. No one pitches from 8:45 to 10:15 AM Pacific on Saturdays, so the whole event can watch."],
-     ["What do I get after Pitch Day?", "Your Pitch Day Report, the evening of the event. It's built from your scorecards and lists every writer you asked for a full, a partial or a query with pages, with their title, logline, genre, word count, contact email and your own note, plus the writers you passed on. Requested pages come in marked Pitch Day, so you can match them to the report."],
-     ["What is the AI commitment?", "Every StoryCraft Pitch Days agent agrees not to put writers' query letters, pages, pitches or packets into any AI tool. We tell writers this on the booking page, and it's in your contract. Writers also confirm that the work they share is their own, not AI-generated."],
+     ["What do I get after Pitch Day?", "Your Pitch Day Report, the evening of the event. It's built from your scorecards and lists every writer you asked for a full, a partial, or a query with pages, with their title, logline, genre, word count, contact email, and your own note, plus the writers you passed on. Requested pages come in marked Pitch Day, so you can match them to the report."],
+     ["What is the AI commitment?", "Every StoryCraft Pitch Days agent agrees not to put writers' query letters, pages, pitches, or packets into any AI tool. We tell writers this on the booking page, and it's in your contract. Writers also confirm that the work they share is their own, not AI-generated."],
      ["What time zone are the times in?", "The form shows Pitch Day hours in your own time zone. Pick a different one from the menu if you'll be traveling. We store everything in Eastern and send your schedule in your time zone."],
      ["What if something changes?", "Tell us as soon as you can. If you have to cancel, we email your writers right away, and they can choose a full refund or credit toward another agent or Pitch Day. You're still paid for the pitches you've already taken."],
      ["Can a colleague join too?", "Yes. Mention them in the notes at the end of the form, or forward this page. Each agent signs up on their own form."],
-     ["Do I need special software?", "Just Zoom. Pitch Days run in StoryCraft's Zoom rooms, so you don't set up a meeting or share a link. Join from the link in your schedule 15 minutes before your first time, and a producer brings each writer to you. We handle bookings, reminders and calendar invites for writers."],
-     ["Is there a code of conduct?", "Yes. It covers writers, agents and our team, and you agree to it on the form. It also tells writers that your decisions are final and asks them not to email you to reconsider. You can read it in full under the agreements on the sign-up form."]
+     ["Do I need special software?", "Just Zoom. Pitch Days run in StoryCraft's Zoom rooms, so you don't set up a meeting or share a link. Join from the link in your schedule 15 minutes before your first time, and a producer brings each writer to you. We handle bookings, reminders, and calendar invites for writers."],
+     ["Is there a code of conduct?", "Yes. It covers writers, agents, and our team, and you agree to it on the form. It also tells writers that your decisions are final and asks them not to email you to reconsider. You can read it in full under the agreements on the sign-up form."]
     ],
     u = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York",
     l = [
@@ -96,7 +98,7 @@
     ],
     p = {
      tz: u,
-     cur: "d1",
+     cur: n[0].id,
      days: {},
      g: {},
      panels: [],
@@ -117,7 +119,7 @@
     }
    }), T(p.tz) || (p.tz = "America/New_York");
    var f = 36e5,
-    m = q("d1");
+    m = q(n[0].id);
    var LV = o("apd-lv"),
     play = function() {
      LV.classList.remove("apd-play"), void LV.offsetWidth, LV.classList.add("apd-play")
@@ -289,7 +291,7 @@
         p.panels.indexOf(t.id) >= 0 && z(e.id).hours.length && c.push(M(e.id, !0) + " " + t.label + " (" + C(new Date(t.start), "America/New_York") + " ET)")
        })
       });
-      var d = ["Open to true beginners: " + (te("optBeginner") ? "YES" : "no"), "Would donate fee for any scholarship pitches: " + (te("optDonate") ? "YES" : "no"), "First Pages Slam panel: " + (te("optSlam") ? "YES" : "no"), "Live Pre-Read sessions: " + (te("optFeedback") ? "YES" : "no"), "Written Query Letter feedback: " + (te("optQletter") ? "YES" : "no"), "Written First Pages feedback: " + (te("optPages") ? "YES" : "no"), "Teach a StoryCraft workshop ($150 + commission): " + (te("optTeach") ? "YES" + (te("topics") ? " - " + te("topics") : "") : "no"), "", "Agreed (" + (new Date).toISOString() + "):", "- No AI on writers' material", "- Will report changes ASAP", "- Scorecard right after each pitch session, within 24 hours at the latest", "- No recording; keep writers' work private", "- StoryCraft may feature name, photo, bio and wishlist", "- Pitch Days Code of Conduct", "", "Notes: " + (te("notes") || "-")].join("\n");
+      var d = ["Open to true beginners: " + (te("optBeginner") ? "YES" : "no"), "Would donate fee for any scholarship pitches: " + (te("optDonate") ? "YES" : "no"), "First Pages Slam panel: " + (te("optSlam") ? "YES" : "no"), "Live Pre-Read sessions: " + (te("optFeedback") ? "YES" : "no"), "Written Query Letter feedback: " + (te("optQletter") ? "YES" : "no"), "Written First Pages feedback: " + (te("optPages") ? "YES" : "no"), "Teach a StoryCraft workshop ($150 + commission): " + (te("optTeach") ? "YES" + (te("topics") ? " - " + te("topics") : "") : "no"), "", "Agreed (" + (new Date).toISOString() + "):", "- No AI on writers' material", "- Will report changes ASAP", "- Scorecard right after each pitch session, within 24 hours at the latest", "- No recording; keep writers' work private", "- StoryCraft may feature name, photo, bio, and wishlist", "- Pitch Days Code of Conduct", "", "Notes: " + (te("notes") || "-")].join("\n");
       return {
        name: te("name"),
        email: te("email"),

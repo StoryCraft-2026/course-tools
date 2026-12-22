@@ -107,6 +107,7 @@
     kept_for_beginner: 'That time is being kept for a true beginner’s scholarship. Pick a different agent.',
     scholarship_event: 'A scholarship pitch stays in the Pitch Day it was awarded for. Pick another time in the same Pitch Day.',
     agent_scholarship_full: 'That agent has no scholarship openings left. Pick a different agent.',
+    refund_waiting: 'You asked for a refund on this pitch, so it can’t be booked. To use it instead, choose “Keep it as a credit” at the top of the page.',
     no_preread_credit: 'You don’t have a Live Pre-Read credit to use. Untick the Pre-Read, or add one on the Pitch Days page.',
     same_time: 'That’s the time you already have.',
     slam_full: 'That First Pages Slam is full. Pick another Pitch Day’s Slam.',
@@ -287,20 +288,25 @@
     }).join('') + '</select></div>';
   }
 
+  // cancelled after schedules locked: writers can't rebook this weekend themselves, so StoryCraft looks for a time
+  function stuck(b) { var e = ev(b.event) || {}; return !!e.locks_at && new Date(e.locks_at) <= new Date() && Date.parse(e.day2 + 'T23:59:59Z') + 288e5 > Date.now(); }
+  function looking(b) { return stuck(b) ? 'We’re looking for another open time for you this weekend. If we find one, we’ll email you and it will show in your schedule. If you’d prefer a certain time or agent, write to <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a>. ' : ''; }
+  function cancelHead(b) { return b.missed ? 'Your pitch with ' + esc(b.agent.name) + ' didn’t go ahead' : esc(b.agent.name) + ' had to cancel your pitch'; }
+
   function noticesHtml() {
     var h = '';
     (S.data.bookings || []).forEach(function (b) {
       if (b.status !== 'agent_cancelled') return;
       if (b.scholarship) { if (b.notice) h += scholarshipCancelled(b); return; }
       if (b.notice) {
-        h += '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' had to cancel your pitch</h3>' +
-          '<p>Your time on ' + esc(when(b.t)) + ' is cancelled. We’re sorry. Your pitch' + (b.preread ? ' and Live Pre-Read are' : ' is') + ' back as a credit, good for 12 more months. Choose what you’d like:</p>' +
+        h += '<div class="mpd-notice"><h3>' + cancelHead(b) + '</h3>' +
+          '<p>Your time on ' + esc(when(b.t)) + (b.missed ? ' didn’t go ahead' : ' is cancelled') + '. We’re sorry. ' + looking(b) + 'Your pitch' + (b.preread ? ' and Live Pre-Read are' : ' is') + ' back as a credit, good for 12 more months. Choose what you’d like:</p>' +
           '<div class="mpd-actions">' +
-          (credits('pitch').length && openEvents().length ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-rebook="' + esc(b.id) + '">Pick another agent or time</button>' : '') +
+          (credits('pitch').length && openEvents().length ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-rebook="' + esc(b.id) + '">' + (stuck(b) ? 'Book a later Pitch Day' : 'Pick another agent or time') + '</button>' : '') +
           '<button type="button" class="mpd-btn mpd-line mpd-sm" data-mpd-choice="keep" data-id="' + esc(b.id) + '">Keep it as a credit</button>' +
           '<button type="button" class="mpd-link" data-mpd-choice="refund" data-id="' + esc(b.id) + '">Ask for a refund</button></div></div>';
       } else if (b.refund_requested) {
-        h += '<div class="mpd-card mpd-small"><b>Refund requested</b> for your time with ' + esc(b.agent.name) + ' (' + esc(when(b.t)) + '). StoryCraft refunds it to your card within a few business days.</div>';
+        h += '<div class="mpd-card mpd-small"><b>Refund requested</b> for your time with ' + esc(b.agent.name) + ' (' + esc(when(b.t)) + '). StoryCraft refunds it to your card within a few business days. <button type="button" class="mpd-link" data-mpd-choice="keep" data-id="' + esc(b.id) + '">Changed your mind? Keep it as a credit</button></div>';
       }
     });
     return h;
@@ -315,9 +321,9 @@
 
   function scholarshipCancelled(b) {
     var c = schCredits(b.event)[0];
-    return '<div class="mpd-notice"><h3>' + esc(b.agent.name) + ' had to cancel your pitch</h3>' +
-      '<p>Your scholarship time on ' + esc(when(b.t)) + ' is cancelled. We’re sorry. ' +
-      (c ? 'Your scholarship pitch is yours to use at another open time. Book it by ' + esc(untilTime(c.expires_at)) + '.' + (b.preread ? ' Your Live Pre-Read is back as a credit.' : '')
+    return '<div class="mpd-notice"><h3>' + cancelHead(b) + '</h3>' +
+      '<p>Your scholarship time on ' + esc(when(b.t)) + (b.missed ? ' didn’t go ahead' : ' is cancelled') + '. We’re sorry. ' +
+      (stuck(b) ? looking(b) + 'Your scholarship pitch is still yours while we look.' : c ? 'Your scholarship pitch is yours to use at another open time. Book it by ' + esc(untilTime(c.expires_at)) + '.' + (b.preread ? ' Your Live Pre-Read is back as a credit.' : '')
         : 'Email <a href="mailto:pitch@storycraftacademy.org">pitch@storycraftacademy.org</a> and we’ll work out what comes next.') + '</p><div class="mpd-actions">' +
       (c && (ev(c.event) || {}).booking_open ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-sch="' + esc(c.id) + '">Pick another agent</button>' : '') +
       '<button type="button" class="mpd-link" data-mpd-choice="keep" data-id="' + esc(b.id) + '">Close this notice</button></div></div>';
@@ -363,7 +369,7 @@
     h += '<div class="mpd-actions">' +
       (pitches ? (open ? '<button type="button" class="mpd-btn mpd-gold" data-mpd="place">Place a pitch</button>' : '<span class="mpd-muted mpd-small">Pitch times open here when the next Pitch Day’s agents are announced.</span>') : '') +
       (slam ? (open ? '<button type="button" class="mpd-btn mpd-line" data-mpd="slam">Add my page to a First Pages Slam</button>' : '') : '') + '</div>';
-    if (pre && !pitches) h += '<p class="mpd-small mpd-muted" style="margin-top:10px">To use a Live Pre-Read credit on a pitch you’ve already booked, move that pitch (pick the same or another time) and tick Live Pre-Read, or email pitch@storycraftacademy.org.</p>';
+    if (pre && !pitches) h += '<p class="mpd-small mpd-muted" style="margin-top:10px">To use a Live Pre-Read credit on a pitch you’ve already booked, choose <b>Add my Live Pre-Read</b> on that pitch below. It shows when the agent takes Live Pre-Reads.</p>';
     if (credits('written_query', true).length || credits('written_pages', true).length) h += '<p class="mpd-small mpd-muted" style="margin-top:10px">Written feedback: upload your query letter or pages <a href="#feedback">below</a> whenever you’re ready.</p>';
     h += '<p class="mpd-small mpd-muted" style="margin-top:10px">Credits are good for 12 months from purchase and belong to the email that paid.</p>';
     return h + '</div>';
@@ -412,7 +418,7 @@
     evIds.forEach(function (id) {
       var e = ev(id) || { id: id, name: id };
       h += '<h3 style="font-size:24px;margin:18px 0 2px">' + esc(e.day1 ? 'Pitch Day · ' + evTitle(e) : e.name) + (e.test ? ' <span class="mpd-pill mpd-p-pending">Test</span>' : '') + '</h3>';
-      if (e.locks_at) h += '<p class="mpd-small mpd-muted" style="margin:0 0 4px">' + (new Date(e.locks_at) > new Date() ? 'You can move times and change books until ' + esc(longDate(e.locks_at)) + '. Your agents get your book details on ' + esc(longDate(e.packets_at)) + '.' : 'Schedule locked. Your agents have your book details.') + '</p>';
+      if (e.locks_at) h += '<p class="mpd-small mpd-muted" style="margin:0 0 4px">' + (new Date(e.locks_at) > new Date() ? 'You can move times and change books until ' + esc(longDate(e.locks_at)) + '. Your agents get your book details on ' + esc(longDate(e.packets_at)) + '.' : new Date(e.packets_at) > new Date() ? 'Schedule locked, so times can’t change now. You can still edit your book details until ' + esc(longDate(e.packets_at)) + ', when your agents get them.' : 'Schedule locked. Your agents have your book details.') + '</p>';
       if (e.zoom) h += '<div class="mpd-files" style="margin:8px 0"><a class="mpd-btn mpd-gold mpd-sm" href="' + esc(e.zoom.url) + '" target="_blank" rel="noopener">Join the First Pages Slam on Zoom</a>' + (e.zoom.info ? '<div class="mpd-small" style="margin-top:8px">' + esc(e.zoom.info) + '</div>' : '') + '<div class="mpd-small mpd-muted" style="margin-top:6px">' + (e.slam_start ? esc(new Date(e.slam_start).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })) + '. ' : '') + 'Your pitch times each have their own link below.</div></div>';
       bs.filter(function (b) { return b.event === id; }).forEach(function (b) { h += bookingHtml(b); });
       slam.filter(function (x) { return x.event === id; }).forEach(function (x) { h += slamHtml(x); });
@@ -449,7 +455,7 @@
     if (b.preread) {
       h += preHtml(b);
     }
-    if (b.can_change) h += '<div class="mpd-actions" style="margin-top:10px"><button type="button" class="mpd-btn mpd-line mpd-sm" data-mpd-move="' + esc(b.id) + '">Move</button><button type="button" class="mpd-link" data-mpd-release="' + esc(b.id) + '">' + (b.scholarship ? 'Give back this time' : 'Save as a credit') + '</button></div>';
+    if (b.can_change) h += '<div class="mpd-actions" style="margin-top:10px">' + (!b.preread && b.agent_preread && credits('preread').length ? '<button type="button" class="mpd-btn mpd-gold mpd-sm" data-mpd-addpre="' + esc(b.id) + '">Add my Live Pre-Read</button>' : '') + '<button type="button" class="mpd-btn mpd-line mpd-sm" data-mpd-move="' + esc(b.id) + '">Move</button><button type="button" class="mpd-link" data-mpd-release="' + esc(b.id) + '">' + (b.scholarship ? 'Give back this time' : 'Save as a credit') + '</button></div>';
     return h + '</div></div>';
   }
 
@@ -468,7 +474,7 @@
   function booksHtml() {
     var list = S.data.books || [];
     var h = '<div class="mpd-card" id="mpd-books"><div class="mpd-eyebrow">Your books</div><h2 style="font-size:30px;margin-bottom:6px">What your agents see</h2>' +
-      '<p class="mpd-muted mpd-small">Each pitch points to one book. Your agents see its title, genre, word count, logline and comps, with your bio, five days before Pitch Day. You can edit a book until then.</p>';
+      '<p class="mpd-muted mpd-small">Each pitch points to one book. Your agents see its title, genre, word count, logline, and comps, with your bio, five days before Pitch Day. You can edit a book until then.</p>';
     if (S.book === 'new') h += bookForm({});
     list.filter(function (b) { return !b.archived; }).concat(list.filter(function (b) { return b.archived; })).forEach(function (b) {
       if (S.book === b.id) { h += bookForm(b); return; }
@@ -499,7 +505,7 @@
       f('comps', 'Comps', b.comps, { opt: 1, ph: 'Two recent books, e.g. Fourth Wing meets The Night Circus' }) +
       '<div class="mpd-f"><span class="mpd-lbl">The manuscript is</span><label class="mpd-opt" style="display:inline-flex;margin-right:8px"><input type="radio" name="mpd-b-status" value="complete"' + (b.status !== 'in_progress' ? ' checked' : '') + '><span><b>Complete</b></span></label>' +
       '<label class="mpd-opt" style="display:inline-flex"><input type="radio" name="mpd-b-status" value="in_progress"' + (b.status === 'in_progress' ? ' checked' : '') + '><span><b>In progress</b></span></label></div>' +
-      '<label class="mpd-opt" style="margin-bottom:12px"><input type="checkbox" id="mpd-b-noai"><span><b>This book, my pitch and my pages are my own writing.</b><span>I won’t share AI-generated work with Pitch Day agents.</span></span></label>' +
+      '<label class="mpd-opt" style="margin-bottom:12px"><input type="checkbox" id="mpd-b-noai"><span><b>This book, my pitch, and my pages are my own writing.</b><span>I won’t share AI-generated work with Pitch Day agents.</span></span></label>' +
       '<div class="mpd-msg" id="mpd-m-book" role="alert"></div><div class="mpd-actions"><button type="button" class="mpd-btn mpd-gold" data-mpd="savebook" data-id="' + esc(b.id || '') + '">Save book</button><button type="button" class="mpd-btn mpd-line" data-mpd="cancelbook">Cancel</button></div></div>';
   }
 
@@ -561,12 +567,12 @@
     api('set_book', { bookings: blockOf(bookingId), book: bookId }).then(function (d) { sel.disabled = false; after(d, 'Book updated'); });
   }
 
-  // What to send. The same guidelines everywhere, for Live Pre-Reads, the First Pages Slam and written feedback.
+  // What to send. The same guidelines everywhere, for Live Pre-Reads, the First Pages Slam, and written feedback.
   var STD = 'Standard manuscript format: 12-point Times New Roman or similar, double-spaced, 1-inch margins, left-aligned, half-inch paragraph indents, black text on letter-size pages';
   var GUIDE = {
-    query: ['Your query letter should fit on one page', ['Single-spaced, with a blank line between paragraphs', '12-point Times New Roman or similar, 1-inch margins', 'The letter only: no synopsis, pages or cover sheet']],
-    pages: ['Your first 5 pages', [STD, 'Your last name, the title and a page number at the top of each page', 'Start where the book starts: chapter one, or the prologue if you have one', 'No cover letter, title page, table of contents or synopsis']],
-    slam: ['Your first page', [STD, 'Your last name and the title at the top', 'Start where the book starts: chapter one, or the prologue if you have one', 'One page only. No cover letter, title page, table of contents or synopsis']]
+    query: ['Your query letter should fit on one page', ['Single-spaced, with a blank line between paragraphs', '12-point Times New Roman or similar, 1-inch margins', 'The letter only: no synopsis, pages, or cover sheet']],
+    pages: ['Your first 5 pages', [STD, 'Your last name, the title, and a page number at the top of each page', 'Start where the book starts: chapter one, or the prologue if you have one', 'No cover letter, title page, table of contents, or synopsis']],
+    slam: ['Your first page', [STD, 'Your last name and the title at the top', 'Start where the book starts: chapter one, or the prologue if you have one', 'One page only. No cover letter, title page, table of contents, or synopsis']]
   };
   function guide(k) { return '<div class="mpd-guide"><b>' + GUIDE[k][0] + '</b><ul>' + GUIDE[k][1].map(function (x) { return '<li>' + x + '.</li>'; }).join('') + '</ul></div>'; }
   // Files can run a little over, since formatting varies. Past these they're turned away. pitchday.js has the same numbers.
@@ -777,7 +783,7 @@
 
   root.addEventListener('click', function (e) {
     if (e.target.id === 'mpd-modal') { closeModal(); return; }
-    var t = e.target.closest('[data-mpd],[data-mpd-move],[data-mpd-release],[data-mpd-editbook],[data-mpd-archive],[data-mpd-view],[data-mpd-pev],[data-mpd-slot],[data-mpd-choice],[data-mpd-rebook],[data-mpd-slamev],[data-mpd-slamrel],[data-mpd-sch],[data-mpd-schwd]');
+    var t = e.target.closest('[data-mpd],[data-mpd-move],[data-mpd-release],[data-mpd-addpre],[data-mpd-editbook],[data-mpd-archive],[data-mpd-view],[data-mpd-pev],[data-mpd-slot],[data-mpd-choice],[data-mpd-rebook],[data-mpd-slamev],[data-mpd-slamrel],[data-mpd-sch],[data-mpd-schwd]');
     if (!t) return;
     var a = t.getAttribute('data-mpd'), id;
     if (a === 'resend') { S.step = 'email'; renderSignIn(); sendCode(); return; }
@@ -799,6 +805,13 @@
     }
     if (a === 'confirm-pick') { confirmPick(t); return; }
     if ((id = t.getAttribute('data-mpd-move'))) { startPick('move', id); return; }
+    if ((id = t.getAttribute('data-mpd-addpre'))) {
+      var ap = byId(S.data.bookings, id);
+      if (!window.confirm('Add your Live Pre-Read to your pitch with ' + ap.agent.name + '?\n\nUpload your query letter and first 5 pages by ' + preDue(ev(ap.event) || {}) + '. That’s your responsibility: if neither is in by then, the pre-read is dropped with no refund or credit.')) return;
+      busyBtn(t, 'Adding…');
+      api('add_preread', { booking: id }).then(function (d) { after(d, 'Added. Upload your files below.', t); });
+      return;
+    }
     if ((id = t.getAttribute('data-mpd-rebook'))) { var rb = byId(S.data.bookings, id); startPick('place', id, rb && rb.credit); return; }
     if ((id = t.getAttribute('data-mpd-sch'))) { startPick('place', null, null, byId(sch().credits, id)); return; }
     if ((id = t.getAttribute('data-mpd-schwd'))) {
