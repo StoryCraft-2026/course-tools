@@ -54,7 +54,8 @@
     d = [
      ["How many pitches will I take?", "You set a cap on the form, anywhere from 1 to 30. Writers can only book inside the hours you open, and we never go over your cap."],
      ["Can I sign up for more than one day?", "Yes. Each Pitch Day runs on a Friday and a Saturday, and each day has its own tab with its own hours and pitch cap. Sign up for one day or all of them, and you're paid for every pitch you take. You can also add days or hours later: sign in to your Agent Portal on any device with the email you signed up with. We email you a sign-in code, and your details are already there."],
-     ["What hours can I take pitches?", "Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) on both days. Choose any of those hours, shown in your own time zone on the form. On Saturdays, no one pitches from 8:45 to 10:15 AM Pacific while the First Pages Slam runs, so the hours on either side fit 3 pitches instead of 4."],
+     ["What hours can I take pitches?", "Pitches run 8:00 AM to 8:00 PM Pacific (11:00 AM to 11:00 PM Eastern) on both days. Choose any of those hours, shown in your own time zone on the form. On Saturdays, no one pitches from 8:45 to 10:15 AM Pacific while the First Pages Slam runs, so the hours on either side fit 3 pitches instead of 4."],
+     ["When are the breaks?", "Everyone breaks at the same times on both days: 15 minutes at 10:00 AM, 12:00 PM, 4:00 PM, and 6:00 PM Pacific, and 30 minutes from 2:00 to 2:30 PM, when our producers change over. Writers can't book those times, and the form shows them in your time zone."],
      ["How long is each meeting?", "Ten minutes. Writers keep their pitch to 5 minutes or less, and the rest is your questions and feedback. You get 5 minutes between writers for the scorecard. Some writers book two times in a row with you, to pitch a second book or ask questions beyond the book they're pitching."],
      ["How am I paid?", "By direct deposit (ACH) on the 15th of the month after Pitch Day. After you sign up, we send a short contract. Once it's signed, you get our ACH payment sign-up with a W-9."],
      ["Do I tell writers about requests on the call?", "Yes. Give each writer a yes or no on requesting pages before the call ends. Your 60-second scorecard, filled out right after each session, adds your notes to their Pitch Report."],
@@ -187,7 +188,7 @@
          }
         })
        } else {
-        for (var k = [], A = 0; A < 11; A++) {
+        for (var k = [], A = 0; A < SCTimes.count; A++) {
          var Y0 = O(A).getTime(),
           S = new Date(Y0 + _(p.tz, Y0)).getUTCHours();
          1 !== BX(p.cur, Y0) && ("all" === m || "am" === m && S < 12 || "pm" === m && S >= 12 && S < 17 || "eve" === m && S >= 17) && k.push(Y0)
@@ -216,7 +217,6 @@
    }), e.addEventListener("change", function(e) {
     var t = e.target;
     if ("apd-tz" === t.id) p.tz = t.value, j(), J();
-    else if ("apd-brk" === t.id) Q();
     else if (t.hasAttribute("data-apd-panel")) {
      var a = t.getAttribute("data-apd-panel"),
       n = p.panels.indexOf(a);
@@ -277,7 +277,7 @@
        a.hours.length && o.push(M(e.id), "  Hours (Eastern): " + B("America/New_York", !1, e.id) + " ET", "  Hours (agent's time, " + t + "): " + B(t, !0, e.id) + " " + L(q(e.id), t), "  UTC: " + U(a.hours).map(function(e) {
         return new Date(e[0]).toISOString().slice(11, 16) + "-" + new Date(e[1]).toISOString().slice(11, 16)
        }).join(", "), "  Most pitches: " + a.cap + " (hours fit " + F(e.id) + ")", "")
-      }), o.push("15-minute break after every " + te("brk") + " pitches");
+      }), o.push("Breaks for everyone (Pacific): 10:00, 12:00, 2:00 to 2:30, 4:00, 6:00");
       var i = n.filter(function(e) {
        return p.done[e.id] && p.done[e.id].hours && p.done[e.id].hours.length
       });
@@ -488,7 +488,6 @@
       beginners: !!te("optBeginner"),
       preread: !!te("optFeedback"),
       donate: !!te("optDonate"),
-      break_every: +te("brk") || 6,
       extras: {
        slam: !!te("optSlam"),
        written_query: !!te("optQletter"),
@@ -768,7 +767,7 @@
   }
 
   function ST(t) {
-   return H("America/Los_Angeles", t || p.cur, 7)
+   return H("America/Los_Angeles", t || p.cur, SCTimes.first)
   }
 
   function SA(t) {
@@ -781,6 +780,14 @@
    return a === n ? 1 : a === n - f || a === n + f ? 2 : 0
   }
 
+  // Pitches that fit in the hour starting at a, after breaks and the Slam.
+  function CT(t, a) {
+   var s = SA(t) ? H("America/Los_Angeles", t, 9) : 0;
+   return SCTimes.fits(a, function(q) {
+    return s && q >= s - 9e5 && q < s + 45e5
+   })
+  }
+
   function O(e, t) {
    return new Date(ST(t) + e * f)
   }
@@ -788,7 +795,7 @@
   function j() {
    n.forEach(function(e) {
     var t = ST(e.id),
-     a = t + 11 * f,
+     a = t + SCTimes.count * f,
      r = z(e.id);
     r.hours = r.hours.filter(function(n) {
      return n >= t && n < a && 1 !== BX(e.id, n)
@@ -816,10 +823,9 @@
   function F(e) {
    var r = e || p.cur,
     t = z(r).hours.reduce(function(e, t) {
-     return e + (2 === BX(r, t) ? 3 : 4)
-    }, 0),
-    a = +(o("apd-brk").value || 6);
-   return Math.floor(t * a / (a + 1))
+     return e + CT(r, t)
+    }, 0);
+   return t
   }
 
   function Z() {
@@ -859,18 +865,24 @@
   }
 
   function J() {
-   for (var e = p.tz, t = "", a = "America/New_York", r = I().hours, i = 0; i < 11; i++) {
+   for (var e = p.tz, t = "", a = "America/New_York", r = I().hours, i = 0; i < SCTimes.count; i++) {
     var s = O(i),
      c = new Date(s.getTime() + f),
      d = s.getTime(),
      l = r.indexOf(d) >= 0,
      h = x(s, e),
-     bx = BX(p.cur, d);
-    t += 1 === bx ? '<button type="button" class="apd-hr apd-slamhr" disabled aria-label="' + W(s, c, e) + ': First Pages Slam, no pitches"><b>First Pages Slam</b><small>' + W(s, c, e) + "</small></button>" : '<button type="button" class="apd-hr" data-apd-hr="' + d + '" aria-pressed="' + l + '">' + (x(q(p.cur), "UTC") !== h ? '<span class="apd-flag">' + h + "</span>" : "") + "<b>" + W(s, c, e) + "</b><small>" + (e === a ? "Eastern" : W(s, c, a) + " ET") + "</small>" + (2 === bx ? '<span class="apd-three">3 pitches · Slam</span>' : "") + "</button>"
+     bx = BX(p.cur, d),
+     bk = SCTimes.breakAt(d);
+    t += 1 === bx ? '<button type="button" class="apd-hr apd-slamhr" disabled aria-label="' + W(s, c, e) + ': First Pages Slam, no pitches"><b>First Pages Slam</b><small>' + W(s, c, e) + "</small></button>" : '<button type="button" class="apd-hr" data-apd-hr="' + d + '" aria-pressed="' + l + '">' + (x(q(p.cur), "UTC") !== h ? '<span class="apd-flag">' + h + "</span>" : "") + "<b>" + W(s, c, e) + "</b><small>" + (e === a ? "Eastern" : W(s, c, a) + " ET") + "</small>" + (2 === bx || bk ? '<span class="apd-three">' + CT(p.cur, d) + " pitches · " + (2 === bx ? "Slam" : "break " + W(new Date(bk[0]), new Date(bk[1]), e)) + "</span>" : "") + "</button>"
    }
    var sn = o("apd-slamnote"),
     sm = H("America/Los_Angeles", p.cur, 9);
    SA(p.cur) ? (sn.innerHTML = "<b>Saturday has a break for the First Pages Slam.</b> No pitches from " + C(new Date(sm - 9e5), e) + " to " + C(new Date(sm + 45e5), e) + " " + L(new Date(sm), e) + " (8:45 to 10:15 AM Pacific). The hours on either side fit 3 pitches instead of 4.", sn.classList.add("apd-show")) : (sn.innerHTML = "", sn.classList.remove("apd-show"));
+   o("apd-brknote").innerHTML = "<b>Everyone breaks at the same times:</b> " + SCTimes.note(function(h) {
+    return H("America/Los_Angeles", p.cur, h)
+   }, function(t) {
+    return C(new Date(t), e)
+   }) + ". Writers can't book those times.";
    o("apd-hours").innerHTML = t, o("apd-tznote").textContent = e === u ? "" : "(your device says " + u.replace(/_/g, " ") + ")", G(), Q(),
     function() {
      if (!o("apd-sess")) return;

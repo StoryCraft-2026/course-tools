@@ -34,7 +34,7 @@ var APOPitch = (function () {
   ];
   function practice() {
     var base = (X.S.data.events || []).filter(function (e) { return e.signup; })[0] || (X.S.data.events || [])[0], day = base ? base.day1 : '2027-05-14';
-    var t = Date.parse(day + 'T16:00:00Z'), slots = [];
+    var t = Date.parse(day + 'T15:45:00Z'), slots = [];
     PEOPLE.forEach(function (p, i) {
       var o = p[7] || {}, n = p ? o.slots || 1 : 1;
       for (var k = 0; k < n; k++, t += 9e5) slots.push({ t: new Date(t).toISOString(), s: p ? 'booked' : 'break', b: p ? { wk: 'sample' + i, preread: !!o.pre, beginner: !!o.beginner, purpose: k ? 'talk' : null,
@@ -303,7 +303,7 @@ var APOPitch = (function () {
     var e = ev(), l = entries(e, P.day), rows = [], done = {};
     X.slotsOf(e).forEach(function (s) {
       if (X.dayOfPT(s.ms) !== P.day) return;
-      if (s.s === 'break') return rows.push('<div class="pd-brk"><span>' + esc(short(s.ms)) + '</span><span>Break</span></div>');
+      if (s.s === 'break') return SCTimes.isBreak(s.ms - 9e5) ? 0 : rows.push({ brk: '<div class="pd-brk"><span>' + esc(short(s.ms)) + '</span><span>' + brk(s.ms) + '</span></div>' });
       var x = l.filter(function (y) { return y.times.indexOf(s.ms) >= 0; })[0];
       if (!x || done[x.id]) return;
       done[x.id] = 1;
@@ -311,8 +311,11 @@ var APOPitch = (function () {
       var note = x.away ? 'Didn’t join' : cur ? 'Now' : item(x.id).sending ? 'Sending…' : st === 'done' || st === 'sent' ? 'Scored, ' + lab('next', [c.a.next, X.lab('next', c.a.next)]).toLowerCase() : need ? 'Finish scorecard' : x.pre ? (item(x.id).read ? 'Pre-read done' : 'Pre-read to do') : x.missed ? 'No pre-read files sent' : x.beginner ? 'True beginner' : x.times.length > 1 ? X.plural(x.times.length * 15, 'minute') : x.w.title || '';
       rows.push(btn('pick', '<span class="pd-t">' + esc(short(s.ms)) + '</span><span class="pd-n"><b>' + esc(x.w.name || 'Writer') + '</b><span' + (need ? ' class="pd-need"' : cur ? ' class="pd-cur"' : '') + '>' + esc(note) + '</span></span>', 'pd-row' + (cur ? ' pd-rnow' : ''), ' data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === P.sel) + '"'));
     });
-    return rows.join('');
+    while (rows.length && rows[rows.length - 1].brk) rows.pop();
+    while (rows.length && rows[0].brk) rows.shift();
+    return rows.map(function (r) { return r.brk || r; }).join('');
   }
+  function brk(ms) { return SCTimes.isSwitch(ms) ? 'Break, 30 minutes' : 'Break'; }
 
   function packetHtml(x) {
     var w = x.w, i = item(x.id), end = x.times.length > 1 ? ' (' + x.times.length * 15 + ' minutes)' : '';
@@ -377,7 +380,7 @@ var APOPitch = (function () {
   function docKey() { return P.read + '|' + P.file; }
   function readsHtml() {
     var e = ev(), l = reads(), x = l.filter(function (y) { return y.id === P.read; })[0], left = l.filter(function (y) { return !item(y.id).read; }).length, none = entries(e).filter(function (y) { return y.missed; });
-    var h = head(P.ev !== 'practice' && clockNow() < Date.parse(e.day1 + 'T14:00:00Z') ? 'Read before ' + esc(longDay(days(e)[0])) : 'Pre-reads', (l.length ? left ? left + ' of ' + X.plural(l.length, 'pre-read') + ' left, about ' + left * 10 + ' minutes. ' : 'All done. ' : '') + 'Writers can’t add or change files now, so this is everything.', btn('day', 'Full schedule', 'pd-ghost', ' data-v="' + P.day + '"'));
+    var h = head(P.ev !== 'practice' && clockNow() < Date.parse(e.day1 + 'T15:00:00Z') ? 'Read before ' + esc(longDay(days(e)[0])) : 'Pre-reads', (l.length ? left ? left + ' of ' + X.plural(l.length, 'pre-read') + ' left, about ' + left * 10 + ' minutes. ' : 'All done. ' : '') + 'Writers can’t add or change files now, so this is everything.', btn('day', 'Full schedule', 'pd-ghost', ' data-v="' + P.day + '"'));
     if (P.ev === 'practice') h += '<div class="pd-prac"><b>Practice.</b> These writers and files are made up. Nothing is saved or sent.</div>';
     if (!x) return h + '<div class="pd-wrap"><h2 class="pd-title">Nothing to read</h2><p class="pd-by">' + (none.length ? 'The writers who booked a Live Pre-Read didn’t send files by the deadline, so those are regular pitches. You’re still paid the Pre-Read fee.' : 'No one booked a Live Pre-Read with you this time.') + '</p></div>';
     var up = l.filter(function (y) { return !item(y.id).read && y.id !== x.id; })[0], it = item(x.id);
@@ -549,7 +552,7 @@ var APOPitch = (function () {
       var l = entries(e, day), z = X.tzName(new Date(l[0].ms), tz), p, first = true, rows = [], done = {}, last = l[l.length - 1].end;
       X.slotsOf(e).forEach(function (s) {
         if (X.dayOfPT(s.ms) !== day) return;
-        if (s.s === 'break') return rows.push({ brk: s.ms });
+        if (s.s === 'break') return SCTimes.isBreak(s.ms - 9e5) ? 0 : rows.push({ brk: s.ms });
         var x = l.filter(function (y) { return y.times.indexOf(s.ms) >= 0; })[0];
         if (x && !done[x.id]) { done[x.id] = 1; rows.push({ x: x }); }
       });
@@ -568,7 +571,7 @@ var APOPitch = (function () {
         var g = d.createElement('div'), x = r.x;
         g.className = 'r' + (x ? '' : ' k');
         g.innerHTML = x ? '<b>' + esc(short(x.ms)) + '</b><span><b>' + esc(x.w.name) + '</b><small>' + esc([x.w.title, x.w.genre].filter(Boolean).join(', ')) + '</small></span><small>' + (x.pre ? '<b>Live Pre-Read</b>' : x.beginner ? 'True beginner' : x.n === 2 ? 'Second book' : '') + (x.times.length > 1 ? (x.pre || x.beginner ? '<br>' : '') + x.times.length * 15 + ' minutes' : '') + '</small><small><span class="bx"></span>Yes&nbsp;&nbsp; <span class="bx"></span>No</small><span></span>'
-          : '<b>' + esc(short(r.brk)) + '</b><span>Break</span><span></span><span></span><span></span>';
+          : '<b>' + esc(short(r.brk)) + '</b><span>' + brk(r.brk) + '</span><span></span><span></span><span></span>';
         p.appendChild(g);
         if (g.offsetTop + g.offsetHeight > p.clientHeight - 74) { g.remove(); // room for the page number
           foot(p); begin(); p.appendChild(g); }

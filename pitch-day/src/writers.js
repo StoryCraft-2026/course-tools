@@ -349,7 +349,7 @@
      ["What should I have ready?", "A finished or nearly finished manuscript. After you book, sign in to My Pitch Days on any device and add your title, genre, word count, logline, two comps, and a short bio. Your agents see them before you meet. My Pitch Days is also where you change times, upload pages for a Live Pre-Read or the First Pages Slam, and watch the welcome video. If the draft isn't there yet, start with the <a href=\"https://www.storycraftacademy.org/novel-lab\" target=\"_blank\" rel=\"noopener\">Storymetrics Six-Month Novel Lab</a>. If the book is ready and the pitch isn't, add a <a href=\"#spd-addons\">practice session</a>."],
      ["How should I format my query letter and pages?", "This goes for Live Pre-Reads, the First Pages Slam, and written feedback. Send a PDF or a Word (.docx) file. Your query letter should fit on one page: single-spaced, with a blank line between paragraphs. Your pages should be in standard manuscript format: 12-point Times New Roman or similar, double-spaced, 1-inch margins, left-aligned, half-inch paragraph indents, with your last name, the title, and a page number at the top of each page. Start where the book starts, with chapter one or the prologue if you have one. Leave out the cover letter, title page, table of contents, and synopsis. Live Pre-Reads and written feedback are your first 5 pages, and the Slam is your first page only. Files that are too long won't upload."],
      ["How do scholarship pitches work?", "Each Pitch Day has 10 slots available, one for each chosen applicant, and any writer can <button type=\"button\" class=\"spd-linkbtn\" data-spd-pb>apply</button>. Our team reads every complete application, decides based on the answers you give about your book, your experience, and cost, and emails you either way. The form has optional questions about how you identify. We use those only as data on who our scholarships reach: reviewers don't see them, and they aren't part of the decision. If you're chosen, you have 7 days to use your credit with any agent who has a scholarship opening, on either day. We hold times for scholarship writers, so there's always one to book. Agents won't know which pitches are scholarships. Applications close 14 days before each Pitch Day."],
-     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16, and November 12-13. Pitches run 7:00 AM to 6:00 PM Pacific (10:00 AM to 9:00 PM Eastern) both days, and this page shows them in your own time zone. You can pitch on more than one weekend. Everything goes in one cart."],
+     ["When are they, and what time zone are the times in?", "StoryCraft Pitch Days run four weekends in 2027, each on a Friday and Saturday: May 14-15, June 11-12, October 15-16, and November 12-13. Pitches run 8:00 AM to 8:00 PM Pacific (11:00 AM to 11:00 PM Eastern) both days, and this page shows them in your own time zone. Everyone takes the same short breaks, so you won't see times at 10:00 AM, 12:00 PM, 2:00 to 2:30 PM, 4:00 PM, or 6:00 PM Pacific. You can pitch on more than one weekend. Everything goes in one cart."],
      ["What is your cancellation policy?", "Pitches aren't refundable, but you can use them another way. Until your schedule locks 7 days before Pitch Day, sign in to My Pitch Days to pick another open time, switch to another agent, or save your pitch as a credit for a later Pitch Day. Credits are good for 12 months from purchase. A Live Pre-Read moves with your pitch until then, too. If its files aren't in by that deadline, the pre-read is dropped and the $25 isn't refunded or credited."],
      ["What if an agent cancels?", "If your agent cancels at any time, even on the day, you get a full refund for that time. We email you right away, and you ask for the refund in My Pitch Days. If you'd rather keep your pitch, you can use it as credit for another agent or Pitch Day instead."],
      ["Will agents put my pages into AI?", "No. Every agent we work with has committed not to put writers' query letters, pages, or pitches into AI tools. It's part of their agreement with us. We ask the same of writers: at checkout, you confirm the work you share is your own and not AI-generated."],
@@ -396,11 +396,12 @@
     a = GE(EVO(e.date)),
     s = new Date(a.slam).getTime(),
     n = a.days.indexOf(e.date),
-    i = s - 72e5 - (1 === n ? 0 : 864e5),
-    o = i + 396e5,
+    i = s - 36e5 - (1 === n ? 0 : 864e5),
+    o = i + SCTimes.count * 36e5,
     r = Math.max(new Date(e.startUTC).getTime(), i);
    for (; t.length < e.cap;) {
-    t.length && t.length % 6 == 0 && (r += 9e5), 1 === n && r < s + 45e5 && r + 9e5 > s - 9e5 && (r = s + 45e5);
+    1 === n && r < s + 45e5 && r + 9e5 > s - 9e5 && (r = s + 45e5);
+    for (; SCTimes.isBreak(r);) r += 9e5;
     if (r + 9e5 > o) break;
     t.push(new Date(r)), r += 9e5
    }

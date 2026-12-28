@@ -131,8 +131,8 @@ var SCDesk = (function () {
   }
   function mover(b, place) { // place: a cancelled pitch that needs a new time
     var by = {}, same = !place && Date.parse(b.t) <= Date.now() && b.checkin !== 'no_show'; // a pitch that failed: this agent only
-    D().free.forEach(function (s) { if (same && s.agent !== b.agent) return; (by[s.agent] = by[s.agent] || []).push(s); });
-    var opts = Object.keys(by).sort(function (x, y) { return x === b.agent ? -1 : y === b.agent ? 1 : 0; }).map(function (k) { return '<optgroup label="' + esc((agent(k) || {}).name) + '">' + by[k].slice().sort(function (x, y) { return x.sch - y.sch || x.brk - y.brk; }).map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(when(s.t)) + (s.brk ? ' (their break, ask first)' : s.sch ? ' (held for scholarships)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+    D().free.forEach(function (s) { if (same && s.agent !== b.agent || SCTimes.isSwitch(Date.parse(s.t))) return; (by[s.agent] = by[s.agent] || []).push(s); });
+    var opts = Object.keys(by).sort(function (x, y) { return x === b.agent ? -1 : y === b.agent ? 1 : 0; }).map(function (k) { return '<optgroup label="' + esc((agent(k) || {}).name) + '">' + by[k].slice().sort(function (x, y) { return x.sch - y.sch || x.brk - y.brk; }).map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(when(s.t)) + (s.brk ? ' (everyone’s break, ask their producer first)' : s.sch ? ' (held for scholarships)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join('');
     return '<div class="pda-files pda-noprint">' + (opts ? '<label class="pda-lbl" for="sk-slot">New time</label><select class="pda-in" id="sk-slot"><option value="">Choose a time…</option>' + opts + '</select><div class="pda-actions" style="margin-top:10px">' + btn(place ? 'place' : 'move', place ? 'Book this time' : 'Move this pitch', id(b.id), 'pda-btn pda-gold pda-sm') + '</div><p class="pda-small pda-muted" style="margin:8px 0 0">We email the writer their new schedule. If their packet is already with the old agent, the new agent sees it right away.</p>' : same ? esc(b.agent_name) + ' has no open times left.' : 'No open times left at this Pitch Day.') + (same ? '<p class="pda-small pda-muted" style="margin:8px 0 0">For a different agent, choose “It didn’t happen” first.</p>' : '') + '</div>';
   }
   function stranded() {
@@ -153,11 +153,25 @@ var SCDesk = (function () {
     if (!rows.length) return h + none('No pitches booked for this day' + (F.who ? ' with this filter' : ' yet') + '.') + '</div>';
     var groups = [], at = {};
     rows.forEach(function (b) { var k = F.by === 'agent' ? b.agent_name : b.t; if (!at[k]) groups.push(at[k] = { k: k, r: [], a: b.agent }); at[k].r.push(b); });
+    var pauses = F.by === 'agent' ? [] : breaksOn(F.day), upto = function (t) { // breaks that start before the next pitch
+      var o = ''; while (pauses.length && pauses[0].a < t) { var p = pauses.shift(); if (seen) o += '<div class="pda-pause"><b>' + esc(clock(p.a)) + '</b><span>' + p.text + '</span></div>'; } return o;
+    }, seen = 0;
     if (F.by === 'agent') groups.sort(function (x, y) { return x.k < y.k ? -1 : 1; });
     return h + groups.map(function (g) {
+      var gap = F.by === 'agent' ? '' : upto(Date.parse(g.k)); seen = 1;
       var ps = uniq(g.r.map(function (b) { return pname(b.producer); })).join(', ');
-      return '<div class="pda-grp">' + (F.by === 'agent' ? '<h3 style="font-size:23px;margin-top:20px">' + esc(g.k) + ' <span class="pda-small pda-muted" style="font-family:Lato,sans-serif">' + pl(g.r.length, 'pitch', 'pitches') + ' · ' + (esc(ps) || 'no producer yet') + ((agent(g.a) || {}).phone ? ' · ' + tel(agent(g.a).phone) : '') + '</span></h3>' : '') + g.r.map(function (b) { return booking(b, F.by === 'agent'); }).join('') + '</div>';
+      return gap + '<div class="pda-grp">' + (F.by === 'agent' ? '<h3 style="font-size:23px;margin-top:20px">' + esc(g.k) + ' <span class="pda-small pda-muted" style="font-family:Lato,sans-serif">' + pl(g.r.length, 'pitch', 'pitches') + ' · ' + (esc(ps) || 'no producer yet') + ((agent(g.a) || {}).phone ? ' · ' + tel(agent(g.a).phone) : '') + '</span></h3>' : '') + g.r.map(function (b) { return booking(b, F.by === 'agent'); }).join('') + '</div>';
     }).join('') + '</div>';
+  }
+  function ptAt(day, h) { // h:00 Pacific that day, in ms (h is never near a clock change)
+    var g = Date.parse(day + 'T12:00:00Z'), off = +new Date(g).toLocaleString('en-US', { timeZone: PT, hour: 'numeric', hourCycle: 'h23' }) - 12;
+    return g + (h - 12 - off) * 36e5;
+  }
+  function breaksOn(day) {
+    var e = ev(), s = day === e.day2 && e.slam_start ? Date.parse(e.slam_start) : 0, end = function (t) { return 'Pitches start again at ' + esc(clock(t)) + '.'; };
+    var l = SCTimes.ofDay(function (h) { return ptAt(day, h); }).filter(function (b) { return !(s && b[0] >= s - 9e5 && b[0] < s + 45e5); }).map(function (b) { return { a: b[0], text: (SCTimes.isSwitch(b[0]) ? '<b>Producers switch.</b> ' : 'Break for everyone. ') + end(b[1]) }; });
+    if (s) l.push({ a: s - 9e5, text: 'First Pages Slam, no pitches. ' + end(s + 45e5) });
+    return l.sort(function (x, y) { return x.a - y.a; });
   }
   function csv() {
     var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -184,15 +198,15 @@ var SCDesk = (function () {
         if (x.writer === b.writer && x.agent !== b.agent && new Date(x.t) - new Date(b.t) === 9e5 && b.producer && x.producer && x.producer !== b.producer) out.push('<b>' + esc(b.name || b.email) + '</b> finishes with ' + esc(b.agent_name) + ' right when they start with ' + esc(x.agent_name) + ', at ' + esc(when(x.t)) + ', in another producer’s room. Tell ' + esc(pname(x.producer)) + ' they may be a minute late.');
       });
     });
-    d.producers.forEach(function (p) { // more than 5 hours without a gap
+    d.producers.forEach(function (p) { // more than half a day, which means working through the switch
       var hs = uniq(d.hours.filter(function (x) { return x.producer === p.id && (!day || dayOf(x.hour) === day); }).map(function (x) { return x.hour; })).map(function (x) { return +new Date(x); }).sort(function (a, b) { return a - b; }), from = null, n = 0;
-      hs.concat([Infinity]).forEach(function (t, i) { if (i && t - hs[i - 1] === 36e5) n++; else { if (n > 5) out.push('<b>' + esc(p.name) + '</b> has ' + n + ' hours in a row from ' + esc(when(from)) + ' with no break. Give an hour in the middle to someone else.'); from = t; n = 1; } });
+      hs.concat([Infinity]).forEach(function (t, i) { if (i && t - hs[i - 1] === 36e5) n++; else { if (n > 6) out.push('<b>' + esc(p.name) + '</b> has ' + n + ' hours in a row from ' + esc(when(from)) + ', straight through the 2:00 switch. Give the morning or the afternoon to someone else.'); from = t; n = 1; } });
     });
     return out;
   }
   function spans(l) { // hours in a row, as text
     var out = [], s, p; l.map(function (h) { return +new Date(h); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, b) { return a - b; }).forEach(function (t) { if (p && t - p === 36e5) p = t; else { if (s) out.push([s, p]); s = p = t; } }); if (s) out.push([s, p]);
-    return out.map(function (x) { return hourName(x[0]) + ' to ' + hourName(x[1] + 36e5); }).join(', ');
+    return out.map(function (x) { var b = SCTimes.breakAt(x[0]); return (b ? clock(b[1]) : hourName(x[0])) + ' to ' + hourName(x[1] + 36e5); }).join(', ');
   }
   function prodForm(p) {
     var fld = function (k, l, v, x) { return '<div class="pda-f"><label for="sk-p-' + k + '">' + l + '</label><input class="pda-in" id="sk-p-' + k + '" value="' + esc(v) + '"' + (x || '') + '></div>'; };
@@ -209,15 +223,20 @@ var SCDesk = (function () {
     var hrs = d.hours.filter(function (x) { return dayOf(x.hour) === F.day; }), cols = uniq(hrs.map(function (x) { return x.hour; })).sort(function (a, b) { return new Date(a) - new Date(b); });
     var ags = d.agents.filter(function (a) { return hrs.some(function (x) { return x.agent === a.id; }); });
     var opts = function (cur, blank) { return '<option value="">' + blank + '</option>' + d.producers.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join(''); };
-    h += '<div class="pda-card"><h2 style="font-size:28px">Who runs whose room</h2><p class="pda-small pda-muted" style="margin:4px 0 12px">Choose a producer for an agent’s whole day. If someone takes over partway, change the hours after that. Times are Pacific, and each change saves right away.</p><div class="pda-dtabs">' + days.map(function (x) { return '<button type="button" class="pda-dtab" data-sk="day" data-id="' + x + '" aria-selected="' + (x === F.day) + '">' + esc(dayName(x)) + '</button>'; }).join('') + '</div>';
+    var firstPm = cols.filter(function (c) { return SCTimes.afternoon(Date.parse(c)); })[0], sw = function (c) { return c === firstPm ? ' class="pda-switch"' : ''; };
+    var brkOf = function (c) { var b = SCTimes.breakAt(Date.parse(c)), s = F.day === e.day2 && Date.parse(e.slam_start); return b && !(s && b[0] >= s && b[0] < s + 45e5) ? '<span class="pda-brkt">' + (SCTimes.isSwitch(b[0]) ? 'switch' : 'break') + ' to ' + esc(clock(b[1]).replace(/ [AP]M$/, '')) + '</span>' : ''; };
+    h += '<div class="pda-card"><h2 style="font-size:28px">Who runs whose room</h2><p class="pda-small pda-muted" style="margin:4px 0 12px">Choose a morning and an afternoon producer for each agent. They switch during the 2:00 to 2:30 break, when nobody is pitching. If someone steps in for part of a shift, change just those hours. Times are Pacific, and each change saves right away.</p><div class="pda-dtabs">' + days.map(function (x) { return '<button type="button" class="pda-dtab" data-sk="day" data-id="' + x + '" aria-selected="' + (x === F.day) + '">' + esc(dayName(x)) + '</button>'; }).join('') + '</div>';
     if (!d.producers.length) h += none('Add a producer first.');
     else if (!ags.length) h += none('No confirmed agents are taking pitches this day yet.');
     else {
-      h += '<div class="pda-scroll"><table class="pda-tbl pda-left pda-board"><tr><th>Agent</th><th>Whole day</th>' + cols.map(function (c) { return '<th>' + esc(hourName(c)) + '<br><span class="pda-muted" style="font-weight:400">' + esc(f(c, ET, { hour: 'numeric' })) + ' ET</span></th>'; }).join('') + '</tr>' + ags.map(function (a) {
-        var mine = hrs.filter(function (x) { return x.agent === a.id; }), ps = mine.map(function (x) { return x.producer || ''; }), same = ps.every(function (p) { return p === ps[0]; });
-        return '<tr><td><b>' + esc(a.name) + '</b><br><span class="pda-small pda-muted">' + mine.reduce(function (s, x) { return s + x.booked; }, 0) + ' booked</span></td><td><select class="pda-in" data-skf="shift-day" data-id="' + esc(a.id) + '" aria-label="Producer for ' + esc(a.name) + ', whole day">' + (same ? '' : '<option value="-" selected>Changes by hour</option>') + opts(same ? ps[0] : null, 'No one yet') + '</select></td>' + cols.map(function (c) {
-          var x = mine.filter(function (y) { return y.hour === c; })[0]; if (!x) return '<td class="pda-off">–</td>';
-          return '<td style="box-shadow:inset 0 4px 0 ' + hue(x.producer) + '"><select class="pda-in" data-skf="shift-hour" data-id="' + esc(a.id) + '" data-hour="' + esc(c) + '" aria-label="Producer for ' + esc(a.name) + ' at ' + esc(hourName(c)) + '">' + opts(x.producer, '–') + '</select><span class="pda-small ' + (x.booked && !x.producer ? 'pda-miss' : 'pda-muted') + '">' + (x.booked ? x.booked + ' booked' : 'open') + '</span></td>';
+      h += '<div class="pda-scroll"><table class="pda-tbl pda-left pda-board"><tr><th>Agent</th><th>Morning<br><span class="pda-muted" style="font-weight:400">until 2:00</span></th><th>Afternoon<br><span class="pda-muted" style="font-weight:400">from 2:30</span></th>' + cols.map(function (c) { return '<th' + sw(c) + '>' + esc(hourName(c)) + '<br><span class="pda-muted" style="font-weight:400">' + esc(f(c, ET, { hour: 'numeric' })) + ' ET</span>' + brkOf(c) + '</th>'; }).join('') + '</tr>' + ags.map(function (a) {
+        var mine = hrs.filter(function (x) { return x.agent === a.id; });
+        return '<tr><td><b>' + esc(a.name) + '</b><br><span class="pda-small pda-muted">' + mine.reduce(function (s, x) { return s + x.booked; }, 0) + ' booked</span></td>' + ['am', 'pm'].map(function (k) {
+          var ps = mine.filter(function (x) { return SCTimes.afternoon(Date.parse(x.hour)) === (k === 'pm'); }).map(function (x) { return x.producer || ''; }), same = ps.every(function (p) { return p === ps[0]; });
+          return ps.length ? '<td><select class="pda-in" data-skf="shift-part" data-part="' + k + '" data-id="' + esc(a.id) + '" aria-label="' + (k === 'am' ? 'Morning' : 'Afternoon') + ' producer for ' + esc(a.name) + '">' + (same ? '' : '<option value="-" selected>Changes by hour</option>') + opts(same ? ps[0] : null, 'No one yet') + '</select></td>' : '<td class="pda-off">Not pitching</td>';
+        }).join('') + cols.map(function (c) {
+          var x = mine.filter(function (y) { return y.hour === c; })[0]; if (!x) return '<td class="pda-off' + (sw(c) ? ' pda-switch' : '') + '">–</td>';
+          return '<td' + sw(c) + ' style="box-shadow:inset 0 4px 0 ' + hue(x.producer) + '"><select class="pda-in" data-skf="shift-hour" data-id="' + esc(a.id) + '" data-hour="' + esc(c) + '" aria-label="Producer for ' + esc(a.name) + ' at ' + esc(hourName(c)) + '">' + opts(x.producer, '–') + '</select><span class="pda-small ' + (x.booked && !x.producer ? 'pda-miss' : 'pda-muted') + '">' + (x.booked ? x.booked + ' booked' : 'open') + '</span></td>';
         }).join('') + '</tr>';
       }).join('') + '</table></div>';
       var c = clashes(F.day); if (c.length) h += '<div class="pda-lab" style="margin-top:14px">Check these</div><ul class="pda-need">' + c.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ul>';
@@ -436,7 +455,7 @@ var SCDesk = (function () {
     X = ctx; var k = t.getAttribute('data-skf'), i = t.getAttribute('data-id');
     if (k === 'by' || k === 'who' || k === 'mail') { F[k] = t.value; X.render(); }
     else if (k === 'all') { F.all = t.checked; X.render(); }
-    else if (k === 'shift-day') { if (t.value !== '-') send(null, 'shift', { agent: i, day: F.day, producer: t.value || null }, 'Saved.'); }
+    else if (k === 'shift-part') { if (t.value !== '-') send(null, 'shift', { agent: i, day: F.day, part: t.getAttribute('data-part'), producer: t.value || null }, 'Saved.'); }
     else if (k === 'shift-hour') send(null, 'shift', { agent: i, hour: t.getAttribute('data-hour'), producer: t.value || null }, 'Saved.');
     else if (k === 'panel') send(null, 'agent', { agent: i, panel: t.checked }, t.checked ? 'Added to the Slam panel.' : 'Off the Slam panel.');
     else if (k === 'paper') send(null, 'paperwork', { agent: i, item: t.getAttribute('data-item'), on: t.checked }, function (r) { return r && r.mail ? 'Saved. In 2 minutes we’ll email admin@ to set them up in QuickBooks. Untick it before then to stop the email.' : 'Saved.'; });
