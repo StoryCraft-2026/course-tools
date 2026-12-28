@@ -96,7 +96,7 @@ var SCDesk = (function () {
       var past = new Date(x.at) < now, first = !past && next; if (first) next = false;
       return '<li class="' + (past ? 'pda-past' : first ? 'pda-next' : '') + '"><span class="pda-lt">' + esc(clock(x.at) === '12:00 AM' ? f(x.at, PT, { weekday: 'short', month: 'short', day: 'numeric' }) : when(x.at)) + '</span><span><b>' + esc(x.what) + '</b>' + (x.mail ? ' ' + tag('Automatic email') : '') + '<br><span class="pda-small pda-muted">' + esc([x.who ? x.who + (x.n != null ? ' (' + x.n + ')' : '') : x.n != null ? x.n + ' booked' : '', x.sent ? x.sent + ' sent' : ''].filter(Boolean).join(' · ')) + '</span></span></li>';
     }).join('') + '</ol>');
-    h += card('First Pages Slam Zoom link', 'The Slam is one room for everyone, so it has its own link. Pitches use each producer’s link, set on ' + go('producers', 'the Producers tab') + '. The panel and the writers whose pages are read get this one by email 2 days before.', '<div class="pda-row" style="margin-top:14px"><div class="pda-f"><label for="sk-zoom">Link</label><input class="pda-in" id="sk-zoom" type="url" placeholder="https://" value="' + esc(e.zoom_url) + '"></div><div class="pda-f"><label for="sk-info">Meeting ID and passcode <small>(optional)</small></label><input class="pda-in" id="sk-info" value="' + esc(e.zoom_info) + '"></div></div>' + btn('zoom', 'Save Slam link', '', 'pda-btn pda-gold pda-sm'));
+    h += card('First Pages Slam Zoom link', 'The Slam is one room for everyone, so it has its own link. Pitches use the StoryCraft Zoom links set on ' + go('producers', 'the Producers tab') + '. The panel and the writers whose pages are read get this one by email 2 days before.', '<div class="pda-row" style="margin-top:14px"><div class="pda-f"><label for="sk-zoom">Link</label><input class="pda-in" id="sk-zoom" type="url" placeholder="https://" value="' + esc(e.zoom_url) + '"></div><div class="pda-f"><label for="sk-info">Meeting ID and passcode <small>(optional)</small></label><input class="pda-in" id="sk-info" value="' + esc(e.zoom_info) + '"></div></div>' + btn('zoom', 'Save Slam link', '', 'pda-btn pda-gold pda-sm'));
     if (d.log.length) h += '<div class="pda-card"><details><summary>Recent changes made on this page</summary>' + d.log.map(function (l) { return '<div class="pda-small">' + esc(when(l.at)) + ' · ' + esc(LOG[l.action] || l.action) + (l.event ? ' · ' + esc(l.event) : '') + ' <span class="pda-muted">' + esc(l.by) + '</span></div>'; }).join('') + '</details></div>';
     return h;
   }
@@ -186,16 +186,27 @@ var SCDesk = (function () {
   var HUE = ['#18656E', '#B58653', '#6B3F4F', '#2F4F6B', '#417D6B', '#9B4A3C', '#5B5B9B', '#7A7A2E'];
   function hue(i) { var l = D().producers, n = l.indexOf(prod(i)); return n < 0 ? 'transparent' : HUE[n % HUE.length]; }
   function hourName(t) { return f(t, PT, { hour: 'numeric' }); }
+  // StoryCraft's Zooms, named A, B, C in the order they were first used. Two producers with the same link take turns in it.
+  function zooms() { var l = []; D().producers.forEach(function (p) { if (p.zoom_url && !l.some(function (z) { return z.url === p.zoom_url; })) l.push({ url: p.zoom_url, info: p.zoom_info, name: 'Zoom ' + String.fromCharCode(65 + l.length) }); }); return l; }
+  function zoomOf(i) { var u = (prod(i) || {}).zoom_url; return zooms().filter(function (z) { return z.url === u; })[0]; }
+  function room(i) { return (prod(i) || {}).zoom_url || i; } // same room = same link, whoever is running it
   function clashes(day) { // things that would go wrong on the day
-    var d = D(), out = [], load = {};
+    var d = D(), out = [], load = {}, inZoom = {};
+    d.hours.forEach(function (h) { var z = h.producer && zoomOf(h.producer); if (z && (!day || dayOf(h.hour) === day)) { var k = z.name + '|' + h.hour, o = inZoom[k] = inZoom[k] || { z: z, hour: h.hour, p: [] }; if (o.p.indexOf(h.producer) < 0) o.p.push(h.producer); } });
+    var both = {}; Object.keys(inZoom).forEach(function (k) { var o = inZoom[k]; if (o.p.length > 1) { var n = o.z.name + '|' + o.p.slice().sort().join(); if (!both[n] || new Date(o.hour) < new Date(both[n].hour)) both[n] = o; } });
+    Object.keys(both).forEach(function (k) { var o = both[k]; out.push('<b>' + o.p.map(function (i) { return esc(pname(i)); }).join('</b> and <b>') + '</b> are both running ' + o.z.name + ' at ' + esc(when(o.hour)) + '. Give one of them a different Zoom link.'); });
+    d.agents.forEach(function (a) { // an agent whose link changes partway through a day
+      var l = d.hours.filter(function (h) { return h.agent === a.id && h.producer && zoomOf(h.producer) && (!day || dayOf(h.hour) === day); }).sort(function (x, y) { return new Date(x.hour) - new Date(y.hour); });
+      l.forEach(function (h, i) { var q = l[i - 1]; if (q && dayOf(q.hour) === dayOf(h.hour) && room(q.producer) !== room(h.producer)) { var b = SCTimes.breakAt(Date.parse(h.hour)); out.push('<b>' + esc(a.name) + '</b> moves from ' + zoomOf(q.producer).name + ' to ' + zoomOf(h.producer).name + ' at ' + esc(when(b ? b[1] : h.hour)) + ', when ' + esc(pname(h.producer)) + ' takes over. To keep them in one Zoom, choose a producer who has the ' + zoomOf(q.producer).name + ' link.'); } });
+    });
     d.hours.forEach(function (h) { if (h.producer) { var k = h.producer + '|' + h.hour; (load[k] = load[k] || []).push(h); } });
     Object.keys(load).forEach(function (k) { var l = load[k]; if (l.length > 4 && (!day || dayOf(l[0].hour) === day)) out.push('<b>' + esc(pname(l[0].producer)) + '</b> has ' + l.length + ' agents at ' + esc(when(l[0].hour)) + '. We planned for up to 4.'); });
     d.schedule.forEach(function (b) { // same writer and agent, back-to-back, across a change of producer
       if (day && dayOf(b.t) !== day) return;
       var n = d.schedule.filter(function (x) { return x.writer === b.writer && x.agent === b.agent && new Date(x.t) - new Date(b.t) === 9e5; })[0];
-      if (n && b.producer && n.producer && n.producer !== b.producer) out.push('<b>' + esc(b.name || b.email) + '</b> has back-to-back times with ' + esc(b.agent_name) + ', and the producer changes in the middle, at ' + esc(when(n.t)) + '. They’d have to switch Zoom rooms.');
+      if (n && b.producer && n.producer && room(n.producer) !== room(b.producer)) out.push('<b>' + esc(b.name || b.email) + '</b> has back-to-back times with ' + esc(b.agent_name) + ', and the Zoom link changes in the middle, at ' + esc(when(n.t)) + '.');
       d.schedule.forEach(function (x) { // two agents in a row, in two producers' rooms, with no time in between
-        if (x.writer === b.writer && x.agent !== b.agent && new Date(x.t) - new Date(b.t) === 9e5 && b.producer && x.producer && x.producer !== b.producer) out.push('<b>' + esc(b.name || b.email) + '</b> finishes with ' + esc(b.agent_name) + ' right when they start with ' + esc(x.agent_name) + ', at ' + esc(when(x.t)) + ', in another producer’s room. Tell ' + esc(pname(x.producer)) + ' they may be a minute late.');
+        if (x.writer === b.writer && x.agent !== b.agent && new Date(x.t) - new Date(b.t) === 9e5 && b.producer && x.producer && room(x.producer) !== room(b.producer)) out.push('<b>' + esc(b.name || b.email) + '</b> finishes with ' + esc(b.agent_name) + ' right when they start with ' + esc(x.agent_name) + ', at ' + esc(when(x.t)) + ', in a different Zoom. Tell ' + esc(pname(x.producer)) + ' they may be a minute late.');
       });
     });
     d.producers.forEach(function (p) { // more than half a day, which means working through the switch
@@ -210,14 +221,15 @@ var SCDesk = (function () {
   }
   function prodForm(p) {
     var fld = function (k, l, v, x) { return '<div class="pda-f"><label for="sk-p-' + k + '">' + l + '</label><input class="pda-in" id="sk-p-' + k + '" value="' + esc(v) + '"' + (x || '') + '></div>'; };
-    return '<div class="pda-files" style="padding:16px"><div class="pda-row">' + fld('name', 'Name', p.name, ' maxlength="80"') + fld('email', 'Email <small>(optional, for your records)</small>', p.email, ' type="email"') + '</div><div class="pda-row">' + fld('url', 'Their Zoom link <small>(you can add it later)</small>', p.zoom_url, ' type="url" placeholder="https://"') + fld('info', 'Meeting ID and passcode <small>(optional)</small>', p.zoom_info) + '</div><div class="pda-actions">' + btn('prod_save', p.id ? 'Save' : 'Add producer', id(p.id || ''), 'pda-btn pda-gold pda-sm') + link('prod_edit', 'Cancel', id('')) + (p.id ? link('prod_delete', 'Remove producer', id(p.id), 1) : '') + '</div></div>';
+    var zs = zooms(), pick = zs.length ? '<div class="pda-f"><label for="sk-p-zoom">StoryCraft Zoom</label><select class="pda-in" id="sk-p-zoom" data-skf="p-zoom"><option value="">' + (p.zoom_url ? 'Another link' : 'A new link') + '</option>' + zs.map(function (z, i) { return '<option value="' + i + '"' + (z.url === p.zoom_url ? ' selected' : '') + '>' + z.name + (function (n) { return n ? ', with ' + esc(n) : ' (now)'; })(D().producers.filter(function (x) { return x.zoom_url === z.url && x.id !== p.id; }).map(function (x) { return x.name; }).join(' and ')) + '</option>'; }).join('') + '</select></div>' : '';
+    return '<div class="pda-files" style="padding:16px"><div class="pda-row">' + fld('name', 'Name', p.name, ' maxlength="80"') + fld('email', 'Email <small>(optional, for your records)</small>', p.email, ' type="email"') + '</div>' + pick + '<div class="pda-row">' + fld('url', 'StoryCraft Zoom link <small>(you can add it later)</small>', p.zoom_url, ' type="url" placeholder="https://"') + fld('info', 'Meeting ID and passcode <small>(optional)</small>', p.zoom_info) + '</div><div class="pda-actions">' + btn('prod_save', p.id ? 'Save' : 'Add producer', id(p.id || ''), 'pda-btn pda-gold pda-sm') + link('prod_edit', 'Cancel', id('')) + (p.id ? link('prod_delete', 'Remove producer', id(p.id), 1) : '') + '</div></div>';
   }
   function producers() {
     var d = D(), e = ev(), days = [e.day1, e.day2]; if (days.indexOf(F.day) < 0) F.day = e.day1;
-    var h = card('Producers', 'Each producer has their own Zoom link. Writers and agents get the link for whoever is running their room, by email 2 days before and in their portals from then on. If it changes after that, only the people affected get a new email.',
+    var h = card('Producers', 'Producers run StoryCraft’s Zooms. Give the morning and afternoon producers of a room the same link, and agents and writers stay in one Zoom all day. Everyone gets their link by email 2 days before, and in their portals from then on. If it changes after that, only the people affected get a new email.',
       (d.producers.length ? d.producers.map(function (p) {
         if (F.ed === p.id) return prodForm(p);
-        return '<div class="pda-row2"><div><span class="pda-dot" style="background:' + hue(p.id) + '"></span><b>' + esc(p.name) + '</b>' + (p.email ? ' <span class="pda-small">' + mailto(p.email) + '</span>' : '') + '<div class="pda-small">' + (p.zoom_url ? '<a href="' + esc(p.zoom_url) + '" target="_blank" rel="noopener">' + esc(p.zoom_url) + '</a>' + (p.zoom_info ? '<br><span class="pda-muted">' + esc(p.zoom_info) + '</span>' : '') : '<span class="pda-miss">No Zoom link yet</span>') + '</div></div>' + link('prod_edit', 'Edit', id(p.id)) + '</div>';
+        return '<div class="pda-row2"><div><span class="pda-dot" style="background:' + hue(p.id) + '"></span><b>' + esc(p.name) + '</b>' + (p.email ? ' <span class="pda-small">' + mailto(p.email) + '</span>' : '') + '<div class="pda-small">' + (p.zoom_url ? '<b>' + zoomOf(p.id).name + '</b> <a href="' + esc(p.zoom_url) + '" target="_blank" rel="noopener">' + esc(p.zoom_url) + '</a>' + (p.zoom_info ? '<br><span class="pda-muted">' + esc(p.zoom_info) + '</span>' : '') : '<span class="pda-miss">No Zoom link yet</span>') + '</div></div>' + link('prod_edit', 'Edit', id(p.id)) + '</div>';
       }).join('') : none('No producers yet. Add the first one, then assign agents below.')) + (F.ed === 'new' ? prodForm({}) : '<div class="pda-actions" style="margin-top:14px">' + btn('prod_edit', 'Add a producer', id('new'), 'pda-btn pda-gold pda-sm') + '</div>'));
 
     var hrs = d.hours.filter(function (x) { return dayOf(x.hour) === F.day; }), cols = uniq(hrs.map(function (x) { return x.hour; })).sort(function (a, b) { return new Date(a) - new Date(b); });
@@ -455,6 +467,7 @@ var SCDesk = (function () {
     X = ctx; var k = t.getAttribute('data-skf'), i = t.getAttribute('data-id');
     if (k === 'by' || k === 'who' || k === 'mail') { F[k] = t.value; X.render(); }
     else if (k === 'all') { F.all = t.checked; X.render(); }
+    else if (k === 'p-zoom') { var z = zooms()[t.value]; document.getElementById('sk-p-url').value = z ? z.url : ''; document.getElementById('sk-p-info').value = z ? z.info || '' : ''; if (!z) document.getElementById('sk-p-url').focus(); }
     else if (k === 'shift-part') { if (t.value !== '-') send(null, 'shift', { agent: i, day: F.day, part: t.getAttribute('data-part'), producer: t.value || null }, 'Saved.'); }
     else if (k === 'shift-hour') send(null, 'shift', { agent: i, hour: t.getAttribute('data-hour'), producer: t.value || null }, 'Saved.');
     else if (k === 'panel') send(null, 'agent', { agent: i, panel: t.checked }, t.checked ? 'Added to the Slam panel.' : 'Off the Slam panel.');
