@@ -651,7 +651,8 @@
       var dc = S.edit.days[S.edit.cur], nb = 0;
       dc.auto = false;
       Object.keys(dc.booked).forEach(function (k) { nb += dc.booked[k]; });
-      dc.cap = Math.max(Math.max(1, nb), Math.min(30, dc.cap + +t.getAttribute('data-apo-cap')));
+      var evC = S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0];
+      dc.cap = Math.max(Math.max(1, nb), Math.min(fits(evC, S.edit.cur, HOURS), dc.cap + +t.getAttribute('data-apo-cap'))); // up to every time in the day, after breaks and the Slam
       renderDays(); return;
     }
     if (t.hasAttribute('data-apo-g')) {

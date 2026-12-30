@@ -52,7 +52,7 @@
      nf: ["Memoir", "Narrative Nonfiction", "True Crime", "History", "Self-Help", "Business", "Health & Wellness", "Pop Culture", "Science"]
     },
     d = [
-     ["How many pitches will I take?", "You set a cap on the form, anywhere from 1 to 30. Writers can only book inside the hours you open, and we never go over your cap."],
+     ["How many pitches will I take?", "You set a cap on the form, from 1 pitch up to every time in the day: 42 on a Friday and 37 on a Saturday, with breaks already taken out. Writers can only book inside the hours you open, and we never go over your cap."],
      ["Can I sign up for more than one day?", "Yes. Each Pitch Day runs on a Friday and a Saturday, and each day has its own tab with its own hours and pitch cap. Sign up for one day or all of them, and you're paid for every pitch you take. You can also add days or hours later: sign in to your Agent Portal on any device with the email you signed up with. We email you a sign-in code, and your details are already there."],
      ["What hours can I take pitches?", "Pitches run 8:00 AM to 8:00 PM Pacific (11:00 AM to 11:00 PM Eastern) on both days. Choose any of those hours, shown in your own time zone on the form. On Saturdays, no one pitches from 8:45 to 10:15 AM Pacific while the First Pages Slam runs, so the hours on either side fit 3 pitches instead of 4."],
      ["When are the breaks?", "Everyone breaks at the same times on both days: 15 minutes at 10:00 AM, 12:00 PM, 4:00 PM, and 6:00 PM Pacific, and 30 minutes from 2:00 to 2:30 PM, when our producers change over. Writers can't book those times, and the form shows them in your time zone."],
@@ -184,7 +184,7 @@
            return t + e * f
           }).filter(function(t) {
            return 1 !== BX(e.id, t)
-          }), z(e.id).cap = g.cap
+          }), z(e.id).cap = Math.min(MX(e.id), g.cap)
          }
         })
        } else {
@@ -196,7 +196,7 @@
         I().hours = k
        }
        J()
-      } else if (a.hasAttribute("data-apd-cap")) I().cap = Math.max(1, Math.min(30, I().cap + +a.getAttribute("data-apd-cap"))), Q(), G();
+      } else if (a.hasAttribute("data-apd-cap")) I().cap = Math.max(1, Math.min(MX(p.cur), I().cap + +a.getAttribute("data-apd-cap"))), Q(), G();
       else if (a.hasAttribute("data-apd-g")) {
        var E = a.getAttribute("data-apd-g");
        p.g[E] = ((p.g[E] || 0) + 1) % 3;
@@ -210,7 +210,7 @@
        var D = a.getAttribute("data-apd-est").split("|"),
         q = p.est,
         P = +D[1];
-       return "p" === D[0] ? q.p = Math.max(1, Math.min(30, q.p + P)) : "s" === D[0] ? q.s = Math.max(0, Math.min(1, q.s + P)) : "f" === D[0] ? q.f = Math.max(0, Math.min(q.p, q.f + P)) : q[D[0]] = Math.max(0, Math.min(30, q[D[0]] + P)), q.f > q.p && (q.f = q.p), void Z()
+       return "p" === D[0] ? q.p = Math.max(1, Math.min(42, q.p + P)) : "s" === D[0] ? q.s = Math.max(0, Math.min(1, q.s + P)) : "f" === D[0] ? q.f = Math.max(0, Math.min(q.p, q.f + P)) : q[D[0]] = Math.max(0, Math.min(30, q[D[0]] + P)), q.f > q.p && (q.f = q.p), void Z()
       }
       de(), oe()
      }
@@ -786,6 +786,12 @@
    return SCTimes.fits(a, function(q) {
     return s && q >= s - 9e5 && q < s + 45e5
    })
+  }
+
+  // The most pitches a whole day holds, after breaks and the Slam: 42 on a Friday, 37 on a Saturday.
+  function MX(t) {
+   for (var e = 0, a = 0; a < SCTimes.count; a++) e += CT(t, ST(t) + a * f);
+   return e
   }
 
   function O(e, t) {
