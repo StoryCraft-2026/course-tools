@@ -117,7 +117,7 @@
     if (!d) return ERR.server;
     if (d.error === 'wrong_code') return "That code doesn't match." + (d.tries_left > 0 ? ' ' + plural(d.tries_left, 'try', 'tries') + ' left.' : ' Send yourself a new one.');
     if (d.error === 'booked_time' && d.detail) {
-      var tz = S.tz || PT;
+      var tz = S.tz || ET;
       return 'A writer has booked or is checking out ' + d.detail.times.map(function (t) { return tm(new Date(t), tz); }).join(', ') + ' on ' + dayLabel(d.detail.day) + ', so that hour has to stay. Email pitch@storycraftacademy.org if you need to move them.';
     }
     if (d.error === 'cap_below_booked' && d.detail) return 'You already have ' + plural(d.detail.booked, 'pitch', 'pitches') + ' booked on ' + dayLabel(d.detail.day) + ', so your cap for that day can’t go below ' + d.detail.booked + '.';
@@ -295,7 +295,7 @@
           (p && p.slam ? '<span><b>First Pages Slam panel</b></span>' : '') + (p && p.written ? '<span><b>' + plural(p.written, 'set of written notes', 'sets of written notes') + '</b></span>' : '') + (p && p.donated ? '<span><b>' + plural(p.donated, 'scholarship fee') + '</b> donated, thank you</span>' : '') +
           (p && p.kept ? '<span><b>' + p.kept + '</b> didn’t happen, still paid</span>' : '') +
           '<span>Pay so far: <b>$' + pay + '</b>' + (p && p.paid ? ' ($' + p.paid / 100 + ' paid)' : '') + '</span>' +
-          '<span class="apo-muted">Writer packets: ' + (ev.packets_open ? '<b>open</b>' : esc(longDate(ev.packets_at, tz))) + '</span></div>';
+          '<span class="apo-muted">Writer packets: ' + (ev.packets_open ? '<b>open</b>' : esc(longDate(ev.packets_at, ET))) + '</span></div>';
         var zl = (ev.rooms || []).filter(function (r) { return r.url; }).reduce(function (l, r) { // the same link after a producer switch is one entry
           var p = l[l.length - 1];
           if (p && p.url === r.url && dayOfPT(Date.parse(p.from)) === dayOfPT(Date.parse(r.from))) { p.to = r.to; p.producer += ', then ' + r.producer + ' from ' + tm(new Date(r.from), tz); return l; }
@@ -411,7 +411,7 @@
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="donate"' + (E.opts.donate ? ' checked' : '') + '><span><b>Donate my fee if I have a scholarship pitch</b><span>You might have a scholarship writer on your schedule, and never more than 2 each Pitch Day. We pay $18 for each one, the same as any other pitch, unless you tick this to give that fee to the scholarship fund.</span></span></label>' +
       '</div>' +
       '<div class="apo-sub" style="margin-top:16px">Also interested in (paid extras)</div><div class="apo-opts" style="margin-top:0">' +
-      '<label class="apo-opt"><input type="checkbox" data-apo-ex="slam"' + (E.opts.extras.slam ? ' checked' : '') + '><span><b>First Pages Slam panel</b><span>Saturday, 9:00 AM Pacific</span></span></label>' +
+      '<label class="apo-opt"><input type="checkbox" data-apo-ex="slam"' + (E.opts.extras.slam ? ' checked' : '') + '><span><b>First Pages Slam panel</b><span>Saturday, 12:00 PM Eastern</span></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-ex="written_query"' + (E.opts.extras.written_query ? ' checked' : '') + '><span><b>Written query letter feedback</b></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-ex="written_pages"' + (E.opts.extras.written_pages ? ' checked' : '') + '><span><b>Written first pages feedback</b></span></label></div>';
     h += '<div class="apo-msg" id="apo-m-edit" role="alert"></div><div class="apo-actions" style="margin-top:16px">' +

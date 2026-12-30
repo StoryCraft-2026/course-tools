@@ -17,7 +17,7 @@
   function plural(n, w, ws) { return n + ' ' + (n === 1 ? w : (ws || w + 's')); }
   function money(c) { c = c || 0; return (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 }); }
   function day(iso, o) { return new Date(iso).toLocaleDateString('en-US', o || { month: 'short', day: 'numeric' }); }
-  function stamp(iso) { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function stamp(iso) { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'; }
   function evName(e) { var a = new Date(e.day1 + 'T12:00:00Z'); return a.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }) + ' ' + a.getUTCDate() + '–' + (+e.day2.slice(8)) + ', ' + a.getUTCFullYear(); }
   function ls(v) { try { if (!arguments.length) return JSON.parse(localStorage.getItem(KEY) || 'null'); v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} return null; }
 
@@ -110,7 +110,7 @@
 
     h += '<div class="pda-card"><div class="pda-eyebrow">' + esc(evName(e)) + '</div><h2 style="font-size:30px">' + (wait.length ? plural(wait.length, 'application') + ' to review' : 'All caught up') + '</h2>' +
       '<p class="pda-muted pda-small" style="margin:6px 0 0">' + (e.apps_open ? 'Applications close at the start of ' + esc(day(e.apps_close, { weekday: 'long', month: 'long', day: 'numeric' })) + '. ' : e.booking_open ? 'Applications have closed. ' : '') +
-      (e.can_award ? (live ? '' : 'You can approve writers now. Their credit goes out when you open booking. ') + 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric' })) + '.' : '') + '</p>' +
+      (e.can_award ? (live ? '' : 'You can approve writers now. Their credit goes out when you open booking. ') + 'Award everything before schedules lock on ' + esc(day(e.locks_at, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })) + '.' : '') + '</p>' +
       '<div class="pda-tiles"><div class="pda-tile"><b>' + Math.max(0, p.cap - p.booked - p.live - p.promised) + '</b>left to award, of ' + p.cap + ' this weekend</div><div class="pda-tile"><b>' + (p.live + p.promised) + '</b>awarded, not booked yet</div><div class="pda-tile"><b>' + p.booked + '</b>booked</div><div class="pda-tile"><b>' + by('waitlisted').length + '</b>on the waitlist</div></div>' +
       (p.done || e.over || p.free >= p.cap - p.booked ? '' : '<p class="pda-small pda-muted">Agents have ' + plural(p.free, 'time') + ' held for scholarships so far, up to 2 each. Credits go out only when there’s a time held for them, so all 10 need at least 5 agents.</p>') +
       '<p class="pda-small pda-muted" style="margin:10px 0 0!important">A credit works with any agent’s open time, Friday or Saturday. Once all 10 are booked, or applications have closed and everyone approved has booked, held times left over go on regular sale.</p></div>';
@@ -144,7 +144,7 @@
 
   function state(x) {
     var out = [];
-    x.booked.forEach(function (b) { out.push('Booked with ' + b.agent + ', ' + new Date(b.t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) + ' PT'); });
+    x.booked.forEach(function (b) { out.push('Booked with ' + b.agent + ', ' + new Date(b.t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET'); });
     if (x.live) out.push(plural(x.live, 'pitch', 'pitches') + ' to book by ' + stamp(x.use_by));
     if (x.lapsed && x.status === 'approved') out.push(plural(x.lapsed, 'pitch', 'pitches') + ' not used, returned to the pool');
     if (x.approved > x.issued) out.push(x.status === 'approved' ? 'Credit goes out when booking is open and an agent has a time held' : 'Waiting for a spot');

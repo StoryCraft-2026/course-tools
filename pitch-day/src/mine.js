@@ -61,7 +61,7 @@
     var d = new Date(iso), e = new Date(d.getTime() + (mins || 15) * 6e4), tz = S.tz;
     return fmt(d, tz, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + tm(d, tz) + '–' + tm(e, tz) + ' ' + tzName(d, tz);
   }
-  function longDate(iso) { return fmt(new Date(iso), S.tz, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
+  function longDate(iso, tz) { return fmt(new Date(iso), tz || S.tz, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
   function shortDate(iso) { return fmt(new Date(iso), S.tz, { month: 'short', day: 'numeric', year: 'numeric' }); }
 
   // ---- api ------------------------------------------------------------------------------------
@@ -389,8 +389,8 @@
       (b.purpose === 'book2' ? '<span class="mpd-tag">Second book</span>' : b.purpose === 'talk' ? '<span class="mpd-tag">More time to talk</span>' : '');
   }
 
-  // Live Pre-Read files close when schedules lock, so the last minute is 11:59 PM Pacific the night before.
-  function preDue(e) { return '11:59 PM Pacific on ' + fmt(new Date(Date.parse(e.locks_at) - 6e4), 'America/Los_Angeles', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  // Live Pre-Read files close when schedules lock, so the last minute is 11:59 PM Eastern the night before.
+  function preDue(e) { return '11:59 PM Eastern on ' + fmt(new Date(Date.parse(e.locks_at) - 6e4), ET, { weekday: 'long', month: 'long', day: 'numeric' }); }
   function preHtml(b) {
     var e = ev(b.event) || {}, f = b.files || {}, n = (f.query ? 1 : 0) + (f.pages ? 1 : 0), rows;
     if (b.pre_missed) return '<div class="mpd-msg mpd-show mpd-warn" style="margin:10px 0"><b>Your Live Pre-Read was dropped.</b> We didn’t have your query letter or first 5 pages by the deadline. Your pitch is still on at the same time, as a regular pitch. The $25 for the pre-read isn’t refunded or credited.</div>';
@@ -418,7 +418,7 @@
     evIds.forEach(function (id) {
       var e = ev(id) || { id: id, name: id };
       h += '<h3 style="font-size:24px;margin:18px 0 2px">' + esc(e.day1 ? 'Pitch Day · ' + evTitle(e) : e.name) + (e.test ? ' <span class="mpd-pill mpd-p-pending">Test</span>' : '') + '</h3>';
-      if (e.locks_at) h += '<p class="mpd-small mpd-muted" style="margin:0 0 4px">' + (new Date(e.locks_at) > new Date() ? 'You can move times and change books until ' + esc(longDate(e.locks_at)) + '. Your agents get your book details on ' + esc(longDate(e.packets_at)) + '.' : new Date(e.packets_at) > new Date() ? 'Schedule locked, so times can’t change now. You can still edit your book details until ' + esc(longDate(e.packets_at)) + ', when your agents get them.' : 'Schedule locked. Your agents have your book details.') + '</p>';
+      if (e.locks_at) h += '<p class="mpd-small mpd-muted" style="margin:0 0 4px">' + (new Date(e.locks_at) > new Date() ? 'You can move times and change books until ' + esc(preDue(e)) + '. Your agents get your book details on ' + esc(longDate(e.packets_at, ET)) + '.' : new Date(e.packets_at) > new Date() ? 'Schedule locked, so times can’t change now. You can still edit your book details until ' + esc(longDate(e.packets_at, ET)) + ', when your agents get them.' : 'Schedule locked. Your agents have your book details.') + '</p>';
       if (e.zoom) h += '<div class="mpd-files" style="margin:8px 0"><a class="mpd-btn mpd-gold mpd-sm" href="' + esc(e.zoom.url) + '" target="_blank" rel="noopener">Join the First Pages Slam on Zoom</a>' + (e.zoom.info ? '<div class="mpd-small" style="margin-top:8px">' + esc(e.zoom.info) + '</div>' : '') + '<div class="mpd-small mpd-muted" style="margin-top:6px">' + (e.slam_start ? esc(new Date(e.slam_start).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })) + '. ' : '') + 'Your pitch times each have their own link below.</div></div>';
       bs.filter(function (b) { return b.event === id; }).forEach(function (b) { h += bookingHtml(b); });
       slam.filter(function (x) { return x.event === id; }).forEach(function (x) { h += slamHtml(x); });
@@ -766,7 +766,7 @@
   function slamPick() {
     var evs = openEvents(), taken = (S.data.slam || []).map(function (x) { return x.event; });
     var h = '<h3 id="mpd-modal-title" style="font-size:28px;margin:0 30px 6px 0">Add your page to a First Pages Slam</h3>' +
-      '<p class="mpd-small mpd-muted">Saturdays at 9:00 AM Pacific. A moderator reads first pages aloud to three agents, and each says where they’d stop reading and why. Uses one Slam credit.</p><div class="mpd-sess" style="display:grid;gap:10px;margin-top:12px">';
+      '<p class="mpd-small mpd-muted">Saturdays at 12:00 PM Eastern. A moderator reads first pages aloud to three agents, and each says where they’d stop reading and why. Uses one Slam credit.</p><div class="mpd-sess" style="display:grid;gap:10px;margin-top:12px">';
     evs.forEach(function (e) {
       var mineHere = taken.indexOf(e.id) >= 0, full = e.slam_left < 1;
       h += '<button type="button" class="mpd-btn mpd-line" data-mpd-slamev="' + esc(e.id) + '"' + (mineHere || full ? ' disabled' : '') + '>' + esc(e.slam_start ? when(e.slam_start, 75) : evTitle(e)) + ' · ' + (mineHere ? 'Your page is in' : full ? 'Full' : plural(e.slam_left, 'spot') + ' left') + '</button>';

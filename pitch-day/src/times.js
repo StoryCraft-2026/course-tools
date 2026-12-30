@@ -1,15 +1,16 @@
 // Pitch Day hours and breaks, shared by every Pitch Days page (build.js puts it in each one).
-// Set by Anna, Dec 28, 2026: 8 AM to 8 PM Pacific. Everyone breaks together, 15 minutes every 2 hours, and producers switch from 2:00 to 2:30.
+// Set by Anna, Dec 30, 2026: 10 AM to 10 PM Eastern, which is 7 AM to 7 PM Pacific. Everyone breaks together, 15 minutes every 2 hours, and producers switch from 4:00 to 4:30 Eastern.
+// Eastern is the time zone StoryCraft writes times in. The code counts in Pacific hours, which is always 3 hours earlier.
 // The database has the same breaks in pitch_break() and the same hours in agent_apply_event(). Change them together.
 window.SCTimes = (function () {
   'use strict';
-  var FIRST = 8, LAST = 19, Q = 9e5; // Pacific hours pitches can start in: 8 AM to 7 PM
-  var BREAK = { 600: 1, 720: 1, 840: 2, 855: 2, 960: 1, 1080: 1 }; // minutes after midnight Pacific; 2 is the producer switch
+  var FIRST = 7, LAST = 18, Q = 9e5; // Pacific hours pitches can start in: 7 AM to 6 PM
+  var BREAK = { 540: 1, 660: 1, 780: 2, 795: 2, 900: 1, 1020: 1 }; // minutes after midnight Pacific (12:00, 2:00, 4:00, 4:15, 6:00, and 8:00 PM Eastern); 2 is the producer switch
   var F = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
   function mins(ms) { var v = {}; F.formatToParts(new Date(ms)).forEach(function (p) { v[p.type] = +p.value; }); return v.hour % 24 * 60 + v.minute; }
   function isBreak(ms) { return !!BREAK[mins(ms)]; }
   function isSwitch(ms) { return BREAK[mins(ms)] === 2; }
-  function afternoon(ms) { return mins(ms) >= 840; } // the second crew of producers
+  function afternoon(ms) { return mins(ms) >= 780; } // the second crew of producers
   function breakAt(ms) { // the break that starts at this time: [start, end], or null
     if (!isBreak(ms) || isBreak(ms - Q)) return null;
     var e = ms + Q; while (isBreak(e)) e += Q;
