@@ -353,7 +353,8 @@
     var days = {};
     [ev.day1, ev.day2].forEach(function (day) {
       var di = dayInfo(ev, day);
-      days[day] = { hours: di.hours.slice(), cap: di.slots.length && di.cap ? di.cap : 12, auto: !(di.slots.length && di.cap), booked: {} };
+      days[day] = { hours: di.hours.slice(), cap: 0, low: di.slots.length && di.cap && di.cap < fits(ev, day, di.hours) ? di.cap : 0, booked: {} };
+      capOf(ev, day, days[day]);
       di.booked.forEach(function (s) { var hh = hourOfPT(s.ms); days[day].booked[hh] = (days[day].booked[hh] || 0) + 1; });
     });
     var ex = su.extras || {};
@@ -380,6 +381,9 @@
     return hours.reduce(function (n, h) { return n + SCTimes.fits(ptHour(day, h), function (t) { return t < be && t + 9e5 > bs; }); }, 0);
   }
 
+  // The pitch number follows the hours picked. low is the smaller number the agent chose, or 0 for every pitch that fits.
+  function capOf(ev, day, d) { var n = fits(ev, day, d.hours); d.cap = d.low ? Math.min(d.low, n) : n; }
+
   function editorHtml(ev) {
     var E = S.edit, tz = S.tz, d = E.days[E.cur];
     var h = '<div class="apo-panel"><h3 style="font-size:24px;margin-bottom:10px">' + (E.signedUp ? 'Change your hours and options' : 'Pick your hours') + '</h3>';
@@ -400,7 +404,7 @@
     var fit = fits(ev, E.cur, d.hours);
     h += '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center"><span class="apo-lbl" style="margin:0">Most pitches on ' + esc(dayLabel(E.cur, { weekday: 'long' })) + '</span>' +
       '<span class="apo-step"><button type="button" data-apo-cap="-1" aria-label="Fewer">−</button><output>' + d.cap + '</output><button type="button" data-apo-cap="1" aria-label="More">+</button></span>' +
-      '<span class="apo-small apo-muted" style="flex-basis:100%">' + (d.hours.length ? 'Your hours fit ' + plural(fit, 'pitch', 'pitches') + ' with breaks.' + (d.cap > fit ? ' <span style="color:var(--amber);font-weight:700">Add an hour or lower your cap to fill it.</span>' : '') : 'Pick hours first.') + '</span></div>';
+      '<span class="apo-small apo-muted" style="flex-basis:100%">' + (d.hours.length ? 'Your hours fit ' + plural(fit, 'pitch', 'pitches') + ' with breaks. ' + (d.cap < fit ? 'You’ll take up to ' + d.cap + ' of them.' : 'Want fewer? Lower the number.') : 'Pick hours first.') + '</span></div>';
     h += '<div class="apo-opts">' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="beginners"' + (E.opts.beginners ? ' checked' : '') + '><span><b>Open to true beginners</b><span>Writers new to pitching, or with a manuscript not yet finished, can book a conversation with you.</span></span></label>' +
       '<label class="apo-opt"><input type="checkbox" data-apo-opt="preread"' + (E.opts.preread ? ' checked' : '') + '><span><b>Live Pre-Read sessions (+$' + ((S.data.rates || {}).preread || 15) + ' each)</b><span>Writers send their query and first 5 pages ahead; you give feedback live.</span></span></label>' +
@@ -644,15 +648,16 @@
         if (t.getAttribute('data-locked')) { msg('apo-m-edit', 'Hours with booked writers cannot be removed in the portal. Email pitch@storycraftacademy.org for further assistance. The writer will be offered a refund or to move spots.'); return; }
         d.hours.splice(i, 1);
       } else { d.hours.push(hr); d.hours.sort(function (x, y) { return x - y; }); }
-      if (d.auto) { var evA = S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0]; d.cap = Math.max(1, Math.min(12, fits(evA, S.edit.cur, d.hours))); }
+      capOf(S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0], S.edit.cur, d);
       renderDays(); return;
     }
     if (t.hasAttribute('data-apo-cap')) {
       var dc = S.edit.days[S.edit.cur], nb = 0;
-      dc.auto = false;
       Object.keys(dc.booked).forEach(function (k) { nb += dc.booked[k]; });
       var evC = S.data.events.filter(function (x) { return x.id === S.edit.ev; })[0];
-      dc.cap = Math.max(Math.max(1, nb), Math.min(fits(evC, S.edit.cur, HOURS), dc.cap + +t.getAttribute('data-apo-cap'))); // up to every time in the day, after breaks and the Slam
+      dc.low = Math.max(1, nb, dc.cap + +t.getAttribute('data-apo-cap')); // never below what's booked
+      if (dc.low >= fits(evC, S.edit.cur, dc.hours)) dc.low = 0;
+      capOf(evC, S.edit.cur, dc);
       renderDays(); return;
     }
     if (t.hasAttribute('data-apo-g')) {

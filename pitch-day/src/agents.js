@@ -52,7 +52,7 @@
      nf: ["Memoir", "Narrative Nonfiction", "True Crime", "History", "Self-Help", "Business", "Health & Wellness", "Pop Culture", "Science"]
     },
     d = [
-     ["How many pitches will I take?", "You set a cap on the form, from 1 pitch up to every time in the day: 42 on a Friday and 37 on a Saturday, with breaks already taken out. Writers can only book inside the hours you open, and we never go over your cap."],
+     ["How many pitches will I take?", "As many as you like. The form counts how many pitches fit in the hours you pick, with breaks already taken out, and you can lower that number. A full Friday is 42 and a full Saturday is 37. Writers can only book inside the hours you open, and we never go over your cap."],
      ["Can I sign up for more than one day?", "Yes. Each Pitch Day runs on a Friday and a Saturday, and each day has its own tab with its own hours and pitch cap. Sign up for one day or all of them, and you're paid for every pitch you take. You can also add days or hours later: sign in to your Agent Portal on any device with the email you signed up with. We email you a sign-in code, and your details are already there."],
      ["What hours can I take pitches?", "Pitches run 8:00 AM to 8:00 PM Pacific (11:00 AM to 11:00 PM Eastern) on both days. Choose any of those hours, shown in your own time zone on the form. On Saturdays, no one pitches from 8:45 to 10:15 AM Pacific while the First Pages Slam runs, so the hours on either side fit 3 pitches instead of 4."],
      ["When are the breaks?", "Everyone breaks at the same times on both days: 15 minutes at 10:00 AM, 12:00 PM, 4:00 PM, and 6:00 PM Pacific, and 30 minutes from 2:00 to 2:30 PM, when our producers change over. Writers can't book those times, and the form shows them in your time zone."],
@@ -116,7 +116,7 @@
    n.forEach(function(e) {
     p.days[e.id] = {
      hours: [],
-     cap: 12
+     cap: 0
     }
    }), T(p.tz) || (p.tz = "America/New_York");
    var f = 36e5,
@@ -184,7 +184,7 @@
            return t + e * f
           }).filter(function(t) {
            return 1 !== BX(e.id, t)
-          }), z(e.id).cap = Math.min(MX(e.id), g.cap)
+          }), z(e.id).low = g.low
          }
         })
        } else {
@@ -196,7 +196,7 @@
         I().hours = k
        }
        J()
-      } else if (a.hasAttribute("data-apd-cap")) I().cap = Math.max(1, Math.min(MX(p.cur), I().cap + +a.getAttribute("data-apd-cap"))), Q(), G();
+      } else if (a.hasAttribute("data-apd-cap")) I().low = Math.max(1, I().cap + +a.getAttribute("data-apd-cap")), I().low >= F(p.cur) && (I().low = 0), Q(), G();
       else if (a.hasAttribute("data-apd-g")) {
        var E = a.getAttribute("data-apd-g");
        p.g[E] = ((p.g[E] || 0) + 1) % 3;
@@ -397,7 +397,8 @@
       var a = e.s.days[t.id];
       a && (p.days[t.id] = {
        hours: a.hours || [],
-       cap: a.cap || 12
+       low: a.low || 0,
+       cap: 0
       })
      }), e.s.cur && P(e.s.cur) && (p.cur = e.s.cur), p.g = e.s.g || {}, p.panels = e.s.panels || []), ne(e.f, !0), o("apd-saved").textContent = "Draft restored", !0)
     } catch (e) {
@@ -788,10 +789,11 @@
    })
   }
 
-  // The most pitches a whole day holds, after breaks and the Slam: 42 on a Friday, 37 on a Saturday.
-  function MX(t) {
-   for (var e = 0, a = 0; a < SCTimes.count; a++) e += CT(t, ST(t) + a * f);
-   return e
+  // The pitch number follows the hours picked. low is the smaller number the agent chose, or 0 for every pitch that fits.
+  function CP(t) {
+   var e = z(t),
+    a = F(t);
+   e.cap = e.low ? Math.min(e.low, a) : a
   }
 
   function O(e, t) {
@@ -935,10 +937,13 @@
     r = p.tz,
     o = L(q(e), r),
     i = "<b>" + a + " hour" + (1 === a ? "" : "s") + ":</b> " + B(r, !0, e) + " " + o + ("America/New_York" !== r ? ' <span style="color:var(--muted)">(' + B("America/New_York", !1, e) + " ET)</span>" : "") + "<br>";
-   return i += "Those hours fit up to <b>" + n + " pitches</b> with breaks. Your cap is <b>" + t.cap + "</b>.", t.cap > n && (i += ' <span class="apd-warn">Add an hour or lower your cap so every slot fits.</span>'), i
+   return i += "Those hours fit <b>" + n + " pitches</b> with breaks. " + (t.cap < n ? "You'll take up to <b>" + t.cap + "</b> of them." : "Want fewer? Lower the number above."), i
   }
 
   function Q() {
+   n.forEach(function(e) {
+    CP(e.id)
+   });
    o("apd-cap").textContent = I().cap, o("apd-hsum").innerHTML = I().hours.length ? $(p.cur) : "No hours chosen for " + M(p.cur) + " yet. Tap the hours you can take pitches, or pick another date.";
    var e = n.filter(function(e) {
     return z(e.id).hours.length
