@@ -119,8 +119,8 @@
 .bs .bs-act__head h2{font:600 clamp(40px,5vw,58px)/1 var(--serif)!important;font-variant:small-caps;letter-spacing:.02em;margin:6px 0 12px!important}
 .bs .bs-act__mv{font-family:var(--serif);font-style:italic;font-weight:500;font-size:22px;color:var(--royal);line-height:1.45;margin:0 0 12px}
 .bs .bs-act__ov{color:#4a5170;margin:0}
-.bs .bs-sectors{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;align-items:start}
-.bs .bs-sector:last-child:nth-child(odd){grid-column:1/-1}
+/* One posture per row on every screen, in story order (Dec 30, 2026). The description shows; the beats open on click. */
+.bs .bs-sectors{display:grid;grid-template-columns:1fr;gap:20px;align-items:start;max-width:940px}
 .bs .bs-sectors>*,.bs .bs-lk,.bs .bs-lb__body,.bs .bs-two>*,.bs .bs-form>*{min-width:0}
 .bs .bs-sector{background:#fff;border-radius:18px;padding:26px 26px 18px;position:relative;box-shadow:0 0 0 1px rgba(31,42,92,.07),0 16px 40px rgba(31,42,92,.07);transition:box-shadow .3s,transform .3s}
 .bs .bs-act--1 .bs-sector,.bs .bs-act--3 .bs-sector{background:var(--paper)}
@@ -251,6 +251,34 @@
 .bs .bs-rv.is-in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.bs .bs-rv{opacity:1;transform:none;transition:none}.bs .bs-hero__sky,.bs .bs-skel i{animation:none}}
 
+/* What is Storymetrics / What's inside / Why Storymetrics (Dec 30, 2026) */
+.bs .bs-about{background:var(--paper);padding:88px 0 40px}
+.bs .bs-about .bs-head{margin-bottom:0;max-width:820px}
+.bs .bs-about .bs-sub{font-size:20px;line-height:1.6;color:#3d4462}
+.bs .bs-inside{background:var(--paper);padding:48px 0 96px}
+.bs .bs-inside__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bs .bs-card{background:#fff;border-radius:16px;padding:26px 24px 22px;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(31,42,92,.06),0 14px 34px rgba(31,42,92,.07)}
+.bs .bs-card--trifecta{grid-column:span 2}
+.bs .bs-card__bar{display:block;width:44px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--royal),var(--gold));margin-bottom:16px}
+.bs .bs-card__braid{display:flex;flex-direction:column;gap:4px;width:88px;margin-bottom:16px}
+.bs .bs-card__braid i{display:block;height:4px;border-radius:4px}
+.bs .bs-card__braid i:nth-child(1){background:#2f52c4}
+.bs .bs-card__braid i:nth-child(2){background:#c8912b;width:80%}
+.bs .bs-card__braid i:nth-child(3){background:#8e1b1b;width:60%}
+.bs .bs-card h3{font:600 26px/1.15 var(--serif)!important;color:var(--noir);margin:0 0 10px!important;letter-spacing:0}
+.bs .bs-card p{font-size:15.5px;color:#454c69;margin:0;line-height:1.65}
+.bs a.bs-card__more{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:800;font-size:14px;text-decoration:none!important;color:var(--royal)!important}
+.bs a.bs-card__more svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bs .bs-why{background:var(--creme)}
+.bs .bs-why__list{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 40px;max-width:1000px;margin:0 auto}
+.bs .bs-why__list li{display:flex;gap:16px;align-items:flex-start}
+.bs .bs-why__list li:last-child:nth-child(odd){grid-column:1/-1;max-width:480px;justify-self:center}
+.bs .bs-why__ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(31,42,92,.2)}
+.bs .bs-why__ic svg{width:17px;height:17px;fill:var(--gold-lt)}
+.bs .bs-why__list h3{font:800 17px/1.35 var(--sans)!important;color:var(--noir);margin:6px 0 6px!important;letter-spacing:0}
+.bs .bs-why__list p{font-size:15.5px;color:#4a5170;margin:0;line-height:1.6}
+.bs .bs-flow__pn{display:block;margin-top:10px;font-size:12.5px;font-weight:700;color:#6d7390;letter-spacing:.02em}
+
 /* responsive */
 @media (max-width:1060px){
   .bs .bs-nav__links a span{display:none}
@@ -259,7 +287,9 @@
   .bs .bs-form__art{order:2;max-width:560px;width:100%;margin:0 auto}
 }
 @media (max-width:860px){
-  .bs .bs-sectors{grid-template-columns:1fr}
+  .bs .bs-inside__grid{grid-template-columns:1fr 1fr}
+  .bs .bs-why__list{grid-template-columns:1fr}
+  .bs .bs-why__list li:last-child:nth-child(odd){max-width:none;justify-self:stretch}
 }
 @media (max-width:760px){
   .bs{font-size:16px}
@@ -273,6 +303,11 @@
   .bs .bs-nav__home span{display:none}
   .bs .bs-nav__home{padding-right:10px}
   .bs .bs-flow__acts{grid-template-columns:1fr}
+  .bs .bs-inside__grid{grid-template-columns:1fr}
+  .bs .bs-card--trifecta{grid-column:auto}
+  .bs .bs-about{padding:64px 0 28px}
+  .bs .bs-about .bs-sub{font-size:18px}
+  .bs .bs-inside{padding:36px 0 72px}
   .bs .bs-act__head{grid-template-columns:1fr;gap:2px}
   .bs .bs-act__num{font-size:76px}
   .bs .bs-sector{padding:24px 16px 14px}

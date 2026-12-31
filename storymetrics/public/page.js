@@ -18,8 +18,11 @@ const IMG = {
   logoLight: 'https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/b55e0aa-5cc7-13e-fa5-67c4a0686f67_Storymetrics_logo_-_for_light_backgrounds.png',
   scaLogo: 'https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2148720201/images/d6cac35-a2d1-186d-4861-b2b25f42a0e_Stroycraft_Academy_logo_FULL_COLOR_REV_updated.png'
 };
-const PAGE_URL = 'https://www.storycraftacademy.org/storymetrics-beat-sheet';
+const PAGE_URL = 'https://www.storycraftacademy.org/storymetrics';
 const INTRO = 'Most beat sheets give you a vague sense of where your story is going, with large chunks of the middle left undefined. Storymetrics breaks down what makes great stories and who your protagonist is becoming in relation to the central conflict. Use it to outline a new book, to get through the messy middle, or to see why a draft has stalled.';
+
+// Plain-language definition (Luca, Dec 30, 2026). The canon definition lives in the Framework Ref Doc.
+const DEFINITION = 'Storymetrics is a way to measure when, where, and how a narrative progresses: where its turning points rise and fall, and how much each one impacts characters. It helps track how plot, character, and opposition move together toward the ending. It’s a framework, not a formula. Use it to outline a new book, find your way through a stalled middle, or diagnose a draft that isn’t landing.';
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>'); }
@@ -74,16 +77,57 @@ function nav() {
     '</div><div class="bs-nav__bar" aria-hidden="true">' + C.postures.map(p => '<i style="--pc:' + p.color + ';flex:' + (p.to - p.from + 1) + '" data-posture="' + p.id + '"></i>').join('') + '</div></nav>';
 }
 
+/* ---------- What is Storymetrics? / What's inside / Why it's different ---------- */
+function about() {
+  return '<section class="bs-sec bs-about" id="what-is-storymetrics"><div class="bs-wrap bs-wrap--narrow">' +
+    '<div class="bs-head bs-head--c"><p class="smx-eyebrow">The framework</p><h2>What is Storymetrics?</h2>' +
+    '<p class="bs-sub">' + esc(DEFINITION) + '</p></div></div></section>';
+}
+
+const INSIDE = [
+  { k: 'trifecta', t: 'The Braided Trifecta', d: 'Three threads run through every story: the Outer Journey (the pursuit of the Primary Objective), the Inner Journey (the protective Armored Identity your protagonist is forced to reckon with), and the Shadow Arc (the opposition, growing from ambient pressure to the force at the root of the conflict). Braid them, and every scene carries more than one reason to exist.' },
+  { k: 'clock', t: 'The Story Clock', d: 'Your whole novel in a single view: four Acts, thirteen Archetypal Postures and every Key Beat on one circle. The percentages describe cadence, not rules, so you always know roughly where you are and what the next turn has to do.' },
+  { k: 'beats', t: 'Universal Key Beats', d: 'Seven Major Beats carry the story, each one a new stage in your protagonist’s relationship with the central problem. Between them, Sector Beats, Resonance Beats and Pivots keep the middle from going slack.' },
+  { k: 'postures', t: 'Archetypal Postures', d: 'Who your protagonist is at each stage of the story, and what it takes to move them to the next. More on these below.', href: '#four-acts' },
+  { k: 'tools', t: 'Tools for measuring change', d: 'Charge of Change scores how much each turn helps or hurts your protagonist’s chances of getting what they want. The Constellation plots those scores across the Major Beats and shows your story’s shape. The 3Ps of ARCS logline puts your story’s engine into one powerful sentence that holds the DNA of your story.' }
+];
+
+function inside() {
+  return '<section class="bs-sec bs-inside" id="whats-inside"><div class="bs-wrap">' +
+    '<div class="bs-head bs-head--c"><p class="smx-eyebrow">What’s inside</p><h2>The framework at a glance</h2></div>' +
+    '<ul class="bs-inside__grid">' + INSIDE.map(c => '<li class="bs-card bs-card--' + c.k + '">' +
+      (c.k === 'trifecta' ? '<span class="bs-card__braid" aria-hidden="true"><i></i><i></i><i></i></span>' : '<span class="bs-card__bar" aria-hidden="true"></span>') +
+      '<h3>' + esc(c.t) + '</h3><p>' + esc(c.d) + '</p>' +
+      (c.href ? '<a class="bs-card__more" href="' + c.href + '">See the postures ' + ARROW + '</a>' : '') + '</li>').join('') + '</ul>' +
+    '</div></section>';
+}
+
+const WHY = [
+  ['It tracks who your protagonist is, not only what happens to them.', 'Most beat sheets list plot events. Storymetrics shows the stance your protagonist takes at every stage and what pushes them out of it.'],
+  ['The middle has a map.', 'Between 30% and 75%, where drafts tend to stall, a turning point arrives every few percent, so there is always a next thing to write toward.'],
+  ['Plot, character and opposition on one timeline.', 'The Shadow Arc tracks the opposition as it grows, so the antagonism escalates with the protagonist instead of waiting for the climax.'],
+  ['Growth that keeps what worked.', 'Your protagonist doesn’t throw away the armor that got them this far. It changes jobs: where it once ran their choices, it now serves who they really are.'],
+  ['It diagnoses as well as plans.', 'When a draft isn’t working, the framework shows where it breaks and what that part of the story needs to do.']
+];
+
+function why() {
+  return '<section class="bs-sec bs-why" id="why-storymetrics"><div class="bs-wrap">' +
+    '<div class="bs-head bs-head--c"><p class="smx-eyebrow">Why Storymetrics</p><h2>What makes it different</h2></div>' +
+    '<ul class="bs-why__list">' + WHY.map(w => '<li><span class="bs-why__ic" aria-hidden="true">' + STAR + '</span><div><h3>' + esc(w[0]) + '</h3><p>' + esc(w[1]) + '</p></div></li>').join('') + '</ul>' +
+    '</div></section>';
+}
+
 /* ---------- The four acts at a glance ---------- */
 function flow() {
   return '<section class="bs-sec bs-flow" id="four-acts"><div class="bs-wrap">' +
-    '<div class="bs-head bs-head--c"><h2>The four acts</h2>' +
-    '<p class="bs-sub">Storymetrics splits a novel into four acts. Each act holds three Sectors (the first act also opens with the Status Quo), and each Sector has an archetypal posture: the stance your protagonist takes toward the central conflict at that point in the story.</p></div>' +
+    '<div class="bs-head bs-head--c"><h2>The Four Acts and Their Archetypal Postures</h2>' +
+    '<p class="bs-sub">Plot moves in acts. Your protagonist moves through postures. An archetypal posture is the stance your protagonist takes toward the central conflict at one stage of the story. Each posture builds to a turning point that makes it untenable and pushes them into the next. Thirteen postures carry a protagonist from the Sleeper, governed by a story they don’t know they’re living, to the Storyteller, who can take part in writing it.</p></div>' +
     '<ol class="bs-flow__acts">' + C.acts.map(a => {
       const ps = C.postures.filter(p => p.act === a.n);
       return '<li style="--i:' + (a.n - 1) + '"><a href="#act-' + a.n + '"><span class="bs-flow__num" aria-hidden="true">' + a.roman + '</span>' +
         '<span class="bs-flow__k">Act ' + a.roman + ' · ' + esc(a.range) + '</span><h3>' + esc(a.name) + '</h3><p>' + esc(a.movement) + '</p>' +
-        '<span class="bs-flow__ps">' + ps.map(p => '<i style="--pc:' + p.color + '" title="' + esc(p.name) + '">' + icon(p.id) + '</i>').join('') + '</span></a></li>';
+        '<span class="bs-flow__ps">' + ps.map(p => '<i style="--pc:' + p.color + '" title="' + esc(p.name) + '">' + icon(p.id) + '</i>').join('') + '</span>' +
+        '<span class="bs-flow__pn">' + ps.map(p => esc(p.short)).join(' · ') + '</span></a></li>';
     }).join('') + '</ol>' +
     '</div></section>';
 }
@@ -154,7 +198,7 @@ function deeper() {
 }
 
 const FAQ = [
-  ['What is Storymetrics?', 'Storymetrics is a story structure method for novelists, created by story strategist Luca Ceccarelli at StoryCraft Academy. It maps a novel across four acts and follows who your protagonist is becoming in relation to the central conflict.'],
+  ['What is Storymetrics?', DEFINITION + ' It was created by story strategist Luca Ceccarelli at StoryCraft Academy.'],
   ['What are the four acts?', 'Disruption (about 0–25% of the book), Exploration (26–50%), Confrontation (51–75%) and Integration (76–100%). Splitting the middle into two acts gives each half of it a clear job.'],
   ['What is an archetypal posture?', 'The stance your protagonist takes toward the central conflict during one stretch of the story, such as the Skeptic resisting the call or the Warrior meeting the conflict head-on. There are thirteen, from the Sleeper to the Storyteller.'],
   ['Do I need to outline to use it?', 'No. You can use it to outline, to find your place mid-draft, or to revise a finished draft. The percentages are approximate.'],
@@ -174,9 +218,9 @@ function jsonLd() {
   const org = { '@type': 'Organization', '@id': 'https://www.storycraftacademy.org/#org', name: 'StoryCraft Academy', url: 'https://www.storycraftacademy.org/', logo: IMG.scaLogo };
   const graph = [
     { '@type': 'Article', '@id': PAGE_URL + '#article', headline: 'Storymetrics: story structure for novelists',
-      description: 'A free primer on Storymetrics, a four-act story structure for novelists: the four acts, the Sectors and the thirteen archetypal postures.',
+      description: 'A free primer on Storymetrics, a framework for measuring how a story moves: the Braided Trifecta, the Story Clock, the four acts and the thirteen archetypal postures.',
       image: [IMG.logoLight], author: { '@type': 'Person', name: 'Luca Ceccarelli', jobTitle: 'Story strategist', worksFor: { '@id': org['@id'] } },
-      publisher: { '@id': org['@id'] }, mainEntityOfPage: PAGE_URL, inLanguage: 'en', datePublished: '2026-12-07', dateModified: '2026-12-15',
+      publisher: { '@id': org['@id'] }, mainEntityOfPage: PAGE_URL, inLanguage: 'en', datePublished: '2026-12-07', dateModified: '2026-12-30',
       about: ['Story structure', 'Four-act structure', 'Plotting a novel', 'Novel writing', 'Character arc'],
       isAccessibleForFree: true },
     org,
@@ -200,7 +244,7 @@ const wrap = html => '<div class="smx bs">' + html + '</div>';
 module.exports = {
   // Each entry becomes one Kajabi section; each string in it one Custom Code block (kept under ~18KB).
   sections: {
-    top: [wrap(hero() + nav() + flow())],
+    top: [wrap(hero() + nav() + about() + inside() + why() + flow())],
     acts: C.acts.map(a => wrap(act(a))),
     formIntro: ['<div class="smx bs bs--dark">' + formIntro() + '</div>'],
     bottom: [wrap(deeper() + faq() + closing()), jsonLd()]

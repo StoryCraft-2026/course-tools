@@ -36,6 +36,7 @@
     nav: [
       { label: 'Offerings', items: [
         { label: 'Six-Month Novel Lab', href: '/novel-lab' },
+        { label: 'Storymetrics™', href: '/storymetrics' },
         { label: 'Course Library', href: '/library-browse' },
         { label: 'Writing Workshops', href: '/writing-workshops' },
         { label: 'Author Resources', href: '/resources' },
@@ -45,7 +46,6 @@
       { label: 'About Us', items: [
         { label: 'Get the App', href: '/app' },
         { label: 'Meet the Team', href: '/team' },
-        { label: 'About StoryMetrics™', href: '/about-storymetrics' },
         { label: 'Work with Us', href: '/work-with-us' }
       ] },
       { label: 'Contact', href: '/contact' }

@@ -43,7 +43,7 @@
    "act": 1,
    "from": 1,
    "to": 10,
-   "range": "1–10%",
+   "range": "0–10%",
    "color": "#7d84a0",
    "summary": "The Sleeper operates inside an unexamined Status Quo, relying on familiar habits and protective behaviors (Armored Identity) while often blind to, or in denial about the deep yearning, need, or sense of destiny simmering below the surface."
   },
@@ -211,7 +211,7 @@
    "name": "Opening",
    "type": "MB",
    "posture": "sleeper",
-   "pct": 1,
+   "pct": 0,
    "pos": "Story start"
   },
   {
@@ -488,8 +488,8 @@
    "name": "Core Resonance",
    "type": "RB",
    "posture": "wayfinder",
-   "pct": 95,
-   "pos": "~95%"
+   "pct": 94,
+   "pos": "~94%"
   },
   {
    "id": "climax",
@@ -502,11 +502,11 @@
   },
   {
    "id": "end",
-   "name": "The End",
+   "name": "Aftermath & Last Beat",
    "type": "END",
    "posture": "storyteller",
-   "pct": 100,
-   "pos": "100%"
+   "pct": 98,
+   "pos": "~97–100%"
   }
  ],
  "designations": [
