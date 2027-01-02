@@ -1,0 +1,608 @@
+{
+ "acts": [
+  {
+   "roman": "I",
+   "name": "Disruption",
+   "start": 0,
+   "end": 25,
+   "range_label": "(0–25%)"
+  },
+  {
+   "roman": "II",
+   "name": "Exploration",
+   "start": 25,
+   "end": 50,
+   "range_label": "(~26 to 50%)"
+  },
+  {
+   "roman": "III",
+   "name": "Confrontation",
+   "start": 50,
+   "end": 75,
+   "range_label": "(~51 to ~75%)"
+  },
+  {
+   "roman": "IV",
+   "name": "Integration",
+   "start": 75,
+   "end": 100,
+   "range_label": "(~76 to 100%)"
+  }
+ ],
+ "sectors": [
+  {
+   "id": "sleeper",
+   "roman": "Status Quo",
+   "posture": "Sleeper",
+   "subtitle": "",
+   "act": 1,
+   "start": 0,
+   "end": 10,
+   "range_label": "0–10%",
+   "color": "#7d84a0"
+  },
+  {
+   "id": "skeptic",
+   "roman": "I",
+   "posture": "Skeptic",
+   "subtitle": "",
+   "act": 1,
+   "start": 10,
+   "end": 18,
+   "range_label": "~11–18%",
+   "color": "#5a74b4"
+  },
+  {
+   "id": "orphan",
+   "roman": "II",
+   "posture": "Orphan",
+   "subtitle": "",
+   "act": 1,
+   "start": 18,
+   "end": 25,
+   "range_label": "~19–25%",
+   "color": "#4361aa"
+  },
+  {
+   "id": "wanderer",
+   "roman": "III",
+   "posture": "Wanderer",
+   "subtitle": "",
+   "act": 2,
+   "start": 25,
+   "end": 33,
+   "range_label": "~26–33%",
+   "color": "#314aa1"
+  },
+  {
+   "id": "initiate",
+   "roman": "IV",
+   "posture": "Initiate",
+   "subtitle": "",
+   "act": 2,
+   "start": 33,
+   "end": 42,
+   "range_label": "~34–42%",
+   "color": "#293f8c"
+  },
+  {
+   "id": "seeker",
+   "roman": "V",
+   "posture": "Seeker",
+   "subtitle": "",
+   "act": 2,
+   "start": 42,
+   "end": 50,
+   "range_label": "~43–50%",
+   "color": "#23326f"
+  },
+  {
+   "id": "warrior",
+   "roman": "VI",
+   "posture": "Warrior",
+   "subtitle": "",
+   "act": 3,
+   "start": 50,
+   "end": 58,
+   "range_label": "~51–58%",
+   "color": "#a3302d"
+  },
+  {
+   "id": "shadowdancer",
+   "roman": "VII",
+   "posture": "Shadowdancer",
+   "subtitle": "",
+   "act": 3,
+   "start": 58,
+   "end": 66,
+   "range_label": "~59–66%",
+   "color": "#6a3b6c"
+  },
+  {
+   "id": "sophomore",
+   "roman": "VIII",
+   "posture": "Sophomore",
+   "subtitle": "(Wise-Fool)",
+   "act": 3,
+   "start": 66,
+   "end": 75,
+   "range_label": "~67–75%",
+   "color": "#94502f"
+  },
+  {
+   "id": "seer",
+   "roman": "IX",
+   "posture": "Seer",
+   "subtitle": "",
+   "act": 4,
+   "start": 75,
+   "end": 83,
+   "range_label": "~76–83%",
+   "color": "#9a7637"
+  },
+  {
+   "id": "ascendant",
+   "roman": "X",
+   "posture": "Ascendant",
+   "subtitle": "",
+   "act": 4,
+   "start": 83,
+   "end": 92,
+   "range_label": "~84–92%",
+   "color": "#b8883a"
+  },
+  {
+   "id": "wayfinder",
+   "roman": "XI",
+   "posture": "Wayfinder",
+   "subtitle": "",
+   "act": 4,
+   "start": 92,
+   "end": 96,
+   "range_label": "~93–96%",
+   "color": "#c79d45"
+  },
+  {
+   "id": "storyteller",
+   "roman": "XII",
+   "posture": "Storyteller",
+   "subtitle": "",
+   "act": 4,
+   "start": 96,
+   "end": 100,
+   "range_label": "~97–100%",
+   "color": "#1f2a5c"
+  }
+ ],
+ "beats": [
+  {
+   "id": "opening",
+   "type": "MB",
+   "pct": 0,
+   "label": "Opening",
+   "sector": "sleeper",
+   "note": "Opening convention: 0% (Dec 8)."
+  },
+  {
+   "id": "core",
+   "type": "RB",
+   "pct": 5,
+   "label": "Fascinating Core",
+   "sector": "sleeper",
+   "note": "Graphic shows ~2–3%; docs ~5% (pressure-test item)."
+  },
+  {
+   "id": "gate1",
+   "type": "GT",
+   "pct": 8,
+   "label": "Gate 1 - Inciting Threshold",
+   "sector": "sleeper",
+   "note": "Ruling Jan 1: Gate ≈ MB − 2. Was 9. Fellowship evidence ~5%."
+  },
+  {
+   "id": "inciting",
+   "type": "MB",
+   "pct": 10,
+   "label": "~10% Inciting Event",
+   "sector": "sleeper",
+   "note": ""
+  },
+  {
+   "id": "call",
+   "type": "FT",
+   "pct": 12,
+   "label": "Call to Adventure",
+   "sector": "skeptic",
+   "note": "Ruling Jan 1: Call to Adventure = the Skeptic's First Test."
+  },
+  {
+   "id": "mentorship",
+   "type": "PV",
+   "pct": 15,
+   "label": "Mentorship",
+   "sector": "skeptic",
+   "note": "Ruling Jan 1: Mentorship = a Sector I Pivot."
+  },
+  {
+   "id": "catalyst",
+   "type": "SB",
+   "pct": 18,
+   "label": "~18% SB – Essential Catalyst",
+   "sector": "skeptic",
+   "note": ""
+  },
+  {
+   "id": "pivot2",
+   "type": "PV",
+   "pct": 20,
+   "label": "20% S.2 Pivot",
+   "sector": "orphan",
+   "note": ""
+  },
+  {
+   "id": "gate2",
+   "type": "GT",
+   "pct": 23,
+   "label": "Gate 2 - Wanderer Threshold",
+   "sector": "orphan",
+   "note": "Ruling Jan 1. Was 24."
+  },
+  {
+   "id": "threshold",
+   "type": "MB",
+   "pct": 25,
+   "label": "25% Crossing the Threshold",
+   "sector": "orphan",
+   "note": ""
+  },
+  {
+   "id": "test-wanderer",
+   "type": "FT",
+   "pct": 27,
+   "label": "Wanderer's First Test",
+   "sector": "wanderer",
+   "note": ""
+  },
+  {
+   "id": "pivot3",
+   "type": "PV",
+   "pct": 30,
+   "label": "30% S.3 Pivot",
+   "sector": "wanderer",
+   "note": ""
+  },
+  {
+   "id": "rite",
+   "type": "SB",
+   "pct": 33,
+   "label": "~33% SB – Rite of Passage",
+   "sector": "wanderer",
+   "note": ""
+  },
+  {
+   "id": "pivot4",
+   "type": "PV",
+   "pct": 38,
+   "label": "38% S.4 Pivot",
+   "sector": "initiate",
+   "note": ""
+  },
+  {
+   "id": "shadowrising",
+   "type": "SB",
+   "pct": 42,
+   "label": "~42% SB – Shadow Rising",
+   "sector": "initiate",
+   "note": ""
+  },
+  {
+   "id": "pivot5",
+   "type": "PV",
+   "pct": 44,
+   "label": "44% S.5 Pivot",
+   "sector": "seeker",
+   "note": ""
+  },
+  {
+   "id": "gate3",
+   "type": "GT",
+   "pct": 48,
+   "label": "Gate 3 - Warrior Threshold",
+   "sector": "seeker",
+   "note": "Ruling Jan 1. Was 49."
+  },
+  {
+   "id": "ponr",
+   "type": "MB",
+   "pct": 50,
+   "label": "50% Point of No Return",
+   "sector": "seeker",
+   "note": ""
+  },
+  {
+   "id": "test-warrior",
+   "type": "FT",
+   "pct": 52,
+   "label": "Warrior's First Test",
+   "sector": "warrior",
+   "note": ""
+  },
+  {
+   "id": "pivot6",
+   "type": "PV",
+   "pct": 54,
+   "label": "54% S.6 Pivot",
+   "sector": "warrior",
+   "note": ""
+  },
+  {
+   "id": "pyrrhic",
+   "type": "SB",
+   "pct": 58,
+   "label": "~58% SB – Pyrrhic Victory",
+   "sector": "warrior",
+   "note": ""
+  },
+  {
+   "id": "pivot7",
+   "type": "PV",
+   "pct": 62,
+   "label": "62% S.7 Pivot",
+   "sector": "shadowdancer",
+   "note": ""
+  },
+  {
+   "id": "mirage",
+   "type": "SB",
+   "pct": 66,
+   "label": "~66% SB – The Mirage",
+   "sector": "shadowdancer",
+   "note": ""
+  },
+  {
+   "id": "pivot8",
+   "type": "PV",
+   "pct": 70,
+   "label": "70% S.8 Pivot",
+   "sector": "sophomore",
+   "note": ""
+  },
+  {
+   "id": "gate4",
+   "type": "GT",
+   "pct": 73,
+   "label": "Gate 4 - Seer Threshold",
+   "sector": "sophomore",
+   "note": "Ruling Jan 1. Was 74."
+  },
+  {
+   "id": "allislost",
+   "type": "MB",
+   "pct": 75,
+   "label": "All Is Lost ~75%",
+   "sector": "sophomore",
+   "note": ""
+  },
+  {
+   "id": "test-seer",
+   "type": "FT",
+   "pct": 77,
+   "label": "Seer's First Test",
+   "sector": "seer",
+   "note": ""
+  },
+  {
+   "id": "pivot9",
+   "type": "PV",
+   "pct": 80,
+   "label": "80% S.9 Pivot",
+   "sector": "seer",
+   "note": ""
+  },
+  {
+   "id": "reckoning",
+   "type": "SB",
+   "pct": 83,
+   "label": "~83% SB – Essential Reckoning",
+   "sector": "seer",
+   "note": ""
+  },
+  {
+   "id": "pivot10",
+   "type": "PV",
+   "pct": 88,
+   "label": "88% S.10 Pivot",
+   "sector": "ascendant",
+   "note": ""
+  },
+  {
+   "id": "gate5",
+   "type": "GT",
+   "pct": 89,
+   "label": "Gate 5 - Wayfinder Threshold",
+   "sector": "ascendant",
+   "note": "UNRESOLVED: ±2 rule collides here (see working log, Jan 1). Kept at 89."
+  },
+  {
+   "id": "crisis",
+   "type": "MB",
+   "pct": 90,
+   "label": "~90% Ultimate Crisis",
+   "sector": "ascendant",
+   "note": ""
+  },
+  {
+   "id": "catharsis",
+   "type": "SB",
+   "pct": 92,
+   "label": "~92% SB – Essential Catharsis",
+   "sector": "ascendant",
+   "note": "Closes Sector X (ruling Jan 1: X/XI boundary ~92%)."
+  },
+  {
+   "id": "test-wayfinder",
+   "type": "FT",
+   "pct": 93,
+   "label": "Wayfinder's First Test",
+   "sector": "wayfinder",
+   "note": "UNRESOLVED with Gate 5. Kept at 93."
+  },
+  {
+   "id": "resonance",
+   "type": "RB",
+   "pct": 94,
+   "label": "Core Resonance",
+   "sector": "wayfinder",
+   "note": ""
+  },
+  {
+   "id": "climax",
+   "type": "MB",
+   "pct": 96,
+   "label": "~96% Climax",
+   "sector": "wayfinder",
+   "note": ""
+  },
+  {
+   "id": "end",
+   "type": "END",
+   "pct": 100,
+   "label": "The End",
+   "sector": "storyteller",
+   "note": "Aftermath & Last Beat ~97–100%."
+  }
+ ],
+ "sequences": [
+  {
+   "name": "Activation",
+   "start": 2,
+   "end": 12
+  },
+  {
+   "name": "Commitment",
+   "start": 20,
+   "end": 30
+  },
+  {
+   "name": "Escalation",
+   "start": 44,
+   "end": 56
+  },
+  {
+   "name": "Collapse",
+   "start": 69,
+   "end": 79
+  },
+  {
+   "name": "Convergence",
+   "start": 88,
+   "end": 99
+  }
+ ],
+ "types": [
+  {
+   "type": "MB",
+   "name": "Major Beat",
+   "color": "#2B2B2B",
+   "line": "solid",
+   "weight": 2.2,
+   "marker": "star",
+   "label_weight": "800",
+   "label_size": 1.25,
+   "layer": "major"
+  },
+  {
+   "type": "SB",
+   "name": "Sector Beat",
+   "color": "#2F52C4",
+   "line": "solid",
+   "weight": 1.8,
+   "marker": "none",
+   "label_weight": "600",
+   "label_size": 1.0,
+   "layer": "sector"
+  },
+  {
+   "type": "RB",
+   "name": "Resonance Beat",
+   "color": "#22908C",
+   "line": "dotted",
+   "weight": 1.2,
+   "marker": "none",
+   "label_weight": "600",
+   "label_size": 0.95,
+   "layer": "resonance"
+  },
+  {
+   "type": "PV",
+   "name": "Pivot",
+   "color": "#8B8D99",
+   "line": "dashed",
+   "weight": 1.1,
+   "marker": "none",
+   "label_weight": "400",
+   "label_size": 0.85,
+   "layer": "pivots"
+  },
+  {
+   "type": "GT",
+   "name": "Gate",
+   "color": "#D0312D",
+   "line": "dashed",
+   "weight": 1.4,
+   "marker": "none",
+   "label_weight": "600",
+   "label_size": 0.95,
+   "layer": "gates"
+  },
+  {
+   "type": "FT",
+   "name": "First Test",
+   "color": "#1E8A55",
+   "line": "dashed",
+   "weight": 1.4,
+   "marker": "none",
+   "label_weight": "600",
+   "label_size": 0.95,
+   "layer": "tests"
+  },
+  {
+   "type": "END",
+   "name": "End",
+   "color": "#2B2B2B",
+   "line": "solid",
+   "weight": 2.0,
+   "marker": "none",
+   "label_weight": "800",
+   "label_size": 1.1,
+   "layer": "frame"
+  }
+ ],
+ "presets": [
+  {
+   "name": "full",
+   "title": "Full Story Clock",
+   "on": "frame acts sectors sector_lines major sector resonance pivots gates tests sequences"
+  },
+  {
+   "name": "public",
+   "title": "Public (no gated layers)",
+   "on": "frame acts sectors sector_lines major sector resonance"
+  },
+  {
+   "name": "major",
+   "title": "Major Beats only (SM101)",
+   "on": "frame acts major"
+  },
+  {
+   "name": "major_dots",
+   "title": "Major Beats + the rest as dots",
+   "on": "frame acts major minor_as_dots"
+  },
+  {
+   "name": "postures",
+   "title": "Acts and postures",
+   "on": "frame acts sectors sector_lines major"
+  }
+ ]
+}

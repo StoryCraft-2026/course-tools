@@ -1,0 +1,6 @@
+{
+  "name": "storymetrics-clock",
+  "private": true,
+  "description": "Story Clock renderer fonts",
+  "dependencies": { "@fontsource/mulish": "^6.0.0", "@fontsource/cormorant-sc": "^6.0.0" }
+}
